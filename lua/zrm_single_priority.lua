@@ -126,34 +126,43 @@ local function filter(input, env)
   local all = {}
   for cand in input:iter() do all[#all + 1] = cand end
 
-  -- 自造/置顶词等显式优先级最多提升 3 个。单字优先时，自动记忆的高频词
-  -- (user_table，如长期常打的“可以” c=185) 不再当 top，否则会压在整码单字前
-  -- (ky 的 会 等)。词语优先时仍沿用原来的自造/置顶/高频记忆词 top 保底。
-  local top, taken = {}, {}
+  -- 候选的前置词最多 3 个：显式自造/置顶/高频自动记忆词（user_table count>5）。
+  -- 词语优先时这 3 个都按原 top 保底；单字优先时改为“第1候选整码单字 +
+  -- 第2位置最多保留一个高频/置顶词 + 其余整码单字 + 其余词”。这是用户对
+  -- ky/vihv 的反馈：全部单字在前很好，但希望在 #2 留一个高频/置顶词。
+  local top = {}
   for _, c in ipairs(all) do
     if #top >= 3 then break end
-    local eligible = selfmade(c)
-    if eligible and not four_phrase_first and c.type == "user_table" then
-      eligible = false
-    end
-    if eligible then
-      top[#top + 1] = c
+    if selfmade(c) then top[#top + 1] = c end
+  end
+  local taken = {}
+  if four_phrase_first then
+    for _, c in ipairs(top) do
+      yield(c)
       taken[c] = true
     end
-  end
-  for _, c in ipairs(top) do yield(c) end
-
-  if not four_phrase_first then
-    -- 2~4 码统一：单字优先 = 保底前置之后，先把全部整码单字按 Rime 原始频度顺序
-    -- 输出，再输出其余普通候选（也保持原始频度）。
+  else
     local singles = {}
     for _, c in ipairs(all) do
-      if not taken[c] and single_char(c.text or "") then
-        singles[#singles + 1] = c
-        taken[c] = true
+      if single_char(c.text or "") then singles[#singles + 1] = c end
+    end
+    if #singles == 0 then
+      -- 没有整码单字可优先时仍按旧 top 保底，避免把已置顶/自造词弄丢。
+      for _, c in ipairs(top) do yield(c); taken[c] = true end
+    else
+      yield(singles[1]); taken[singles[1]] = true
+      -- 第2候选保留“一个”高频/置顶词（取 top 中第一个非单字词）。
+      for _, c in ipairs(top) do
+        if not taken[c] and not single_char(c.text or "") then
+          yield(c); taken[c] = true
+          break
+        end
+      end
+      for i = 2, #singles do
+        local c = singles[i]
+        if not taken[c] then yield(c); taken[c] = true end
       end
     end
-    for _, c in ipairs(singles) do yield(c) end
   end
 
   -- 其余候选保持 Rime 原始频度顺序。

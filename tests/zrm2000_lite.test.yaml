@@ -294,14 +294,15 @@ deploy:
       - send: "de"
         assert: eq(cand[1].text, "的") and nopin()
       # panacea 万灵药加词：新编码//旧编码 → 选旧编码候选(第2项) → 再用新编码出词
+      # 2026-12-27：单字优先第1位是单字 #2才是置顶计算机；取消置顶要把高亮下移到第2候选。
       - send: "zzzz//jisrji 2 zzzz"
-        assert: eq(cand[1].text, "计算机") and haspin()
+        assert: eq(cand[1].text, "贼") and eq(cand[2].text, "计算机") and string.find(cand[2].comment or "", "📌", 1, true) ~= nil
       - send: "zzzz"
-        assert: eq(cand[1].text, "计算机") and haspin()
-      - send: "zzzz{Control+t}"
-        assert: nopin()
+        assert: eq(cand[1].text, "贼") and eq(cand[2].text, "计算机") and string.find(cand[2].comment or "", "📌", 1, true) ~= nil
+      - send: "zzzz{Down}{Control+t}"
+        assert: nopin() and string.find(cand[2].comment or "", "📌", 1, true) == nil
       - send: "zzzz"
-        assert: nopin()
+        assert: eq(cand[1].text, "贼") and nopin()
 
       # 不在输入状态时，, . 仍是中文标点
       - send: ","

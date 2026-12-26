@@ -73,24 +73,32 @@ script: |
   })
   assert(got_jx == "急,机械,技协,鸡血", "jixx all singles first: " .. got_jx)
 
-  -- 四码单字优先：置顶词保底前置仍在，其后是全部整码单字（甲、乙、丙），最后才是普通词。
+  -- 2026-12-27：单字优先第1位是整码单字，第2位保留一个置顶词；其余置顶词/单字/词按原序。
   local got_pin_single = order("abcd", {
     c("置顶一", "pinned"), c("置顶二", "pinned"), c("置顶三", "pinned"),
     c("普通甲", "table"), c("甲", "table"), c("普通乙", "table"),
     c("乙", "table"), c("丙", "table"),
   })
-  assert(got_pin_single == "置顶一,置顶二,置顶三,甲,乙,丙,普通甲,普通乙", "pinned + all singles: " .. got_pin_single)
+  assert(got_pin_single == "甲,置顶一,乙,丙,置顶二,置顶三,普通甲,普通乙", "pinned: #1 single, #2 one pinned word: " .. got_pin_single)
 
 
   -- 2026-12-27 用户截图 ky：用户词库里“可以”是 user_table c=185 高频记忆词。
-  -- 单字优先时它不能再占 top；词语优先时则回到原 top 保底 -> 可以首位。
+  -- 2026-12-27 新规则：单字优先 = #1 会、#2 保留一个高频词 可以、再排其余单字快；
+  -- 词语优先时仍按旧 top 保底 -> 可以第一位。
   local ky_cands = {
     c("可以", "user_table", " ☯ ", 1.8, 185), c("会", "table"), c("快", "table"),
   }
   local got_ky_single = order("ky", ky_cands)
-  assert(got_ky_single == "会,快,可以", "ky high-freq memory must yield to singles: " .. got_ky_single)
+  assert(got_ky_single == "会,可以,快", "ky #1 single #2 high-freq word then rest singles: " .. got_ky_single)
   local got_ky_phrase = run_order("ky", ky_cands, { four_phrase_first = true })
   assert(got_ky_phrase == "可以,会,快", "ky phrase priority keeps memory top: " .. got_ky_phrase)
+
+  -- 用户截图 vihv：“指挥”是 user_table c=7 高频词。单字优先应为 #1 稚、#2 指挥、其余单字..
+  local got_vihv = order("vihv", {
+    c("稚", "table"), c("炽", "table"), c("植", "table"), c("指挥", "user_table", " ☯ ", 1.2, 7),
+    c("只会", "table"), c("智慧", "table"), c("知会", "table"),
+  })
+  assert(got_vihv == "稚,指挥,炽,植,只会,智慧,知会", "vihv #1 single #2 highfreq word: " .. got_vihv)
 
   -- 2 码也并入开关：默认单字优先，整码单字(的/地/得/德/底)按原序先，非单字词第二排后。
   local got_de = order("de", {
@@ -99,7 +107,7 @@ script: |
   })
   assert(got_de == "的,地,得,德,底,第二", "2code all singles first: " .. got_de)
 
-  -- 单字优先：只显式自造/置顶词 top 前置；>5 的高频自动记忆词不再压住整码单字。
+  -- 没有整码单字时仍按旧 top 保底（高记/置顶/自造最多3个）。
   local got_top = order("abcd", {
     c("普通甲", "table"), c("普通乙", "table"),
     c("高记", "user_table", " ☯ ", 1.60, 6),
@@ -109,7 +117,7 @@ script: |
     c("自造", "user_phrase", "", math.huge),
     c("其余", "table"),
   })
-  assert(got_top == "置顶,自造,普通甲,普通乙,高记,普通丙,低记,其余", "single: memory word no longer top: " .. got_top)
+  assert(got_top == "高记,置顶,自造,普通甲,普通乙,普通丙,低记,其余", "no singles: old top still works: " .. got_top)
 
   -- 整句（sentence/☯）不是自动记忆词；普通 count<=5 的词按原始位置参与，不插队。
   local got_sentence = order("abcd", {
