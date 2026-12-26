@@ -1,22 +1,18 @@
 -- 短码候选排布（2~4 码；1 码仍由 zrm_one_code 固定一级简码在首位）：
---   2 码：Rime 原始频度顺序（单字/高频双声母词本就在前列）。
---   3 码：自造词/置顶词/高频记忆词（最多 3 个） → 至少 5 个单字 → 原始顺序。
---   4 码（单字优先，默认）：自造词/置顶词/高频记忆词（最多 3 个） → 全部整码单字
---         （保持 Rime 原始频度顺序）→ 其余普通候选（保持 Rime 原始频度顺序）。
---   4 码（词语优先，four_phrase_first=true）：自造词/置顶词/高频记忆词（最多 3 个）
---         → 其余严格保持 Rime 原始频度顺序。
---   1.5.7 的“末尾追加前两码单字”单独仍排在所有原始候选之后（单字优先/词语优先都不改它）。
+--   2~4 码（单字优先，默认，four_phrase_first=false）：
+--         自造词/置顶词/高频记忆词（最多 3 个）→ 全部整码单字（Rime 原频度序）
+--         → 其余候选（Rime 原频度序）。
+--   2~4 码（词语优先，four_phrase_first=true）：
+--         自造词/置顶词/高频记忆词（最多 3 个）→ 其余严格保持 Rime 原始频度顺序。
+--   1.5.7 的“末尾追加前两码单字”仍排在所有原始候选之后（两种模式都不提前）。
 --
--- 2026-12-24 1.5.4：1.5.2 恢复纯频度后，高频词首位问题解决，但 Win7 每屏只有5项，
--- xdyy 的整码单字“翔/详/鱶”排到第11/13/14，第一页全是词语，用户报“四码不显示
--- 单字”。当时做过“原始单字顺序最前的至多2个补进前5席”的有界补位；示例：
--- xdyy → 相应、响应、现代远程教育、翔、详…；yijy → 已经、一经、远程教育、镱、铱…。
--- 2 码 de 的“的、地、得、第二”自然顺序不变。调频优先仍完全透传。
--- 2026-12-26 1.5.8：新增 four_phrase_first 开关（reset=0 默认 = 单字优先；true = 词语优先）。
--- 同一版本修订：用户反馈“单字优先”下 wjyy 仍是 武警医院、外接音源、万应 排在 顽 前面。
--- 现在单字优先改为真正的“保底前置后，全部整码单字按原频度排在所有普通词之前”，
--- 不再只把 2 个单字补进前5席；词语优先仍为自造/置顶/高频记忆词 → Rime 原频度顺序。
--- 3 码、2 码规则不受影响。开关见 lua/zrm_settings_def.lua 第4项及 schema 的 switches。
+-- 2026-12-24 1.5.4：曾用“前3普通候选 + 最多2个整码单字进前5”的有界补位；1.5.8 初版
+-- 的四码单字优先仍沿用它，用户反馈 wjyy 仍被 武警医院/外接音源/万应 排在 顽 前面。
+-- 2026-12-26 1.5.8 修订：单字优先改为“保底前置后，全部整码单字按原频度排在普通词前”。
+-- 2026-12-27 同版本再修订：用户要求把 2、3 码也并入同一个单字/词语优先开关。
+-- 现在 2~4 码规则统一：单字优先 = top → 全部整码单字 → 其余原序；词语优先 = top →
+-- Rime 原序。取消 3 码“至多5个单字先行”和 2 码“始终原序”的旧特例。调频优先仍透传。
+-- 开关见 lua/zrm_settings_def.lua 第4项及 zrm2000(.lite).schema.yaml 的 switches。
 -- 自动记忆词（user_table）count<=5 不强制前置，让它按 Rime 学到的频度自然参与；
 -- count>5 才进入最多 3 个的前置位。
 local function single_char(t)
@@ -112,7 +108,7 @@ local function filter(input, env)
   local typed = ctx.input or ""
   local n = #typed
   local do_append = should_append(ctx, typed, n)
-  -- 1.5.8：四码“单字优先/词语优先”开关，只影响 n==4 的补单字分支。
+  -- 2026-12-27 同版本再修订：单字/词语优先开关覆盖 n==2、3、4，同一套规则。
   local four_phrase_first = ctx:get_option("four_phrase_first")
   if ctx:get_option("freq_first") or n < 2 or n > 4 then
     local seen = {}
@@ -139,10 +135,9 @@ local function filter(input, env)
   end
   for _, c in ipairs(top) do yield(c) end
 
-  if n == 4 and not four_phrase_first then
-    -- 2026-12-26 1.5.8 修订：四码单字优先 = 保底前置之后，先把全部整码单字
-    -- 按 Rime 原始频度顺序输出，再输出其余普通候选（也保持原始频度）。
-    -- 不再保留“前3个位置只让原序普通候选占”的旧有界补位（会让 wjyy 的顽排第4）。
+  if not four_phrase_first then
+    -- 2~4 码统一：单字优先 = 保底前置之后，先把全部整码单字按 Rime 原始频度顺序
+    -- 输出，再输出其余普通候选（也保持原始频度）。
     local singles = {}
     for _, c in ipairs(all) do
       if not taken[c] and single_char(c.text or "") then
@@ -151,15 +146,6 @@ local function filter(input, env)
       end
     end
     for _, c in ipairs(singles) do yield(c) end
-  elseif n == 3 then
-    local singles = {}
-    for _, c in ipairs(all) do
-      if not taken[c] and single_char(c.text or "") then singles[#singles + 1] = c end
-    end
-    for i = 1, math.min(5, #singles) do
-      yield(singles[i])
-      taken[singles[i]] = true
-    end
   end
 
   -- 其余候选保持 Rime 原始频度顺序。

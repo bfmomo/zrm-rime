@@ -195,7 +195,7 @@ deploy:
       - send: "bhvu'jl "
         assert: eq(commit, "帮助")
       - send: "bhvu'jlde"
-        assert: eq(commit, "帮助") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的") and eq(cand[4].text, "第二")
+        assert: eq(commit, "帮助") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的") and eq(cand[4].text, "德") and eq(cand[17].text, "第二")
       - send: "bhvu'jdde"
         assert: eq(commit, "帮主") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的")
       - send: "bhvu'jlde "
@@ -243,16 +243,16 @@ deploy:
       - send: ui
         assert: has("是")
 
-      # 2 码（不受四码单字优先开关影响）仍保留 Rime 原始频度顺序：高频词第二等不再被生僻单字压后。
-      # 2026-12-24 贴吧反馈：yijy 首位已经、jmbj 首位减半、de 第4第二。
+      # 2026-12-27：2/3/4 码统一由 单字/词语优先 开关控制。默认单字优先：
+      # 2码 all 单字按原序，第二等非单字词排到整码单字之后；要看 Rime 原频度请用词语优先。
       - send: de
-        assert: eq(cand[1].text, "的") and eq(cand[2].text, "地") and eq(cand[3].text, "得") and eq(cand[4].text, "第二")
+        assert: eq(cand[1].text, "的") and eq(cand[2].text, "地") and eq(cand[3].text, "得") and eq(cand[4].text, "德") and eq(cand[17].text, "第二")
       - send: ni
-        assert: eq(cand[1].text, "你") and eq(cand[2].text, "年初") and eq(cand[3].text, "呢")
+        assert: eq(cand[1].text, "你") and eq(cand[2].text, "呢") and eq(cand[3].text, "拟") and eq(utf8.len(cand[1].text), 1)
       - send: ji
-        assert: eq(cand[1].text, "坚持") and eq(cand[2].text, "给") and eq(cand[3].text, "及")
+        assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "系") and eq(utf8.len(cand[1].text), 1)
       - send: zg
-        assert: eq(cand[1].text, "最高") and eq(cand[2].text, "曾") and eq(cand[3].text, "增")
+        assert: eq(cand[1].text, "曾") and eq(cand[2].text, "增") and eq(cand[3].text, "赠") and eq(utf8.len(cand[1].text), 1)
 
       # 空格/数字选候选 = 直接上屏（express_editor；2026-12-20 晚按试用反馈改回）
       - send: "jixx "
@@ -262,7 +262,7 @@ deploy:
       - send: "jixx4"
         assert: eq(commit, "鸡血")
       - send: jiy
-        assert: eq(cand[1].text, "期") and eq(cand[2].text, "记") and eq(cand[3].text, "鸡") and eq(cand[4].text, "计") and eq(cand[5].text, "肌") and eq(cand[6].text, "检察院") and eq(utf8.len(cand[5].text), 1) and eq(utf8.len(cand[6].text), 3)
+        assert: eq(cand[1].text, "期") and eq(cand[2].text, "记") and eq(cand[3].text, "鸡") and eq(cand[4].text, "计") and eq(cand[5].text, "肌") and eq(cand[6].text, "祭") and eq(utf8.len(cand[5].text), 1) and eq(utf8.len(cand[6].text), 1)
       - send: "jixx!"
         assert: eq(commit, "急！")
       - send: "debu{Down} "
@@ -416,18 +416,18 @@ deploy:
         assert: has("夫人") and has("没") and has("吗") and pos("没") > pos("夫人") and eq(utf8.len(cand[pos("没")].text), 1)
       - send: "zsdovu2"
         assert: commit == nil and (preedit or ""):gsub("%s+", "") == "总dovu" and eq(cand[1].text, "多")
-      # 2026-12-26 1.5.8：设置菜单（Ctrl+Shift+F3）新增第4项“四码单字/词语优先”，默认单字优先。
+      # 2026-12-26 1.5.8：设置菜单（Ctrl+Shift+F3）第4项“单字/词语优先”，默认单字优先。
       - send: "{Control+Shift+F3}a"
-        assert: eq(#cand, 4) and eq(cand[4].text, "4  四码单字/词语优先：单字优先")
+        assert: eq(#cand, 4) and eq(cand[4].text, "4  单字/词语优先：单字优先")
       - send: "{Control+Shift+F3}a4"
-        assert: eq(#cand, 4) and eq(cand[4].text, "4  四码单字/词语优先：词语优先") and eq(cand[1].text, "1  字优先/调频优先：字优先")
+        assert: eq(#cand, 4) and eq(cand[4].text, "4  单字/词语优先：词语优先") and eq(cand[1].text, "1  字优先/调频优先：字优先")
       - send: "{Control+Shift+F3}4{Escape}yijy"
         assert: eq(cand[4].text, "意境") and eq(pos("镱"), 16)
       - send: "{Control+Shift+F3}4{Escape}{Control+Shift+F3}4{Escape}yijy"
         assert: eq(cand[1].text, "镱") and eq(cand[2].text, "铱") and eq(cand[11].text, "已经")
 
-  # 2026-12-26 1.5.8：词语优先（four_phrase_first=true）：四码不再把整码单字补进前5席，按 Rime 原始频度；
-  # 仍保留 1.5.7 的末尾追加前两码单字；3码/2码规则不受此开关影响。
+  # 2026-12-26 1.5.8：词语优先（four_phrase_first=true）：2~4码都按 Rime 原始频度，不提前单字；
+  # 仍保留自造/置顶/高频记忆词 top 与 1.5.7 的末尾追加前两码单字。
   four_phrase_first:
     options: { four_phrase_first: true }
     tests:
@@ -435,3 +435,15 @@ deploy:
         assert: eq(cand[1].text, "已经") and eq(cand[3].text, "远程教育") and eq(cand[4].text, "意境") and eq(cand[5].text, "一惊") and eq(pos("镱"), 16) and eq(pos("铱"), 17)
       - send: xdyy
         assert: eq(cand[1].text, "相应") and eq(cand[4].text, "想赢") and eq(cand[8].text, "翔") and eq(cand[9].text, "详") and eq(cand[10].text, "鱶") and eq(cand[11].text, "想") and (#cand) >= 90
+
+      # 2026-12-27：2 码、3 码也受同一开关控制，词语优先时恢复 Rime 原始频度顺序。
+      - send: de
+        assert: eq(cand[1].text, "的") and eq(cand[4].text, "第二")
+      - send: ni
+        assert: eq(cand[1].text, "你") and eq(cand[2].text, "年初") and eq(cand[3].text, "呢")
+      - send: ji
+        assert: eq(cand[1].text, "坚持") and eq(cand[2].text, "给") and eq(cand[3].text, "及")
+      - send: zg
+        assert: eq(cand[1].text, "最高") and eq(cand[2].text, "曾") and eq(cand[3].text, "增")
+      - send: jiy
+        assert: eq(cand[1].text, "检察院") and eq(cand[2].text, "期") and eq(cand[3].text, "记") and eq(cand[6].text, "经常有") and eq(utf8.len(cand[2].text), 1)

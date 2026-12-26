@@ -81,12 +81,12 @@ script: |
   })
   assert(got_pin_single == "置顶一,置顶二,置顶三,甲,乙,丙,普通甲,普通乙", "pinned + all singles: " .. got_pin_single)
 
-  -- 二码同样保留原始频度：第二(50050)在得、德、底之间，不再被所有单字压到最后。
+  -- 2 码也并入开关：默认单字优先，整码单字(的/地/得/德/底)按原序先，非单字词第二排后。
   local got_de = order("de", {
     c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
     c("德", "table"), c("底", "table"),
   })
-  assert(got_de == "的,地,得,第二,德,底", "2code frequency order: " .. got_de)
+  assert(got_de == "的,地,得,德,底,第二", "2code all singles first: " .. got_de)
 
   -- 显式自造词、置顶词、质量无穷大的 sanzi 词仍保底前置；<=5 的自动记忆词不强制前置。
   local got_top = order("abcd", {
@@ -131,18 +131,21 @@ script: |
   }, { four_phrase_first = true })
   assert(got_pin_phrase == "置顶一,置顶二,置顶三,普通甲,甲,普通乙,乙,丙", "pinned + phrase priority: " .. got_pin_phrase)
 
-  -- 该开关只管四码：3 码“至少5个单字先行”和 2 码原始频度顺序都不变。
-  local got_3_phrase = run_order("abc", {
+  -- 2026-12-27：3 码同样并入开关：单字优先=全部整码单字按原序在前；不再只提前5个。
+  local cands3 = {
     c("词一", "table"), c("甲", "table"), c("乙", "table"), c("丙", "table"),
     c("丁", "table"), c("戊", "table"), c("己", "table"),
-  }, { four_phrase_first = true })
-  assert(got_3_phrase == "甲,乙,丙,丁,戊,词一,己", "3-code unaffected by four_phrase_first: " .. got_3_phrase)
+  }
+  local got_3_single = order("abc", cands3)
+  assert(got_3_single == "甲,乙,丙,丁,戊,己,词一", "3code all singles first: " .. got_3_single)
+  local got_3_phrase = run_order("abc", cands3, { four_phrase_first = true })
+  assert(got_3_phrase == "词一,甲,乙,丙,丁,戊,己", "3code phrase priority original order: " .. got_3_phrase)
 
   local got_de_phrase = run_order("de", {
     c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
     c("德", "table"), c("底", "table"),
   }, { four_phrase_first = true })
-  assert(got_de_phrase == "的,地,得,第二,德,底", "2-code unaffected by four_phrase_first: " .. got_de_phrase)
+  assert(got_de_phrase == "的,地,得,第二,德,底", "2code phrase priority original order: " .. got_de_phrase)
 
   -- 用户截图回归 wjyy：旧有界补位会让 3 个普通词(武警医院/外接音源/万应)排在“顽”前面；
   -- 修订后单字优先必须先出 顽、魭、玩、万、完、晚，再出那 3 个词；词语优先保持用户原序。
@@ -162,7 +165,7 @@ script: |
   for _, it in ipairs(sdef) do
     if it.name == "four_phrase_first" then sw = it end
   end
-  assert(sw ~= nil and sw.off == "单字优先" and sw.on == "词语优先", "settings menu four_phrase_first entry")
+  assert(sw ~= nil and sw.off == "单字优先" and sw.on == "词语优先" and sw.label == "单字/词语优先", "settings menu four_phrase_first entry")
   assert(sdef[4] == sw, "four_phrase_first is settings menu item 4")
 
   _G.yield = old_yield
