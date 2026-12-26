@@ -1,6 +1,6 @@
 -- 短码候选排布（2~4 码；1 码仍由 zrm_one_code 固定一级简码在首位）：
 --   2~4 码（单字优先，默认，four_phrase_first=false）：
---         自造词/置顶词/高频记忆词（最多 3 个）→ 全部整码单字（Rime 原频度序）
+--         自造词/置顶词等显式词（最多 3 个）→ 全部整码单字（Rime 原频度序）
 --         → 其余候选（Rime 原频度序）。
 --   2~4 码（词语优先，four_phrase_first=true）：
 --         自造词/置顶词/高频记忆词（最多 3 个）→ 其余严格保持 Rime 原始频度顺序。
@@ -12,6 +12,8 @@
 -- 2026-12-27 同版本再修订：用户要求把 2、3 码也并入同一个单字/词语优先开关。
 -- 现在 2~4 码规则统一：单字优先 = top → 全部整码单字 → 其余原序；词语优先 = top →
 -- Rime 原序。取消 3 码“至多5个单字先行”和 2 码“始终原序”的旧特例。调频优先仍透传。
+-- 2026-12-27 再有用户反馈 ky：自动记忆的 user_table 高频词“可以”(c=185) 仍占 top。
+-- 单字优先时 user_table 不再进入 top（显式自造/置顶保底仍在）；词语优先仍保留旧 top。
 -- 开关见 lua/zrm_settings_def.lua 第4项及 zrm2000(.lite).schema.yaml 的 switches。
 -- 自动记忆词（user_table）count<=5 不强制前置，让它按 Rime 学到的频度自然参与；
 -- count>5 才进入最多 3 个的前置位。
@@ -124,11 +126,17 @@ local function filter(input, env)
   local all = {}
   for cand in input:iter() do all[#all + 1] = cand end
 
-  -- 显式自造词、置顶词、高频记忆词最多提升 3 个；其余完全沿用 Rime 的频度顺序。
+  -- 自造/置顶词等显式优先级最多提升 3 个。单字优先时，自动记忆的高频词
+  -- (user_table，如长期常打的“可以” c=185) 不再当 top，否则会压在整码单字前
+  -- (ky 的 会 等)。词语优先时仍沿用原来的自造/置顶/高频记忆词 top 保底。
   local top, taken = {}, {}
   for _, c in ipairs(all) do
     if #top >= 3 then break end
-    if selfmade(c) then
+    local eligible = selfmade(c)
+    if eligible and not four_phrase_first and c.type == "user_table" then
+      eligible = false
+    end
+    if eligible then
       top[#top + 1] = c
       taken[c] = true
     end

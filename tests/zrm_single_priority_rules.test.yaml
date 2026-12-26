@@ -81,6 +81,17 @@ script: |
   })
   assert(got_pin_single == "置顶一,置顶二,置顶三,甲,乙,丙,普通甲,普通乙", "pinned + all singles: " .. got_pin_single)
 
+
+  -- 2026-12-27 用户截图 ky：用户词库里“可以”是 user_table c=185 高频记忆词。
+  -- 单字优先时它不能再占 top；词语优先时则回到原 top 保底 -> 可以首位。
+  local ky_cands = {
+    c("可以", "user_table", " ☯ ", 1.8, 185), c("会", "table"), c("快", "table"),
+  }
+  local got_ky_single = order("ky", ky_cands)
+  assert(got_ky_single == "会,快,可以", "ky high-freq memory must yield to singles: " .. got_ky_single)
+  local got_ky_phrase = run_order("ky", ky_cands, { four_phrase_first = true })
+  assert(got_ky_phrase == "可以,会,快", "ky phrase priority keeps memory top: " .. got_ky_phrase)
+
   -- 2 码也并入开关：默认单字优先，整码单字(的/地/得/德/底)按原序先，非单字词第二排后。
   local got_de = order("de", {
     c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
@@ -88,7 +99,7 @@ script: |
   })
   assert(got_de == "的,地,得,德,底,第二", "2code all singles first: " .. got_de)
 
-  -- 显式自造词、置顶词、质量无穷大的 sanzi 词仍保底前置；<=5 的自动记忆词不强制前置。
+  -- 单字优先：只显式自造/置顶词 top 前置；>5 的高频自动记忆词不再压住整码单字。
   local got_top = order("abcd", {
     c("普通甲", "table"), c("普通乙", "table"),
     c("高记", "user_table", " ☯ ", 1.60, 6),
@@ -98,7 +109,7 @@ script: |
     c("自造", "user_phrase", "", math.huge),
     c("其余", "table"),
   })
-  assert(got_top == "高记,置顶,自造,普通甲,普通乙,普通丙,低记,其余", "explicit promotion max3: " .. got_top)
+  assert(got_top == "置顶,自造,普通甲,普通乙,高记,普通丙,低记,其余", "single: memory word no longer top: " .. got_top)
 
   -- 整句（sentence/☯）不是自动记忆词；普通 count<=5 的词按原始位置参与，不插队。
   local got_sentence = order("abcd", {
