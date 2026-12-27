@@ -1,7 +1,7 @@
 {
   "product": "zrm2000-rime",
-  "version": "1.5.8",
-  "released": "2026-12-26",
+  "version": "1.5.9",
+  "released": "2026-12-27",
   "weasel_tsf": "0.18.0.0",
   "homepage": "https://github.com/bfmomo/zrm2000-rime",
   "releases": "https://github.com/bfmomo/zrm2000-rime/releases/latest",
@@ -11,5 +11,5 @@
     "weaselx64.dll",
     "weasel.dll"
   ],
-  "notes": "1.5.8（2026-12-26，同版本多次修订）新增短码「单字优先 / 词语优先」开关 four_phrase_first：2~4 码统一——默认单字优先（2026-12-27 再调）：第1候选首个整码单字 → 第2位置保留一个高频/置顶词（若有）→ 其余整码单字原序 → 其余原序（vihv→稚、指挥、炽…）；词语优先仍按 Rime 原序。；词语优先：2~4 码均按 Rime 原频度。Ctrl+Shift+F3 第4项（标签「单字/词语优先」）/ Ctrl+Shift+F4 方案选单切换。另：] 翻到追加单字后缓冲编码自动切成 wj di，可继续打形码 yy 调 万应/顽/魭，选顽后 uw→敌上屏顽敌。"
+  "notes": "1.5.9（2026-12-27）三态排序开关合并：字优先 / 词语优先 / 调频优先，默认调频优先（Ctrl+Shift+F3 第1项循环，Ctrl+Shift+F4 三态单选）。字优先：第1位标准整码单字，第2位保留一个高频/置顶词（若有），随后其余标准整码单字→其余原序；四码只认 zrm_hint 标准全码（jmbj→贱，兼=jmbd；词库容错/多形码与词同等调频）。2/3码仍按字优先。默认调频=Rime原序：de→的、地、得、第二、德、底。] 翻到追加单字自动切 wj di 并可用形码。"
 }

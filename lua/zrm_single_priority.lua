@@ -17,10 +17,21 @@
 -- 开关见 lua/zrm_settings_def.lua 第4项及 zrm2000(.lite).schema.yaml 的 switches。
 -- 自动记忆词（user_table）count<=5 不强制前置，让它按 Rime 学到的频度自然参与；
 -- count>5 才进入最多 3 个的前置位。
+local hint = require("zrm_hint")
+
+-- 2026-12-27：单字优先只认 zrm_hint 的“标准主码”。输入 2/3 码时是标准全码的码前缀
+-- （de 是的 debu 前缀）；4码时就是标准全码完全相等。词库在同一码下还收有
+-- 容错/多形码单字（如 兼=jmbd，但也有 兼 jmbj 条目），它们不再算单字优先，
+-- 留在原候选序列里与词同等调频。
 local function single_char(t)
   local n = utf8.len(t)
   if n then return n == 1 end
   return #t <= 3
+end
+
+local function standard_single(text, typed, n, strict_full)
+  if not (n == 4 and strict_full) then return single_char(text) end
+  return hint[text] == typed
 end
 
 local learned_frequency = 5
@@ -144,7 +155,9 @@ local function filter(input, env)
   else
     local singles = {}
     for _, c in ipairs(all) do
-      if single_char(c.text or "") then singles[#singles + 1] = c end
+      if standard_single(c.text or "", typed, n, ctx.caret_pos == nil or ctx.caret_pos == n) then
+        singles[#singles + 1] = c
+      end
     end
     if #singles == 0 then
       -- 没有整码单字可优先时仍按旧 top 保底，避免把已置顶/自造词弄丢。
@@ -153,7 +166,7 @@ local function filter(input, env)
       yield(singles[1]); taken[singles[1]] = true
       -- 第2候选保留“一个”高频/置顶词（取 top 中第一个非单字词）。
       for _, c in ipairs(top) do
-        if not taken[c] and not single_char(c.text or "") then
+        if not taken[c] and not standard_single(c.text or "", typed, n, ctx.caret_pos == nil or ctx.caret_pos == n) then
           yield(c); taken[c] = true
           break
         end

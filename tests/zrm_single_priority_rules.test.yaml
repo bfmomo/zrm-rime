@@ -2,10 +2,15 @@ schema: zrm2000_lite
 source_dir: ..
 script: |
   -- zrm_single_priority 纯 Lua 规则回归：不依赖真实 userdb，可直接构造自动记忆词频。
-  local ok, filter = pcall(dofile, "lua/zrm_single_priority.lua")
-  assert(ok and type(filter) == "function", tostring(filter))
   -- 1.5.7 纯简拼候选限额：2码4 / 3码3 / 4码2（候选条按频度取前 N 个，见 zrm_no_initials）。
   package.path = "./lua/?.lua;" .. package.path
+  -- 2026-12-27：单字优先改用 zrm_hint 标准全码前缀。纯规则用假 hint 让测试字按输入码作为标准；
+  -- 特例可给候选加 nonstandard=true（或真实 zrm_hint 中不匹配的 兼/炽/会）。
+  local real_hint = require("zrm_hint")
+  local fake_hint = setmetatable({}, { __index = real_hint })
+  package.loaded["zrm_hint"] = fake_hint
+  local ok, filter = pcall(dofile, "lua/zrm_single_priority.lua")
+  assert(ok and type(filter) == "function", tostring(filter))
   local abq = dofile("lua/zrm_abbrev.lua")
   assert(abq.abbrev_quota(2) == 4, "abbrev quota 2-code")
   assert(abq.abbrev_quota(3) == 3, "abbrev quota 3-code")
@@ -13,6 +18,8 @@ script: |
   assert(abq.abbrev_quota(1) == nil and abq.abbrev_quota(5) == nil, "abbrev quota other")
   local old_yield = _G.yield
   _G.yield = coroutine.yield
+
+  local function nonstd(v) v.nonstandard = true; return v end
 
   local function c(text, kind, comment, quality, count)
     local v = { text = text, type = kind or "table", comment = comment or "", quality = quality or 0 }
@@ -24,6 +31,9 @@ script: |
 
   -- opts 模拟 Rime 的 ctx:get_option；未给的开关一律 false（即默认“单字优先”）。
   local function run_order(input, cands, opts)
+    for _, v in ipairs(cands) do
+      if utf8.len(v.text) == 1 and not v.nonstandard then fake_hint[v.text] = input end
+    end
     local iter = function()
       local i = 0
       return function() i = i + 1; return cands[i] end
@@ -62,10 +72,10 @@ script: |
   -- 四码单字优先：原本排在后面的整码单字 兼/贱/賎 也按原序统一提到所有普通词之前。
   local got_jm = order("jmbj", {
     c("减半", "table", "", 1.00047630), c("界面布局", "table", "", 1.00004665),
-    c("兼办", "table", "", 1.00003585), c("兼", "table", "", 1.00003049),
-    c("贱", "table", "", 1.00002026), c("賎", "table", "", 1.00000005),
+    c("兼办", "table", "", 1.00003585), nonstd(c("兼", "table", "", 1.00003049)),
+    c("贱", "table", "", 1.00002026), nonstd(c("賎", "table", "", 1.00000005)),
   })
-  assert(got_jm == "兼,贱,賎,减半,界面布局,兼办", "jmbj all singles first: " .. got_jm)
+  assert(got_jm == "贱,减半,界面布局,兼办,兼,賎", "jmbj only standard singles first; nonstandard follows word order: " .. got_jm)
 
   -- 四码单字优先：已有单字自然在前（急第2）也要提到所有普通词之前。
   local got_jx = order("jixx", {
@@ -178,14 +188,13 @@ script: |
   local got_wjyy_phrase = run_order("wjyy", wjyy, { four_phrase_first = true })
   assert(got_wjyy_phrase == "武警医院,外接音源,万应,顽,魭,玩,万,完,晚", "wjyy phrase priority: " .. got_wjyy_phrase)
 
-  -- 设置菜单第4项必须挂上同名开关（处理器按 name 切换）；默认档显示“单字优先”。
+  -- 2026-12-27：原开关1+4合并为三态「排序」组：字优先 / 词语优先 / 调频优先。
   local sdef = dofile("lua/zrm_settings_def.lua")
-  local sw = nil
-  for _, it in ipairs(sdef) do
-    if it.name == "four_phrase_first" then sw = it end
-  end
-  assert(sw ~= nil and sw.off == "单字优先" and sw.on == "词语优先" and sw.label == "单字/词语优先", "settings menu four_phrase_first entry")
-  assert(sdef[4] == sw, "four_phrase_first is settings menu item 4")
+  assert(#sdef == 3, "settings menu now 3 items")
+  local sort = sdef[1]
+  assert(sort.label == "排序" and #sort.states == 3 and sort.states[1] == "字优先" and sort.states[2] == "词语优先" and sort.states[3] == "调频优先", "three-state sort labels")
+  assert(sort.group[1] == "word_first" and sort.group[2] == "four_phrase_first" and sort.group[3] == "freq_first", "three-state option names")
+  assert(sdef[2].name == "charset_trad" and sdef[3].name == "simplification", "remaining menu items shift to 2/3")
 
   _G.yield = old_yield
   function learned_rule_tests_passed() return true end

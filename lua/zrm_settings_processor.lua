@@ -22,7 +22,19 @@ local function processor(key, env)
   local n = tonumber(repr)
   if n and def[n] then
     local it = def[n]
-    ctx:set_option(it.name, not ctx:get_option(it.name))
+    if it.group then
+      -- 三态：按当前状态循环。librime 的 options 单选项组要求组内只有一个 true。
+      local cur = 1
+      for j, name in ipairs(it.group) do
+        if ctx:get_option(name) then cur = j; break end
+      end
+      local nxt = (cur % #it.group) + 1
+      for j, name in ipairs(it.group) do
+        ctx:set_option(name, j == nxt)
+      end
+    else
+      ctx:set_option(it.name, not ctx:get_option(it.name))
+    end
     ctx:refresh_non_confirmed_composition()
     return 1
   end

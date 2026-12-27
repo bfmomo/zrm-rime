@@ -27,12 +27,9 @@ switches:
   - name: shape_mode
     reset: 0
     states: [ 正常, 切形 ]
-  - name: freq_first
-    reset: 0
-    states: [ 字优先, 调频优先 ]
-  - name: four_phrase_first
-    reset: 0
-    states: [ 单字优先, 词语优先 ]
+  - options: [ word_first, four_phrase_first, freq_first ]
+    reset: 2
+    states: [ 字优先, 词语优先, 调频优先 ]
 engine:
   processors:
     - ascii_composer
