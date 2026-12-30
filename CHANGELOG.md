@@ -1,12 +1,8 @@
-## 1.5.11（2026-12-30）— 修 Win7 安装首次弹“方案选单设定”/残留官方方案
-
-- 用户反馈 Win7 安装时弹出「方案选单设定」，列表里还有注音、仓颉、嘸蝦米等一堆没用的官方方案。原因：Win7 包静默安装小狼毫 0.14.3 后，官方安装器会执行 `WeaselDeployer.exe /install`；首次运行时若用户配置缺少 `customization` 字段，会在清理脚本之前弹出方案选单设定并阻塞安装，列出 program data 里的全部官方方案。
-- 修 `work/sfx/stage7/setup.ps1`：官方安装器启动前先写入带 `customization` 的最小 `default.custom.yaml` / `weasel.custom.yaml`，让 `/install` 视为已配置并跳过方案选单设定/界面设置弹窗；之后仍由本安装脚本复制正式配置、把所有官方方案移到 `_disabled` 再 `/deploy`。
-- 清理增强：按 `data` 目录里实际发现的官方方案名（不再只靠固定名单）一并清理用户目录 `%APPDATA%\Rime` 中残留的官方 `.schema.yaml/.dict.yaml/.prism/.table/.reverse` 文件，保留 zrm2000* 方案。
-- `WeaselServer.exe` 升 `ZRM_VERSION=1.5.11`；其余与 1.5.10 相同（木纹纸提示行、新图标、显示名小狼毫（自然）、鼠标造词/调频、Tab 形码、奇数末码简码等）。
-- 测试包：`zrm-rime-1.5.11-setup.exe` / `zrm-rime-1.5.11-win7-setup.exe`；主回归 338 PASS（rules1/full158/lite179），Win7 158/179。
-
 ## 1.5.10（2026-12-30）— 木纹纸提示行、新图标、鼠标造词/调频、Tab 形码、奇数末码简码
+**Win7 安装修复（2026-12-30 修订，仍为 1.5.10）**
+
+- 修 Win7 安装时首次弹出「方案选单设定」并列出注音、仓颉、嘸蝦米等全部官方方案的问题：0.14.3 官方安装器会执行 `WeaselDeployer.exe /install`，首次运行缺少 `customization` 字段时会弹出方案选单并阻塞安装。现在官方安装器启动前先写入带 `customization` 的最小用户配置，跳过该弹窗；随后清理官方方案并只保留自然码 Win7 方案。
+- 清理逻辑按 program data 中实际发现的官方方案名，一并把用户目录 `%APPDATA%\Rime` 里的官方残留移到 `_disabled`（保留 zrm2000*）。
 
 **界面与图标**
 
