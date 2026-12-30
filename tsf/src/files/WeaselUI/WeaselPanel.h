@@ -43,6 +43,8 @@ class WeaselPanel {
   void _CreateLayout();
   bool _DrawPreedit(const Text& text, bool isPreedit);
   bool _DrawCandidates();
+  // 2026-12-29：木纹纸背景
+  void _DrawZrmWoodBackground(const CRect& rect, const IsToRoundStruct& roundInfo);
   bool _ResizeWindow();
   void _Reposition(bool adj = false);
   void _TextOut(CRect& rc,
@@ -71,6 +73,7 @@ class WeaselPanel {
   LRESULT OnMouseActive(UINT uMsg, WPARAM wParam, LPARAM lParam);
   LRESULT OnLeftClickUp(UINT uMsg, WPARAM wParam, LPARAM lParam);
   LRESULT OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam);
+  LRESULT OnRightClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
   LRESULT MsgHandler(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
   static LRESULT CALLBACK WindowProc(HWND hwnd,
@@ -132,6 +135,8 @@ class WeaselPanel {
   int m_lastWindowHeight = -1;
   unsigned m_layoutGeneration = 0;
   bool m_refreshPending = false;
+  // 2026-12-27: 本次左键按下是 Shift+置顶操作 → 吞掉随后的左键抬起，避免又选中上屏。
+  bool m_zrmShiftHandled = false;
 
  public:
   void ShowWithTimeout(size_t millisec);

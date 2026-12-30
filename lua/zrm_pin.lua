@@ -301,6 +301,62 @@ function user_db.tombstone(key)
 end
 
 -- | returns the index to the first element in @entries whose text is equal to @cand_text.
+-- 2026-12-29：手动调频（Shift+滚轮）与右键造词（写 custom_phrase.txt）
+local function zrm_freq_path()
+    return rime_api.get_user_data_dir() .. '/zrm_freq.txt'
+end
+local function zrm_load_freq()
+    local map = {}
+    local f = io.open(zrm_freq_path(), 'r')
+    if not f then return map end
+    for line in f:lines() do
+        local code, text, delta = line:match('^([^\t]+)\t([^\t]+)\t(-?%d+)$')
+        if code and text and delta then map[code .. '\t' .. text] = tonumber(delta) or 0 end
+    end
+    f:close()
+    return map
+end
+local function zrm_save_freq(map)
+    local keys = {}
+    for k in pairs(map) do keys[#keys + 1] = k end
+    table.sort(keys)
+    local f = io.open(zrm_freq_path(), 'w')
+    if not f then return end
+    for _, k in ipairs(keys) do f:write(k .. '\t' .. tostring(map[k]) .. '\n') end
+    f:close()
+end
+local function zrm_adjust_freq(code, text, delta)
+    if not code or code == '' or not text or text == '' then return end
+    local map = zrm_load_freq()
+    local key = code .. '\t' .. text
+    local v = (map[key] or 0) + delta
+    if v > 30 then v = 30 end
+    if v < -30 then v = -30 end
+    if v == 0 then map[key] = nil else map[key] = v end
+    zrm_save_freq(map)
+end
+local function zrm_add_custom_phrase(code, text)
+    if not code or code == '' or not text or text == '' then return false end
+    local path = rime_api.get_user_data_dir() .. '/custom_phrase.txt'
+    local content = ''
+    local f = io.open(path, 'r')
+    if f then
+        content = f:read('*a') or ''
+        f:close()
+        for line in content:gmatch('[^\r\n]+') do
+            local t, c = line:match('^([^\t]+)\t([^\t]+)')
+            if t == text and c == code then return true end
+        end
+    end
+    local out = io.open(path, 'a')
+    if not out then return false end
+    if content ~= '' and content:sub(-1) ~= '\n' then out:write('\n') end
+    out:write(text .. '\t' .. code .. '\t1000000\n')
+    out:close()
+    return true
+end
+
+ -- | returns the index to the first element in @entries whose text is equal to @cand_text.
 function user_db.find(entries, input, cand_text)
     for i = 1, #entries do
         if entries[i].phrase == cand_text then
@@ -386,6 +442,7 @@ function pin_processor.func(key_event, env)
         return kNoop
     end
     local text = cand.text
+    local raw_text = text
     -- 1) Special-case pure Chinese candidates: the text could be
     -- output from OpenCC, so pin the genuine candidate instead to
     -- preserve word frequency.
@@ -394,6 +451,35 @@ function pin_processor.func(key_event, env)
     -- retrieve the genuine candidate to correctly delete it.
     if cand.type == 'pinned' or str_is_chinese(text) then
         text = cand:get_genuine().text
+    end
+
+    -- 2026-12-29：鼠标动作（TSF 先高亮目标候选，再送 Ctrl+Alt+组合键）
+    if key_event:alt() then
+        local code = (input or ''):gsub('%s+', '')
+        local comp = context.composition
+        local seg = comp and comp:back()
+        local old_idx = (seg and seg.selected_index) or 0
+        if key_event.keycode == 0xff52 then  -- Ctrl+Alt+Up：调高词频（前移）
+            zrm_adjust_freq(code, text, 1)
+            context:refresh_non_confirmed_composition()
+            local seg2 = context.composition and context.composition:back()
+            if seg2 then
+                local ni = old_idx - 1
+                if ni < 0 then ni = 0 end
+                seg2.selected_index = ni
+            end
+            return kAccepted
+        elseif key_event.keycode == 0xff54 then  -- Ctrl+Alt+Down：调低词频（后移）
+            zrm_adjust_freq(code, text, -1)
+            context:refresh_non_confirmed_composition()
+            local seg2 = context.composition and context.composition:back()
+            if seg2 then seg2.selected_index = old_idx + 1 end
+            return kAccepted
+        elseif key_event.keycode == 0x6d then  -- Ctrl+Alt+M：右键造词
+            zrm_add_custom_phrase(code, raw_text)
+            context:refresh_non_confirmed_composition()
+            return kAccepted
+        end
     end
 
     -- + t

@@ -25,6 +25,15 @@ switches:
     reset: 0
     states: [ 简体, 繁体 ]
 
+# 2026-12-28：取消 Shift 单击切换中英（AutoCAD/框选/Shift+置顶都会按 Shift），改由 Ctrl+空格切换。
+ascii_composer:
+  switch_key:
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop
+    Caps_Lock: clear
+    Eisu_toggle: clear
 engine:
   processors:
     - ascii_composer

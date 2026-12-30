@@ -6,6 +6,33 @@ local pinyin = require("zrm_pinyin")
 local store = {}          -- code -> { [text] = true }
 local path = nil
 local commit_conn = nil
+local custom_store = {}   -- custom_phrase.txt: code -> { [text] = weight }
+local custom_path = nil
+local custom_size = -1
+
+-- 2026-12-29：实时读取 custom_phrase.txt，右键造词写入后无需重新部署即可出词。
+local function load_custom()
+  local f = io.open(custom_path, 'r')
+  if not f then custom_store = {}; custom_size = -1; return end
+  local fsize = f:seek('end') or 0
+  if fsize == custom_size then f:close(); return end
+  custom_size = fsize
+  custom_store = {}
+  f:seek('set', 0)
+  for line in f:lines() do
+    if line:sub(1, 1) ~= '#' and line ~= '' then
+      local text, code, weight = line:match('^([^\t]+)\t([^\t]+)\t?(%d*)')
+      if text and code then
+        local w = tonumber(weight) or 1000000
+        for one in code:gmatch('%S+') do
+          custom_store[one] = custom_store[one] or {}
+          custom_store[one][text] = w
+        end
+      end
+    end
+  end
+  f:close()
+end
 
 local function chars3(text)
   local t = {}
@@ -65,7 +92,9 @@ end
 
 local function init(env)
   path = rime_api.get_user_data_dir() .. "/zrm_sanzi_initials.txt"
+  custom_path = rime_api.get_user_data_dir() .. "/custom_phrase.txt"
   load()
+  load_custom()
   commit_conn = env.engine.context.commit_notifier:connect(function(ctx)
     local text = ctx:get_commit_text() or ""
     if chars3(text) then
@@ -80,6 +109,15 @@ local function fini(env)
 end
 
 local function func(input, seg, env)
+  load_custom()
+  local custom_bag = custom_store[input]
+  if custom_bag then
+    for text, weight in pairs(custom_bag) do
+      local cc = Candidate("user_phrase", seg.start, seg._end, text, "")
+      cc.quality = weight
+      yield(cc)
+    end
+  end
   if #input ~= 3 then return end
   local bag = store[input]
   if not bag then return end

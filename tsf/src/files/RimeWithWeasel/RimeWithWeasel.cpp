@@ -712,16 +712,9 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
   if (s_zrm_del_mode.find(ipc_id) != s_zrm_del_mode.end())
     weasel_context.aux.str = kZrmDelHint;
 
-  // 模式提示：切形 / 字(调)+简(繁)，画在编码行右侧
-  {
-    if (rime_api->get_option(session_id, "shape_mode")) {
-      weasel_context.mode = L"切形";
-    } else {
-      bool freq = rime_api->get_option(session_id, "freq_first");
-      bool simp = rime_api->get_option(session_id, "simplification");
-      weasel_context.mode = (freq ? L"调" : L"字");
-      weasel_context.mode += (simp ? L"繁" : L"简");
-    }
+  // 2026-12-27 周志农建议：提示行上的“调简/字简/词简”取消，只保留切形模式提示。
+  if (rime_api->get_option(session_id, "shape_mode")) {
+    weasel_context.mode = L"切形";
   }
 
   SessionStatus& session_status = get_session_status(ipc_id);
@@ -1079,18 +1072,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
           break;
         }
       }
-      // 模式提示（字/调+简/繁，或切形），画在编码行右侧
-      {
-        std::wstring mode;
-        if (rime_api->get_option(session_id, "shape_mode")) {
-          mode = L"切形";
-        } else {
-          bool freq = rime_api->get_option(session_id, "freq_first");
-          bool simp = rime_api->get_option(session_id, "simplification");
-          mode = (freq ? L"调" : L"字");
-          mode += (simp ? L"繁" : L"简");
-        }
-        body.append(L"ctx.mode=").append(escape_string(mode)).append(L"\n");
+      // 2026-12-27：调简/字简/词简提示取消（周志农建议）；只保留“切形”。
+      if (rime_api->get_option(session_id, "shape_mode")) {
+        body.append(L"ctx.mode=").append(escape_string(std::wstring(L"切形"))).append(L"\n");
       }
       // 删词模式提示：客户端候选窗从 IPC 响应的 ctx.aux 取提示
       if (s_zrm_del_mode.find(ipc_id) != s_zrm_del_mode.end())

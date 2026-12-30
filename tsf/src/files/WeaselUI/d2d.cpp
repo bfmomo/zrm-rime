@@ -5,6 +5,7 @@
 #include <wincodec.h>
 #include <winternl.h>
 #include <algorithm>
+#include <cmath>
 #include <regex>
 
 #pragma comment(lib, "dxguid.lib")
@@ -1058,6 +1059,80 @@ HRESULT D2D::FillGeometry(const CRect& rect,
     }
     dc->FillGeometry(pGeometry.Get(), m_pBrush.Get());
   }
+  return S_OK;
+}
+
+HRESULT D2D::DrawZrmWoodPaper(const CRect& rect,
+                              float radius,
+                              const IsToRoundStruct& roundInfo) {
+  if (!dc || !d2Factory || !m_pBrush)
+    return E_POINTER;
+  ComPtr<ID2D1PathGeometry> path;
+  HRESULT hr = CreateRoundedRectanglePath(rect, radius, roundInfo, path);
+  if (FAILED(hr))
+    return hr;
+  // 浅黄色木纹纸底：alpha=0xD9 ≈ 85% 不透明度
+  // SetBrushColor 使用 0xAABBGGRR（Blue 在高位）；暖浅黄 RGB(255,243,210)，alpha≈85%
+  SetBrushColor(0xD9D2F3FF);
+  dc->FillGeometry(path.Get(), m_pBrush.Get());
+  // 用圆角路径裁剪木纹，避免纹理溢出圆角
+  D2D1_LAYER_PARAMETERS1 layer = {};
+  layer.contentBounds = D2D1::InfiniteRect();
+  layer.geometricMask = path.Get();
+  layer.maskAntialiasMode = D2D1_ANTIALIAS_MODE_PER_PRIMITIVE;
+  layer.maskTransform = D2D1::Matrix3x2F::Identity();
+  layer.opacity = 1.0f;
+  layer.layerOptions = D2D1_LAYER_OPTIONS1_NONE;
+  dc->PushLayer(layer, nullptr);
+  const float left = (float)rect.left;
+  const float top = (float)rect.top;
+  const float w = (float)(rect.right - rect.left);
+  const float h = (float)(rect.bottom - rect.top);
+  if (w > 4.0f && h > 4.0f) {
+    // 温和的木纹带：每条是低对比度的波浪曲线
+    const int bands = MAX(6, MIN(14, (int)(h / (12.0f * m_dpiScaleLayout))));
+    for (int b = 0; b < bands; ++b) {
+      const float phase = b * 1.63f;
+      ComPtr<ID2D1PathGeometry> line;
+      if (FAILED(d2Factory->CreatePathGeometry(&line)) || !line)
+        continue;
+      ComPtr<ID2D1GeometrySink> sink;
+      if (FAILED(line->Open(&sink)) || !sink)
+        continue;
+      const float y0 = top + h * (b + 0.55f) / bands +
+                       std::sin(phase) * h * 0.018f;
+      sink->BeginFigure(D2D1::Point2F(left - 2.0f, y0),
+                        D2D1_FIGURE_BEGIN_HOLLOW);
+      const int steps = 26;
+      for (int s = 1; s <= steps; ++s) {
+        const float u = (float)s / (float)steps;
+        const float x = left - 2.0f + (w + 4.0f) * u;
+        const float y = y0 +
+                        std::sin(phase + u * 6.2831853f * (1.15f + (b % 3) * 0.32f)) *
+                            h * 0.022f +
+                        std::sin(phase * 2.1f + u * 15.0f) * h * 0.005f;
+        sink->AddLine(D2D1::Point2F(x, y));
+      }
+      sink->EndFigure(D2D1_FIGURE_END_OPEN);
+      sink->Close();
+      const uint32_t color = (b % 3 == 0) ? 0x2B3F78A9
+                                : (b % 3 == 1) ? 0x1F366B9A
+                                               : 0x164D89B9;
+      SetBrushColor(color);
+      dc->DrawGeometry(line.Get(), m_pBrush.Get(),
+                       0.75f + (b % 4) * 0.30f);
+    }
+    // 极淡的纸纤维高光
+    for (int f = 0; f < 9; ++f) {
+      const float u = (f + 0.5f) / 9.0f;
+      const float y = top + h * (0.04f + 0.92f * u);
+      SetBrushColor(0x14FFFFFF);
+      dc->DrawLine(D2D1::Point2F(left, y),
+                   D2D1::Point2F(left + w, y + std::sin(f * 1.4f) * h * 0.008f),
+                   m_pBrush.Get(), 0.65f);
+    }
+  }
+  dc->PopLayer();
   return S_OK;
 }
 

@@ -4,8 +4,69 @@
 --   双拼词、单字候选不动。4 码及以内仍按原有按码长分层规则显示。
 local abbrev = require("zrm_abbrev")
 local hint = require("zrm_hint")
+local word_shape_state = require("zrm_word_shape_state")
 
 local mem = nil
+-- 2026-12-29：奇数长度末尾一码按简码识别（通用组合，不依赖成词）。
+-- 某些用户词库状态下 Rime 不生成整句 2n−1 候选；这里用前 n−1 码最佳多字词 +
+-- 末字母作为简码能匹配的所有单字（码表 code=字母 的单字，按词频/词库顺序，最多前几个）自动拼句。
+local function odd_tail_blacklisted(typed, text)
+  local appdata = os.getenv("APPDATA")
+  if not appdata or appdata == "" then return false end
+  local f = io.open(appdata .. "\\Rime\\zrm_blacklist.txt", "r")
+  if not f then f = io.open(appdata .. "/Rime/zrm_blacklist.txt", "r") end
+  if not f then return false end
+  local hit = false
+  for line in f:lines() do
+    if line == typed .. "\t" .. text or line == "*\t" .. text then hit = true; break end
+  end
+  f:close()
+  return hit
+end
+local function synth_odd_tail(typed, env, seen)
+  local n = #typed
+  local last = typed:sub(n, n)
+  if not mem then mem = Memory(env.engine, env.engine.schema) end
+  local pre = typed:sub(1, n - 1)
+  if #pre < 2 then return {} end
+  -- 末字母按简码匹配所有单字（词库 code=该字母 的单字，按查找顺序取前 8 个）
+  local tails = {}
+  if mem:dict_lookup(last, false, 100) then
+    for e in mem:iter_dict() do
+      local tx = e.text or ""
+      if utf8.len(tx) == 1 then tails[#tails + 1] = tx end
+      if #tails >= 8 then break end
+    end
+  end
+  if #tails == 0 then return {} end
+  -- 前缀（双拼整码）取最佳多字词，最多 3 个
+  local prefixes = {}
+  if mem:dict_lookup(pre, false, 80) then
+    for e in mem:iter_dict() do
+      local tx = e.text or ""
+      if (utf8.len(tx) or 0) >= 2 then prefixes[#prefixes + 1] = tx end
+      if #prefixes >= 3 then break end
+    end
+  end
+  if #prefixes == 0 then return {} end
+  local out = {}
+  for _, pt in ipairs(prefixes) do
+    -- 每个前缀只补最靠前、未被删词黑名单屏蔽的那个简码末字（一→有→也…自动顺延），
+    -- 避免一次冒出十几个生造组合干扰正常候选。
+    for _, ct in ipairs(tails) do
+      local combo = pt .. ct
+      if not seen[combo] and not odd_tail_blacklisted(typed, combo) then
+        seen[combo] = true
+        local cc = Candidate("sentence", 0, n, combo, "")
+        cc.quality = 100000
+        out[#out + 1] = cc
+        break
+      end
+    end
+    if #out >= 3 then break end
+  end
+  return out
+end
 local function fallback(typed, env)
   -- 过滤后一个候选都不剩：按当前活动编码前缀给单字回落（2026-12-25 1.5.7）。
   -- 3/4 码无候选时先按前 2 码取匹配的单字（频度序）；前 2 码没有单字再退到第 1 码。
@@ -36,6 +97,11 @@ end
 
 local function filter(input, env)
   local typed = env.engine.context.input or ""
+  -- 2026-12-27 Tab 辅助码筛选态：候选已由 zrm_word_shape 收窄，不再按 4 码简拼/整句规则二次过滤。
+  if word_shape_state.active and word_shape_state.base == typed then
+    for cand in input:iter() do yield(cand) end
+    return
+  end
   local n = #typed
   local letters = typed:match("^[a-z]+$") ~= nil
   local caret_pos = env.engine.context.caret_pos or n
@@ -82,6 +148,7 @@ local function filter(input, env)
   local split_active = (mid and letters and caret_pos >= 3 and not has_sel0) and typed:sub(1, caret_pos) or nil
   local kept = {}
   local kept_abbrev, low_abbrev_kept = 0, 0
+  local has_full_kept = false
   for cand in input:iter() do
     local text = cand.text or ""
     local code = (cand.preedit or ""):gsub("%s+", "")
@@ -111,36 +178,31 @@ local function filter(input, env)
     local drop = false
     if split_active and span < caret_pos then
       if nchar == 1 then
-        local fullcode = hint[text]
+        -- 2026-12-28：切码补形码必须按 Tab；未按 Tab 时切码段只认纯双拼前两码，
+        -- 不再凭 zrm_hint 自动把光标的 3/4 码当形码前缀。
         local pstart0 = cand._start or 0
-        if pstart0 == 0 and fullcode and #fullcode >= caret_pos and fullcode:sub(1, caret_pos) == split_active then
-          -- span 只挂在首音节 wj 上的临时单字：改成覆盖光标左边全部 wjyy，并同步 preedit。
-          local sc = Candidate(cand.type, 0, caret_pos, text, cand.comment)
-          sc.quality = cand.quality or 0
-          sc.preedit = split_active
-          cand = sc
-          span = caret_pos
-          code = split_active
-        else
+        if pstart0 ~= 0 or caret_pos ~= 2 then
           drop = true
         end
       end
+    end
+    if mid and not (word_shape_state.active and word_shape_state.base == typed) and nchar == 1 and span > 2 then
+      drop = true  -- 切码中间态未按 Tab：不自动把多出来的码当形码
     end
     if split_active and not drop and nchar >= 2 and code ~= "" and abbrev.is_initial_code(text, code) then
       -- 中间态只保留真正的全双拼词/单字；三声母、四声母等纯简拼词一律不出现。
       drop = true
     end
     if n == 4 and letters and not mid then
-      -- 4 码：只留双拼双字词 + 单字（2码或完整4码单字），不要 双拼+简拼混合 的多字词（词内科/警察学校…）
-      local ok4 = (nchar == 2 and span == 4) or (nchar == 1 and (span == 2 or span == n))
-      if has_sel0 and nchar == 1 and span >= 3 then ok4 = true end
+      -- 4 码：只留双拼双字词 + 单字（2码，或在没有已选段时整码 4 码形码单字），
+      -- 不要 双拼+简拼混合 的多字词；已有已选段（造词/切码）时补形码要用 Tab。
+      local ok4 = (nchar == 2 and span == 4) or (nchar == 1 and (span == 2 or (span == n and not has_sel0)))
       if not ok4 and code ~= "" and abbrev.is_initial_code(text, code) then ok4 = true end  -- 纯简拼（如 中华武术/市场经济）放行
       if tostring(cand.type) == "pinned" or tostring(cand.type) == "user_phrase" then ok4 = true end  -- 置顶词/自造词放行
       if nchar == 0 or not ok4 then drop = true end
     elseif n > 4 and letters and not mid then
-      -- 四码以上：只留纯双拼候选 —— 码长必须等于 2 × 字数（全声母、形码、单声母字/句都不要）
-      local oklen = (span == 2 * nchar) or (nchar >= 4 and span == 2 * nchar - 1)
-      if has_sel0 and nchar == 1 and span >= 3 then oklen = true end  -- 造词中允许单字加形码
+      -- 四码以上：只留纯双拼候选 —— 码长=2×字数，或奇数长码 2n−1（末尾一码按简码识别；全声母字/句不要）
+      local oklen = (span == 2 * nchar) or (nchar >= 2 and span == 2 * nchar - 1)  -- 奇数长度：末尾单字母按简码
       if nchar == 0 or not oklen then
         drop = true
       end
@@ -157,7 +219,22 @@ local function filter(input, env)
         if low_abbrev_kept >= 2 then drop = true else low_abbrev_kept = low_abbrev_kept + 1 end
       end
     end
-    if not drop then kept[#kept + 1] = cand end
+    if not drop then
+      kept[#kept + 1] = cand
+      if span == n and nchar >= 2 then has_full_kept = true end
+    end
+  end
+  if n > 4 and n % 2 == 1 and letters and not mid and not has_sel0 and not has_full_kept then
+    local seen = {}
+    for _, c in ipairs(kept) do seen[c.text or ""] = true end
+    local synth = synth_odd_tail(typed, env, seen)
+    if #synth > 0 then
+      for _, c in ipairs(kept) do seen[c.text or ""] = true end
+      local merged = {}
+      for _, c in ipairs(synth) do merged[#merged + 1] = c end
+      for _, c in ipairs(kept) do merged[#merged + 1] = c end
+      kept = merged
+    end
   end
   if #kept > 0 then
     -- 造词中（已有已选缓冲字）：把单字候选提到最前，方便直接选下一字。

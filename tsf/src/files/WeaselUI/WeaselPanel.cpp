@@ -482,9 +482,7 @@ void WeaselPanel::DoPaint() {
     if (should_draw_background) {
       CRect& rc = m_layout->GetContentRect();
       IsToRoundStruct roundInfo;
-      _HighlightRect(rc, DPI_SCALE(m_style.round_corner_ex),
-                     DPI_SCALE(m_style.border), m_style.back_color,
-                     m_style.shadow_color, m_style.border_color, roundInfo);
+      _DrawZrmWoodBackground(rc, roundInfo);
     }
     CRect& prc = m_layout->GetPreeditRect();
     CRect& arc = m_layout->GetAuxiliaryRect();
@@ -556,6 +554,29 @@ void WeaselPanel::DoPaint() {
     DEBUG << "Present failed: " << HRESULTToString(hrPresent);
     DeviceResources::Get().Reset();
     m_pD2D->InitDirect2D();
+  }
+}
+
+void WeaselPanel::_DrawZrmWoodBackground(const CRect& rect,
+                                         const IsToRoundStruct& roundInfo) {
+  if (!m_pD2D)
+    return;
+  const float radius = (float)DPI_SCALE(m_style.round_corner_ex);
+  if (COLORNOTTRANSPARENT(m_style.shadow_color) &&
+      DPI_SCALE(m_style.shadow_radius))
+    m_pD2D->FillGeometry(rect, m_style.shadow_color, radius, roundInfo, true);
+  m_pD2D->DrawZrmWoodPaper(rect, radius, roundInfo);
+  const uint32_t border = (uint32_t)DPI_SCALE(m_style.border);
+  if (COLORNOTTRANSPARENT(m_style.border_color) && border > 0) {
+    ComPtr<ID2D1PathGeometry> pg;
+    const float hb = -(float)border / 2.0f;
+    if (SUCCEEDED(m_pD2D->CreateRoundedRectanglePath(rect, radius + hb,
+                                                   roundInfo, pg)) &&
+        pg) {
+      m_pD2D->SetBrushColor(m_style.border_color);
+      m_pD2D->dc->DrawGeometry(pg.Get(), m_pD2D->m_pBrush.Get(),
+                               (float)border);
+    }
   }
 }
 
@@ -1060,6 +1081,28 @@ HRESULT WeaselPanel::OnScroll(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     return 0;
   int delta = GET_WHEEL_DELTA_WPARAM(wParam);
   if (m_uiCallback && delta != 0) {
+    const bool shift_down =
+        ((GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT) != 0) ||
+        ((::GetKeyState(VK_SHIFT) & 0x8000) != 0) ||
+        ((::GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+    if (shift_down) {
+      // 2026-12-29：Shift+滚轮 = 鼠标所在候选调频（上滚升频，下滚降频）
+      if (m_candidateCount > 0) {
+        POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+        ScreenToClient(m_hWnd, &pt);
+        const size_t kActionShift = sizeof(size_t) * 8 - 3;
+        for (int i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT;
+             ++i) {
+          if (_GetInflatedCandRect(i).PtInRect(CPoint(pt.x, pt.y))) {
+            const size_t action = delta > 0 ? 3 : 4;
+            size_t encoded = (size_t)i | (action << kActionShift);
+            m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+            return 0;
+          }
+        }
+      }
+      return 0;
+    }
     bool scroll_down = delta < 0;
     m_uiCallback(NULL, NULL, NULL, &scroll_down);
   }
@@ -1142,6 +1185,10 @@ LRESULT WeaselPanel::OnLeftClickUp(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     }
     return 0;
   }
+  if (m_zrmShiftHandled) {
+    m_zrmShiftHandled = false;
+    return 0;  // Shift+左键：置顶/撤销已在上一次按下处理，不再选择上屏
+  }
   if (hide_candidates || m_candidateCount <= 0)
     return 0;
   const int highlighted = (m_ctx.cinfo.highlighted >= 0 &&
@@ -1181,6 +1228,30 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   }
   if (hide_candidates || m_candidateCount <= 0)
     return 0;
+  m_zrmShiftHandled = false;
+  SHORT zrm_ks = ::GetKeyState(VK_SHIFT);
+  SHORT zrm_as = ::GetAsyncKeyState(VK_SHIFT);
+  // 2026-12-27 (周志农建议): Shift+左键 = 置顶该候选（已置顶则不动）。
+  // 用 sel 参数的最高位（kZrmPinFlag）通知 TSF 处理器发 Ctrl+T，不动 UICallback 签名。
+  // 注意：GetAsyncKeyState 在 TSF 的 UI 线程里读不到我们用 keybd_event 设的 Shift（实测 0），
+  // 所以优先看鼠标消息自带的 MK_SHIFT(wParam bit2) 和线程 GetKeyState。
+  if (((wParam & MK_SHIFT) != 0) || ((zrm_as & 0x8000) != 0) || ((zrm_ks & 0x8000) != 0)) {
+    m_zrmShiftHandled = true;  // 吞掉随后的 OnLeftClickUp（否则会选候选上屏）
+    CPoint pt(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+    for (size_t i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
+      if (_GetInflatedCandRect(i).PtInRect(pt)) {
+        bool pinned = i < m_ctx.cinfo.comments.size() &&
+                      m_ctx.cinfo.comments[i].str.find(L"\U0001F4CC") != std::wstring::npos;
+        if (!pinned && m_uiCallback) {
+          const size_t kActionShift = sizeof(size_t) * 8 - 3;
+          size_t encoded = i | ((size_t)1 << kActionShift);
+          m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+        }
+        return 0;
+      }
+    }
+    return 0;
+  }
   const int highlighted = (m_ctx.cinfo.highlighted >= 0 &&
                            m_ctx.cinfo.highlighted < m_candidateCount)
                               ? m_ctx.cinfo.highlighted
@@ -1270,6 +1341,37 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   return 0;
 }
 
+// 2026-12-27 (周志农建议): Shift+右键 = 撤销该候选的置顶（只对带 📌 的候选生效）。
+LRESULT WeaselPanel::OnRightClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
+  if (m_preview_mode || hide_candidates || m_candidateCount <= 0)
+    return 0;
+  const bool shift_down =
+      ((wParam & MK_SHIFT) != 0) ||
+      ((::GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) ||
+      ((::GetKeyState(VK_SHIFT) & 0x8000) != 0);
+  CPoint point(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+  const size_t kZrmActionShift = sizeof(size_t) * 8 - 3;
+  for (size_t i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
+    if (_GetInflatedCandRect(i).PtInRect(point)) {
+      bool pinned = i < m_ctx.cinfo.comments.size() &&
+                    m_ctx.cinfo.comments[i].str.find(L"\U0001F4CC") != std::wstring::npos;
+      if (shift_down) {
+        // Shift+右键：撤销该候选置顶
+        if (pinned && m_uiCallback) {
+          size_t encoded = i | ((size_t)2 << kZrmActionShift);
+          m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+        }
+      } else if (m_uiCallback) {
+        // 2026-12-29：普通右键 = 把该候选按当前编码造为自定义词（写入 custom_phrase.txt）
+        size_t encoded = i | ((size_t)5 << kZrmActionShift);
+        m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+      }
+      return 0;
+    }
+  }
+  return 0;
+}
+
 LRESULT CALLBACK WeaselPanel::WindowProc(HWND hwnd,
                                          UINT uMsg,
                                          WPARAM wParam,
@@ -1315,6 +1417,8 @@ LRESULT WeaselPanel::MsgHandler(HWND hwnd,
       return OnLeftClickUp(uMsg, wParam, lParam);
     case WM_LBUTTONDOWN:
       return OnLeftClickDown(uMsg, wParam, lParam);
+    case WM_RBUTTONDOWN:
+      return OnRightClickDown(uMsg, wParam, lParam);
     case WM_DPICHANGED:
       if (IsLoaderLockHeld())
         return 0;

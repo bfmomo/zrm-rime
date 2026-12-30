@@ -19,6 +19,7 @@ blacklist = require("zrm_blacklist")
 pin_processor = require("zrm_pin").pin_processor
 pin_filter = require("zrm_pin").pin_filter
 panacea_translator = require("zrm_pin").panacea_translator
+manual_freq = require("zrm_manual_freq")
 sanzi_translator = require("zrm_sanzi")
 
 function commit_notifier(ctx)
@@ -26,4 +27,3 @@ function commit_notifier(ctx)
     ctx:set_option("shape_mode", false)
   end
 end
-

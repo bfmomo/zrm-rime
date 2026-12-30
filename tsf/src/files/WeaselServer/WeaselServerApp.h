@@ -25,7 +25,7 @@
 namespace fs = std::filesystem;
 
 // 自然码2000 定制：移除 WinSparkle 自动更新，手动"检查更新"改为比对永硕空间版本标识。
-#define ZRM_VERSION L"1.5.0"
+#define ZRM_VERSION L"1.5.10"
 
 class WeaselServerApp {
  public:
@@ -219,12 +219,12 @@ class WeaselServerApp {
       releases = configured;
     while (!releases.empty() && releases.back() == L'/')
       releases.pop_back();
-    std::wstring url = releases + L"/download/" + tag + L"/zrm2000-rime-" +
+    std::wstring url = releases + L"/download/" + tag + L"/zrm-rime-" +
                        ver + L"-setup.exe";
     wchar_t tmp[MAX_PATH] = {0};
     GetTempPathW(MAX_PATH, tmp);
     std::wstring file =
-        std::wstring(tmp) + L"zrm2000-rime-" + ver + L"-setup.exe";
+        std::wstring(tmp) + L"zrm-rime-" + ver + L"-setup.exe";
     std::string data = HttpGet(url, 60000);
     bool downloaded = false;
     if (!data.empty()) {

@@ -1,15 +1,16 @@
--- 词语首末辅助码（2026-12-24）。单引号 ' 不再快选第三候选，改为辅助码标识符。
---   打完整词语编码后按 '：显示该码下的词语，并提示首末辅助码（词语首字、末字
---   主形码的首字母，沿用旧版 zrm_word_shape 的 char_shape 口径）。
---   code'      → 全部候选词语，注释显示两位首末辅助码
---   code'X     → 只留首字辅助码为 X 的词语，注释显示尚缺的末字辅助码
---   code'XY    → 首字=X、末字=Y 的精确词语。
---   code'XY... → 前两位仍按辅助码处理；再按第三个字母时由 word_shape_processor
---               把已选定的首词上屏、清空状态，这第三个字母起作为下一个新词编码继续输入。
--- 只处理真实的词（2字及以上、非 sentence），不吃单字、标点或普通无引号输入。
+-- 词语首末辅助码 + 单字形码（2026-12-24；2026-12-27 词语改 Tab；2026-12-28 单字/造词/切码形码统一 Tab）
+--   码后按 Tab：
+--   - 单字：候选注释显示该字主/次形码剩余部分；再按 1~2 位形码字母筛选（如 de{Tab}b 或 de{Tab}bu → 的）。
+--   - 词语：显示首/末字主形码首字母；再按 1~2 位字母筛选（沿用原逻辑）。
+--   - 造词/切码中（光标在活动段）：按 Tab 后敲形码字母，筛选当前活动段的单字/词语。
+--   未按 Tab 时：单字 3/4 码整码可直接带形码（造词补形码/切码中间态以及长句不再自动吃形码）。
+--   code<Tab>XY... → 前两位仍按辅助码处理；再按第三个字母时由 word_shape_processor
+--               把当前选定候选上屏、清空状态，这第三个字母起作为下一个新词编码继续输入。
+-- 只处理真实候选，不吃标点或普通无 Tab 输入。
 local shape = require("zrm_shape")
 local abbrev = require("zrm_abbrev")
 local state = require("zrm_word_shape_state")
+local hint = require("zrm_hint")
 local char_shape = {}
 local shape_codes = {}
 for code in pairs(shape) do shape_codes[#shape_codes + 1] = code end
@@ -41,44 +42,82 @@ local function append_comment(cand, rest)
   return (cm ~= "" and (cm .. " ") or "") .. rest
 end
 
+-- 当前活动段（第一个 kGuess 段）。支持整串输入，也支持造词已选前段/切码光标在码中。
+local function active_segment(ctx)
+  local comp = ctx.composition
+  if not comp then return nil end
+  local segs = comp:toSegmentation():get_segments()
+  for _, sg in ipairs(segs) do
+    local st = tostring(sg.status)
+    if st ~= "kSelected" and st ~= "kConfirmed" then
+      local s = sg._start or sg["start"] or 0
+      local e = sg._end or sg["end"] or s
+      if e > s then return s, e end
+    end
+  end
+  return nil
+end
+
 local function filter(input, env)
   local ctx = env.engine.context
   local typed = ctx.input or ""
-  local base = typed:match("^([a-z][a-z]+)'$")
-  if not base then
+  local seg_start, seg_end = active_segment(ctx)
+  if not seg_start or not state.active or state.base ~= typed then
     for cand in input:iter() do yield(cand) end
     return
   end
-  -- 辅助码字母不进入 ctx.input（避免 Rime 只给已学用户词），由 processor 维护。
-  local suffix = ""
-  if state.active and state.base == base then
-    suffix = state.suffix or ""
-  elseif state.active then
-    state.active, state.base, state.suffix = false, "", ""
+  local caret = ctx.caret_pos or #typed
+  if caret ~= seg_end then
+    for cand in input:iter() do yield(cand) end
+    return
   end
+  local base = typed:sub(seg_start + 1, seg_end)
+  if base == "" or base:match("^[a-z]+$") == nil then
+    for cand in input:iter() do yield(cand) end
+    return
+  end
+  local suffix = state.suffix or ""
   local want = suffix:lower()
-  local prefix_end = #typed
   local low_kept = 0
+  local kept = {}
+  local originals = {}
   for cand in input:iter() do
+    originals[#originals + 1] = cand
     local ty = tostring(cand.type)
     local text = cand.text or ""
     local nchar = utf8.len(text) or 0
-    local sh = (ty ~= "sentence" and ty ~= "settings" and nchar >= 2) and aux2(text) or nil
-    -- 只接受覆盖“词码 + 单引号”的整词，不要把前缀 residue 或跨段整句混进来。
-    if sh and (cand._end or -1) == prefix_end and (cand._start or 0) == 0
-       and (want == "" or sh:sub(1, #want) == want) then
-      local keep = true
-      if abbrev.is_low_frequency(text, base, cand.quality) then
-        if low_kept >= 2 then keep = false else low_kept = low_kept + 1 end
+    local covers = (cand._start or -1) == seg_start and (cand._end or -1) == seg_end
+    if covers and ty ~= "sentence" and ty ~= "settings" then
+      local sh = nil
+      if nchar == 1 then
+        local full = hint[text]
+        if full and #full > #base and full:sub(1, #base) == base then
+          sh = full:sub(#base + 1)
+        end
+      elseif nchar >= 2 then
+        sh = aux2(text)
       end
-      if keep then
-        local rest = sh:sub(#want + 1)
-        local cc = Candidate(ty, 0, #typed, text, append_comment(cand, rest))
-        cc.quality = cand.quality or 0
-        cc.preedit = typed .. suffix
-        yield(cc)
+      if sh and (want == "" or sh:sub(1, #want) == want) then
+        local keep = true
+        if abbrev.is_low_frequency(text, base, cand.quality) then
+          if low_kept >= 2 then keep = false else low_kept = low_kept + 1 end
+        end
+        if keep then
+          local rest = sh:sub(#want + 1)
+          local cc = Candidate(ty, seg_start, seg_end, text, append_comment(cand, rest))
+          cc.quality = cand.quality or 0
+          cc.preedit = base .. suffix
+          kept[#kept + 1] = cc
+        end
       end
     end
+  end
+  -- 2026-12-28：刚按 Tab、还没敲辅助码字母时，如果当前没有可筛的单字/词（例如整句长码），
+  -- 保留原候选列表，不清空缓冲；随后 , . 移光标 / 继续打字都按原样工作。
+  if #kept == 0 and want == "" then
+    for _, c in ipairs(originals) do yield(c) end
+  else
+    for _, c in ipairs(kept) do yield(c) end
   end
 end
 

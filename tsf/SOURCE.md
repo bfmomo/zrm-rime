@@ -1,7 +1,7 @@
 # tsf/ 里的三个二进制是什么
 
 `weaselx64.dll` / `weasel.dll` 是用 **Rime 小狼毫源码**自行编译的 Weasel TSF（文本服务，x64 / x86）；
-`WeaselServer.exe` 是同源码树编译的算法服务（自然码2000 定制）；
+`WeaselServer.exe` 是同源码树编译的算法服务（自然码64位定制）；
 `WeaselDeployer.exe` 是 0.18.0 官方 x64 版 + 4 处「中→确定」对话框资源补丁。
 Weasel 采用 **GPL-3.0**，因此本仓库同时提供对应源码：
 
@@ -31,12 +31,12 @@ https://github.com/rime/weasel — 基线 `e019e31`（0.18.0 正式版之后的�
 两者都需要 ATL 静态库 + Boost 1.84（thread/chrono/serialization 自编）。
 细节见 `tsf/src/README.md` 与 `tsf/src/build/WeaselServer-build.md`。
 
-## 本版（2026-12-22 适配 Weasel 0.18.0 重编）
+## 本版（2026-12-30 1.5.10 正式版）
 
 | 文件 | 字节 | FileVersion | sha256 |
 |---|---|---|---|
-| weaselx64.dll | 1,127,424 | 0.18.0.0 | 5324dc02e57496016616bca8fd9ed250a25b0efa29a7b937b46469bf63e7217a |
-| weasel.dll | 980,992 | 0.18.0.0 | d2754f5ac95fdf21b545f729214ee6b06f7f51dc2a2b51ffdea2145010ec960e |
-| WeaselServer.exe | 1,395,200 | 0.18.0.0 | 1b414ff4a696de717e1fb7d8aef553ba3c3279f219d8f4b77576eca137a61993 |
+| weaselx64.dll | 1,078,272 | 0.18.0.0 | bcacd2650d3c839cb170397d18b706f39b2a36b8f4b6832fb28a61f030810c21 |
+| weasel.dll | 932,864 | 0.18.0.0 | 892f33bc6857d64b9392c63a9556a88c4d4fda45bf02bcb50992cdc52f78a259 |
+| WeaselServer.exe | 1,281,024 | 0.18.0.0 | d89268482330c53315ba160adcfa388ee76e1fbb34b6d7fb7819ec737fdfe31a |
 
-`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.8`（自然码包版本，与上游版本独立）。
+`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.10`（自然码包版本，与上游版本独立）；自动升级安装包文件名改为 `zrm-rime-<版本>-setup.exe`。

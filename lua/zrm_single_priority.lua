@@ -18,6 +18,8 @@
 -- 自动记忆词（user_table）count<=5 不强制前置，让它按 Rime 学到的频度自然参与；
 -- count>5 才进入最多 3 个的前置位。
 local hint = require("zrm_hint")
+local abbrev = require("zrm_abbrev")
+local word_shape_state = require("zrm_word_shape_state")
 
 -- 2026-12-27：单字优先只认 zrm_hint 的“标准主码”。输入 2/3 码时是标准全码的码前缀
 -- （de 是的 debu 前缀）；4码时就是标准全码完全相等。词库在同一码下还收有
@@ -116,12 +118,88 @@ local function append_prefix_singles(typed, env, seen)
   if add_for(typed:sub(1, 2)) then return end
   add_for(typed:sub(1, 1))
 end
+-- 2026-12-27 晚 第二轮修订：上面的 append_prefix_singles 还会在末尾追加“前两码单字”。
+-- 用户看的候选列表包含这些追加单字，所以统计“有几个单字”时要把它们也算上。
+-- 只做计数（缓存字典遍历）；真正 yield 仍由 append_prefix_singles 完成。
+local function count_extra_singles(typed, env, seen0)
+  if not mem then mem = Memory(env.engine, env.engine.schema) end
+  local seen = {}
+  for k, v in pairs(seen0) do seen[k] = v end
+  local count = 0
+  local function count_for(code)
+    if code == "" or not mem:dict_lookup(code, false, 200) then return false end
+    local found = false
+    for e in mem:iter_dict() do
+      local tx = e.text or ""
+      if utf8.len(tx) == 1 then
+        found = true
+        if not seen[tx] then seen[tx] = true; count = count + 1 end
+      end
+    end
+    return found
+  end
+  if not count_for(typed:sub(1, 2)) then count_for(typed:sub(1, 1)) end
+  return count
+end
+
 local function filter(input, env)
   local ctx = env.engine.context
   local typed = ctx.input or ""
+  -- 2026-12-27 Tab 辅助码筛选态：zrm_word_shape 已把列表收窄为匹配的首末形码词，
+  -- 这里不再二次排布/追加前两码单字（否则 bhvu<Tab> 会混进 帮/棒/榜 等单字）。
+  if word_shape_state.active and word_shape_state.base == typed then
+    for cand in input:iter() do yield(cand) end
+    return
+  end
   local n = #typed
   local do_append = should_append(ctx, typed, n)
-  -- 2026-12-27 同版本再修订：单字/词语优先开关覆盖 n==2、3、4，同一套规则。
+  -- 2026-12-27 (周志农建议确认)：二码、三码取消三态开关，统一走这条规则。
+  --   「二码第三位放二码简拼，三码第三位放三码简拼」：取 Rime 原序里第一条
+  --   纯简拼词（二码=双字词，三码=三字词，abbrev.is_initial_code）；设它为目标 J：
+  --   - 候选里单字 >=2 个 → J 放第 3 位；恰好 1 个单字 → J 放第 2 位；
+  --   - 一个单字都没有（无字）→ J 放第 1 位（往前调）。
+  --   —— 即 J 的目标位次 = 1 + min(2, 单字候选总数)。
+  --   这同时覆盖了 J 原来在 #1 的（ky 可以→会,快,可以；ji 坚持→给,及,坚持；
+  --   jiy 检察院→期,记,检察院）和原来在后面的（de 第二→的,地,第二）。
+  --   其余候选保持 Rime 原序；不再应用 word_first / four_phrase_first / freq_first。
+  --   单字统计 = 原序里的单字 + 末尾还会 append_prefix_singles 追加的前两码单字（count_extra_singles）。
+  if n == 2 or n == 3 then
+    local all = {}
+    for cand in input:iter() do all[#all + 1] = cand end
+    local pick = nil
+    local singles_total = 0
+    for i, c in ipairs(all) do
+      local tx = c.text or ""
+      if single_char(tx) then singles_total = singles_total + 1 end
+      if pick == nil and abbrev.is_initial_code(tx, typed) then pick = i end
+    end
+    -- 可见候选 = input 里的候选 + 末尾还会追加的前两码单字；单字总数两者都算。
+    local seen0 = {}
+    for _, c in ipairs(all) do
+      local tx = c.text or ""
+      if single_char(tx) then seen0[tx] = true end
+    end
+    if do_append then
+      singles_total = singles_total + count_extra_singles(typed, env, seen0)
+    end
+    if pick then
+      local target = 1 + math.min(2, singles_total)
+      if target ~= pick then
+        local c = table.remove(all, pick)
+        if target > #all + 1 then target = #all + 1 end
+        table.insert(all, target, c)
+      end
+    end
+    local seen = {}
+    for _, c in ipairs(all) do
+      local tx = c.text or ""
+      if single_char(tx) then seen[tx] = true end
+      yield(c)
+    end
+    if do_append then append_prefix_singles(typed, env, seen) end
+    return
+  end
+
   local four_phrase_first = ctx:get_option("four_phrase_first")
   if ctx:get_option("freq_first") or n < 2 or n > 4 then
     local seen = {}

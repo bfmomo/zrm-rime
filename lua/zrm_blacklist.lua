@@ -5,7 +5,8 @@ local cache = { size = -1, set = {} }
 local function blacklist_path()
   local appdata = os.getenv("APPDATA")
   if not appdata or appdata == "" then return nil end
-  return appdata .. "\\Rime\\zrm_blacklist.txt"
+  -- 统一用正斜杠：Windows 的 io.open 同样接受，MIRA/WSL 测试也能按同一路径读到
+  return appdata .. "/Rime/zrm_blacklist.txt"
 end
 
 local function load_set(p)

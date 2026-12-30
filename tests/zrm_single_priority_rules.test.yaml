@@ -92,16 +92,14 @@ script: |
   assert(got_pin_single == "甲,置顶一,乙,丙,置顶二,置顶三,普通甲,普通乙", "pinned: #1 single, #2 one pinned word: " .. got_pin_single)
 
 
-  -- 2026-12-27 用户截图 ky：用户词库里“可以”是 user_table c=185 高频记忆词。
-  -- 2026-12-27 新规则：单字优先 = #1 会、#2 保留一个高频词 可以、再排其余单字快；
-  -- 词语优先时仍按旧 top 保底 -> 可以第一位。
+  -- 2026-12-27 晚 第二轮修订：单字候选 >=2 → 第一条简拼词放第3位。ky 的 可以 从 #1 → #3。
   local ky_cands = {
     c("可以", "user_table", " ☯ ", 1.8, 185), c("会", "table"), c("快", "table"),
   }
   local got_ky_single = order("ky", ky_cands)
-  assert(got_ky_single == "会,可以,快", "ky #1 single #2 high-freq word then rest singles: " .. got_ky_single)
+  assert(got_ky_single == "会,快,可以", "ky abbrev word moved to #3: " .. got_ky_single)
   local got_ky_phrase = run_order("ky", ky_cands, { four_phrase_first = true })
-  assert(got_ky_phrase == "可以,会,快", "ky phrase priority keeps memory top: " .. got_ky_phrase)
+  assert(got_ky_phrase == "会,快,可以", "ky depends only on the new rule (options ignored): " .. got_ky_phrase)
 
   -- 用户截图 vihv：“指挥”是 user_table c=7 高频词。单字优先应为 #1 稚、#2 指挥、其余单字..
   local got_vihv = order("vihv", {
@@ -110,12 +108,18 @@ script: |
   })
   assert(got_vihv == "稚,指挥,炽,植,只会,智慧,知会", "vihv #1 single #2 highfreq word: " .. got_vihv)
 
-  -- 2 码也并入开关：默认单字优先，整码单字(的/地/得/德/底)按原序先，非单字词第二排后。
+  -- 2026-12-27 晚：2 码取消三态；原序第一条纯简拼词 第二 前面有单字 → 插到第3位，其余原序不动。
   local got_de = order("de", {
     c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
     c("德", "table"), c("底", "table"),
   })
-  assert(got_de == "的,地,得,德,底,第二", "2code all singles first: " .. got_de)
+  assert(got_de == "的,地,第二,得,德,底", "2code abbrev word to #3: " .. got_de)
+
+  -- 目标位次 = 1 + min(2, 单字候选总数)：只有 1 个单字→第2位；一个单字都没有→往前调第1位。
+  local got_de_one = order("de", { c("第二", "table"), c("的", "table") })
+  assert(got_de_one == "的,第二", "1 single -> abbrev word at #2: " .. got_de_one)
+  local got_de_zero = order("de", { c("词甲", "table"), c("第二", "table"), c("词乙", "table") })
+  assert(got_de_zero == "第二,词甲,词乙", "0 singles -> abbrev word moves to #1: " .. got_de_zero)
 
   -- 没有整码单字时仍按旧 top 保底（高记/置顶/自造最多3个）。
   local got_top = order("abcd", {
@@ -160,21 +164,25 @@ script: |
   }, { four_phrase_first = true })
   assert(got_pin_phrase == "置顶一,置顶二,置顶三,普通甲,甲,普通乙,乙,丙", "pinned + phrase priority: " .. got_pin_phrase)
 
-  -- 2026-12-27：3 码同样并入开关：单字优先=全部整码单字按原序在前；不再只提前5个。
+  -- 2026-12-27 晚：二/三码取消三态开关。3 码合成候选里没有纯简拼词 → 三档一律原序。
   local cands3 = {
     c("词一", "table"), c("甲", "table"), c("乙", "table"), c("丙", "table"),
     c("丁", "table"), c("戊", "table"), c("己", "table"),
   }
   local got_3_single = order("abc", cands3)
-  assert(got_3_single == "甲,乙,丙,丁,戊,己,词一", "3code all singles first: " .. got_3_single)
+  assert(got_3_single == "词一,甲,乙,丙,丁,戊,己", "3code ignores word_first: " .. got_3_single)
   local got_3_phrase = run_order("abc", cands3, { four_phrase_first = true })
-  assert(got_3_phrase == "词一,甲,乙,丙,丁,戊,己", "3code phrase priority original order: " .. got_3_phrase)
+  assert(got_3_phrase == "词一,甲,乙,丙,丁,戊,己", "3code ignores four_phrase_first: " .. got_3_phrase)
+
+  -- 3 码纯简拼词（真词 检察院，jiy）：原序第4、前面有单字 → 插到第3位。
+  local got_3_jiy = order("jiy", { c("期", "table"), c("记", "table"), c("鸡", "table"), c("检察院", "table") })
+  assert(got_3_jiy == "期,记,检察院,鸡", "3code abbrev word inserted at #3: " .. got_3_jiy)
 
   local got_de_phrase = run_order("de", {
     c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
     c("德", "table"), c("底", "table"),
   }, { four_phrase_first = true })
-  assert(got_de_phrase == "的,地,得,第二,德,底", "2code phrase priority original order: " .. got_de_phrase)
+  assert(got_de_phrase == "的,地,第二,得,德,底", "2code ignores four_phrase_first (same as order): " .. got_de_phrase)
 
   -- 用户截图回归 wjyy：旧有界补位会让 3 个普通词(武警医院/外接音源/万应)排在“顽”前面；
   -- 修订后单字优先必须先出 顽、魭、玩、万、完、晚，再出那 3 个词；词语优先保持用户原序。
