@@ -14,6 +14,12 @@
 - 修 Win11 上安装主包时，若 `System32`/`SysWOW64` 的旧 `weasel.dll` 正被 TSF 宿主机占用，`setup.ps1` 抛终止错误并 `exit=1`、NSIS 弹「安装脚本返回代码 1」的问题：TSF 替换改为先复制程序目录，系统目录替换用 try/catch 吞掉占用错误；重试 3 次仍失败则保留原文件并注册开机替换（开机脚本源指向持久的 Program Files 新文件，不再引用会被 NSIS 删除的临时解包目录）。Win7 安装包不受此问题影响，哈希不变。
 - 若仍出现其他原因导致的 `exit=1`，请把 `%TEMP%` 下最新的 `zrm2000-setup-*.log` 发回定位。
 
+**Win7 WinSparkle 修复（2026-12-30 最终修订，仍为 1.5.10）**
+
+- 修 Win7 安装卡在「安装小狼毫 0.14.3」并弹「WeaselServer.exe - 系统错误：无法启动此程序，因为计算机中丢失 WinSparkle.dll」的问题。
+- 原因：0.14.3 官方安装器升级时会先执行 `ExecWait "$INSTDIR\WeaselServer.exe /quit"`；若旧安装目录缺 `WinSparkle.dll`，这一步就会弹错并阻塞官方安装器。此前 Win7 包未自带 `WinSparkle.dll`，依赖官方安装器复制；官方 `SetOverwrite try` 在旧文件被占用时可能跳过复制，卸载器 `/REBOOTOK` 又可能在重启后删除旧文件，造成后续缺失。
+- 修 `work/sfx/stage7`：payload 增加官方 0.14.3 的 `WinSparkle.dll`；运行官方安装器前先停旧 `WeaselServer`/`WeaselDeployer`，并把缺失或哈希不符的 `WinSparkle.dll` 补回旧安装目录（避免 `WeaselServer.exe /quit` 弹错阻塞）；官方安装完成后再校验补齐一次；最终启动算法服务前再次检查，缺失则警告并跳过启动，不弹系统错误。脚本保持 UTF-8 BOM。
+
 **界面与图标**
 
 - 候选窗提示行改为暖浅黄木纹纸背景（约 85% 不透明度，圆角裁剪、纸纤维/木纹随 DPI 缩放），主题名「自然码·木纹纸」。
