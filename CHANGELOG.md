@@ -4,6 +4,12 @@
 - 用户反馈新 Win11 笔记本安装时误点 PowerShell 窗口后卡住、部署未完成、无法输入。根因是 Windows 控制台“快速编辑/选择”被鼠标点中后会暂停脚本执行；此前 NSIS 用 `ExecWait` 启动可见 PowerShell。
 - `work/nsis/zrm2000.nsi` 与 `zrm2000-win7.nsi` 改用 `nsExec::ExecToLog` 隐藏执行 `setup.ps1` 并用 `Pop $0` 取退出码，输出进入安装器详情区；不再显示会被误点的 PowerShell 窗口。脚本 transcript 仍写入 `%TEMP%\zrm2000-setup-*.log` / `zrm2000-win7-setup-*.log`。两套 `.nsi` 保持 UTF-8 BOM，重新打主包与 Win7 包。
 
+**Rime 时间戳修复（2026-12-31 凌晨修订，仍为 1.5.10）**
+
+- 周志农笔记本日志确认安装流程本身成功（部署 exit=0、prism 已生成），但其系统日期/时间比实际慢约 21 小时。NSIS 默认 `SetDateSave on` 会保留包内文件时间，`Copy-Item` 也保留文件时间，导致安装到 `%APPDATA%\Rime` 的 `.yaml` 文件修改时间晚于本机当前时间；Rime 的 `DetectModifications` 持续判定工作区有改动，每次启动都进入维护（托盘“小狼毫维护中”、提示“部署完成”）并拒绝输入，重启也无效。
+- 修 `stage2`/`stage`/`stage7` 的 `setup.ps1`：在所有配置复制完成、执行 `/deploy` 之前，把 `%APPDATA%\Rime` 与 `<小狼毫目录>\data` 顶层的 `*.yaml` 修改时间及目录修改时间统一改为本机当前时间，避免系统时钟偏慢造成“未来文件时间”；仍建议用户把系统日期时间校准。
+- 当前系统日期不对时日志文件名会显示旧日期；判断是否为新安装应看日志内容与文件哈希，不要只看文件名日期。
+
 **Win7 安装修复（2026-12-30 修订，仍为 1.5.10）**
 
 - 修 Win7 安装时首次弹出「方案选单设定」并列出注音、仓颉、嘸蝦米等全部官方方案的问题：0.14.3 官方安装器会执行 `WeaselDeployer.exe /install`，首次运行缺少 `customization` 字段时会弹出方案选单并阻塞安装。现在官方安装器启动前先写入带 `customization` 的最小用户配置，跳过该弹窗；随后清理官方方案并只保留自然码 Win7 方案。
