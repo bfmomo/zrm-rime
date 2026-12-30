@@ -4,6 +4,11 @@
 - 修 Win7 安装时首次弹出「方案选单设定」并列出注音、仓颉、嘸蝦米等全部官方方案的问题：0.14.3 官方安装器会执行 `WeaselDeployer.exe /install`，首次运行缺少 `customization` 字段时会弹出方案选单并阻塞安装。现在官方安装器启动前先写入带 `customization` 的最小用户配置，跳过该弹窗；随后清理官方方案并只保留自然码 Win7 方案。
 - 清理逻辑按 program data 中实际发现的官方方案名，一并把用户目录 `%APPDATA%\Rime` 里的官方残留移到 `_disabled`（保留 zrm2000*）。
 
+**Win7 图标更新（2026-12-30 再次修订，仍为 1.5.10）**
+
+- Win7 的 `weasel.dll` / `weaselx64.dll`（TSF 语言栏 `IDI_EN`/`IDI_ZH` 图标组）和 `WeaselServer.exe`（托盘图标）替换为新的满版木纹纸图标（自/英/中/重），保留原资源 ID、语言与尺寸；只改图标资源，其他资源与导入表不变。
+- Win7 安装包内嵌 `setup.ps1` 保持 UTF-8 BOM（Win7 默认 Windows PowerShell 2.0 直接按 UTF-8 解析）。
+
 **界面与图标**
 
 - 候选窗提示行改为暖浅黄木纹纸背景（约 85% 不透明度，圆角裁剪、纸纤维/木纹随 DPI 缩放），主题名「自然码·木纹纸」。
