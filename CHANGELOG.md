@@ -1,4 +1,9 @@
 ## 1.5.10（2026-12-30）— 木纹纸提示行、新图标、鼠标造词/调频、Tab 形码、奇数末码简码
+**安装器隐藏 PowerShell 控制台（2026-12-31 修订，仍为 1.5.10）**
+
+- 用户反馈新 Win11 笔记本安装时误点 PowerShell 窗口后卡住、部署未完成、无法输入。根因是 Windows 控制台“快速编辑/选择”被鼠标点中后会暂停脚本执行；此前 NSIS 用 `ExecWait` 启动可见 PowerShell。
+- `work/nsis/zrm2000.nsi` 与 `zrm2000-win7.nsi` 改用 `nsExec::ExecToLog` 隐藏执行 `setup.ps1` 并用 `Pop $0` 取退出码，输出进入安装器详情区；不再显示会被误点的 PowerShell 窗口。脚本 transcript 仍写入 `%TEMP%\zrm2000-setup-*.log` / `zrm2000-win7-setup-*.log`。两套 `.nsi` 保持 UTF-8 BOM，重新打主包与 Win7 包。
+
 **Win7 安装修复（2026-12-30 修订，仍为 1.5.10）**
 
 - 修 Win7 安装时首次弹出「方案选单设定」并列出注音、仓颉、嘸蝦米等全部官方方案的问题：0.14.3 官方安装器会执行 `WeaselDeployer.exe /install`，首次运行缺少 `customization` 字段时会弹出方案选单并阻塞安装。现在官方安装器启动前先写入带 `customization` 的最小用户配置，跳过该弹窗；随后清理官方方案并只保留自然码 Win7 方案。
