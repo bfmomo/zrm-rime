@@ -6,6 +6,15 @@ local abbrev = require("zrm_abbrev")
 local hint = require("zrm_hint")
 local word_shape_state = require("zrm_word_shape_state")
 
+-- 2026-12-31：汉字符号表 / 动态日期候选含非汉字（或整串生肖），不按双拼词长规则过滤。
+local function is_symbol_like(text)
+  if text == "鼠牛虎兔龙蛇马羊猴鸡狗猪" then return true end
+  for _, cp in utf8.codes(text) do
+    if cp < 0x4E00 or cp > 0x9FFF then return true end
+  end
+  return false
+end
+
 local mem = nil
 -- 2026-12-29：奇数长度末尾一码按简码识别（通用组合，不依赖成词）。
 -- 某些用户词库状态下 Rime 不生成整句 2n−1 候选；这里用前 n−1 码最佳多字词 +
@@ -153,6 +162,7 @@ local function filter(input, env)
     local text = cand.text or ""
     local code = (cand.preedit or ""):gsub("%s+", "")
     local nchar = utf8.len(text) or 0
+    local is_symbol = (tostring(cand.type) == "zrm_datetime") or is_symbol_like(text)
     local pstart = cand._start or 0
     local span = (cand._end or 0) - pstart
     if code == "" and span > 0 then
@@ -196,13 +206,13 @@ local function filter(input, env)
     if n == 4 and letters and not mid then
       -- 4 码：只留双拼双字词 + 单字（2码，或在没有已选段时整码 4 码形码单字），
       -- 不要 双拼+简拼混合 的多字词；已有已选段（造词/切码）时补形码要用 Tab。
-      local ok4 = (nchar == 2 and span == 4) or (nchar == 1 and (span == 2 or (span == n and not has_sel0)))
+      local ok4 = is_symbol or (nchar == 2 and span == 4) or (nchar == 1 and (span == 2 or (span == n and not has_sel0)))
       if not ok4 and code ~= "" and abbrev.is_initial_code(text, code) then ok4 = true end  -- 纯简拼（如 中华武术/市场经济）放行
       if tostring(cand.type) == "pinned" or tostring(cand.type) == "user_phrase" then ok4 = true end  -- 置顶词/自造词放行
       if nchar == 0 or not ok4 then drop = true end
     elseif n > 4 and letters and not mid then
       -- 四码以上：只留纯双拼候选 —— 码长=2×字数，或奇数长码 2n−1（末尾一码按简码识别；全声母字/句不要）
-      local oklen = (span == 2 * nchar) or (nchar >= 2 and span == 2 * nchar - 1)  -- 奇数长度：末尾单字母按简码
+      local oklen = is_symbol or (span == 2 * nchar) or (nchar >= 2 and span == 2 * nchar - 1)  -- 奇数长度：末尾单字母按简码
       if nchar == 0 or not oklen then
         drop = true
       end
@@ -210,7 +220,7 @@ local function filter(input, env)
         drop = true  -- 单声母词语（兜底）
       end
     end
-    if not drop and abbrev.is_initial_code(text, code) then
+    if not drop and not is_symbol and abbrev.is_initial_code(text, code) then
       if quota then
         -- 4 码纯简拼候选统一限额 2 个（按 Rime 原始频度保留前位）。
         if kept_abbrev >= quota then drop = true else kept_abbrev = kept_abbrev + 1 end

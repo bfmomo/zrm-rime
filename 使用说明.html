@@ -339,8 +339,9 @@ a{color:#1467c6}
 <li><strong>Tab 状态下 <code>,</code> <code>.</code> 才移动编码位置</strong>：左/右一位，如 <code>bhvu{Tab},</code> 把光标移到 <code>bhv‸u</code> 并显示前缀候选；再按 <code>.</code> 回到末尾。平时直接按 <code>,</code> <code>.</code> 是把缓冲内容和标点一起上屏。</li>
 <li>辅助码取词语<strong>首字和末字主形码的首字母</strong>，只用于已输入的整词候选，不改变词语本身的编码，也不把辅助码写进词库；单字重码仍用原来的“双拼 + 形码”。辅助码状态与用户调频独立：已经学过的同码词不会遮住其它词。</li>
 <li><strong>纯简拼候选按码长限额（频度优先）</strong>：候选条内的纯简拼词（编码＝各字读音首码）按 Rime 原频度顺序只保留前 N 个——<strong>两码 4 个、三码 3 个、四码 2 个</strong>。例如 <code>xdyy</code> 的 6 个简拼只留前 2 个（现代远程教育、新的一页），现代意义/现代语言/现代英语/像刀一样不再出现；<code>bhvu</code> 仍是帮助、帮主、绑住、不坏之身、变化之术（2 个简拼）；<code>bjb</code> 三码只留 3 个简拼（笔记本、不具备、编辑部），<code>dyh</code> 只留 3 个（多元化、多样化、多用户）。真实全双拼词、单字和普通词语不占简拼名额；&gt;4 码与 Tab 辅助码形态保持原规则。</li>
+<li><strong>2026-12-31 二级简码表接入</strong>：周志农提供的《常用词组》二级简码表共 32,008 组（506 个代码），按普通拼音首字母编码（zh/ch/sh 写作 z/c/s，与自然码双拼声母键 v/i/u 不同）；两字词 + 两码即按简码处理。两码纯简拼仍最多显示频度前 4 个，其余同码词保存在词典中但受此限额不进入候选条；<code>de</code> 实测为 的、地、定额、点儿、得、第二…。本次同时更正 159 组旧简码、为精简词典补入原缺的 2,991 个低权重表内词。</li>
 <li><strong>4 码排序开关（三态，默认调频优先）</strong>：在 <strong>Ctrl+Shift+F3 设置菜单第 1 项</strong>（三态循环）或 <strong>Ctrl+Shift+F4 方案选单</strong> 的三态单选组切换，依次为 <strong>字优先 / 词语优先 / 调频优先</strong>。<strong>字优先</strong>：第1候选是首个整码单字（须 <code>zrm_hint</code> 标准全码匹配；如 兼=jmbd、贱=jmbj，词库容错多形码如 兼 jmbj 与词同等调频），第2位保留一个高频/置顶词（若有），随后其余整码单字按 Rime 原频度序，再是其余普通词。<strong>词语优先</strong>：保底前置后按 Rime 原频度。<strong>调频优先（默认）</strong>：直接按 Rime 原频度。例：<code>vihv</code> 字优先 → 稚、指挥、炽…；<code>jmbj</code> → 贱、减半、界面布局…（兼不再进单字优先）。</li>
-<li><strong>二码、三码：固定规则（2026-12-27 晚起取消三态开关）</strong>：二码、三码<strong>不受</strong>三态开关影响，一律从 <strong>Rime 原序</strong>出发——① 取原序里<strong>第一条纯简拼词</strong> J（二码=双字词、三码=三字词；<code>abbrev.is_initial_code</code>）；② 数一数候选里的<strong>单字候选总数</strong>（包括末尾追加的前两码单字）：<strong>≥2 个 → J 插到第 3 位；恰好 1 个 → 第 2 位；一个都没有 → 第 1 位</strong>。<strong>原来在首位的简拼词也一样要调</strong>：<code>ky</code>→会、快、可以；<code>ji</code>→给、及、坚持；<code>jiy</code>→期、记、检察院；<code>zg</code>→曾、增、最高；<code>xgy</code>→习惯于、下个月、新工艺；<code>dfu</code>→地方税、大丰收、电风扇；<code>dyh</code>→多样化、多用户、多元化；<code>bjb</code>→不具备、编辑部、笔记本。<code>de</code>→的、地、第二、得、德、底…；<code>ni</code>→你、呢、年初、拟…。第 3 位的简拼词直接用 <code>'</code> 选；其余候选保持 Rime 原序。末尾追加前两码单字（<code>append_prefix_singles</code>）、纯简拼名额仍照旧。</li>
+<li><strong>二码、三码：固定规则（2026-12-27 晚起取消三态开关）</strong>：二码、三码<strong>不受</strong>三态开关影响，一律从 <strong>Rime 原序</strong>出发——① 取原序里<strong>第一条纯简拼词</strong> J（二码=双字词、三码=三字词；<code>abbrev.is_initial_code</code>）；② 数一数候选里的<strong>单字候选总数</strong>（包括末尾追加的前两码单字）：<strong>≥2 个 → J 插到第 3 位；恰好 1 个 → 第 2 位；一个都没有 → 第 1 位</strong>。第 3 位的简拼词可直接用 <code>'</code> 选；其余候选保持 Rime 原序；末尾追加前两码单字（<code>append_prefix_singles</code>）、纯简拼名额仍照旧。2026-12-31 新码表后实测：<code>de</code>→的、地、定额、点儿、得、第二…；<code>ni</code>→你、呢、拟、尼…；<code>ji</code>→给、及、系、级…；<code>zg</code>→这个、整个、中国、最高、曾…；<code>ky</code>→科研、跨越、可以、可用、会…；<code>jiy</code>→期、记、检察院、鸡…。</li>
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
 <p>方案内置 <code>zh-hans-t-essay-bgw.gram</code>（约 40.9 MB），使用 librime-octagram 的「八股文」统计语言模型，给整句候选的词语搭配打分。它只参与长句的整句解码；单字、短码、6 码词形码不受影响。不需要开关。</p>
@@ -486,7 +487,7 @@ a{color:#1467c6}
 <h3>单字与形码提示</h3>
 <ul>
 <li><strong>只打 1 码</strong>：先列<strong>单字</strong>（按频次，不再截断成 3 个）；第 1 空格上屏、第 2 <code>;</code>、第 3 <code>'</code>，更多字用数字键或翻页。</li>
-<li><strong>打 2~3 码</strong>：用上面的<strong>固定规则</strong>（取消三态）：原序第一条纯简拼词 J 放到 <strong>1 + min(2, 单字候选总数)</strong> 位——单字 ≥2 个时第 3 位（原来在 #1 的 可以/坚持/检察院 也一样：ky→会、快、可以；ji→给、及、坚持；jiy→期、记、检察院），恰好 1 个单字时第 2 位，没有单字时第 1 位；其余原序。</li>
+<li><strong>打 2~3 码</strong>：用上面的<strong>固定规则</strong>（取消三态）：原序第一条纯简拼词 J 放到 <strong>1 + min(2, 单字候选总数)</strong> 位（单字 ≥2 个时第 3 位；恰好 1 个时第 2 位；没有单字时第 1 位）；其余原序。2026-12-31 新码表后实测：<code>ky</code>→科研、跨越、可以…；<code>ji</code>→给、及、系…；<code>jiy</code>→期、记、检察院…；<code>zg</code>→这个、整个、中国…。</li>
 <li><strong>打 4 码</strong>：仍由三态开关控制。<strong>字优先</strong>：第一个整码单字（<code>zrm_hint</code> 标准全码，如 <code>jmbj</code>→贱、<code>jmbd</code>→兼）→ 第2位保留一个高频/置顶词（若有）→ 其余整码单字按 Rime 原频度 → 其余普通词。<code>xdyy</code> 字优先 → 翔、详、鱶、相应、响应…；切到“词语优先”或默认“调频优先”则按 Rime 原频度。末尾追加前两码单字、形码提示规则不变。</li>
 <li><strong>词语不带形码</strong>（2026-12-20 起）：形码只用于单字选字；2 字词 4 码、3 字词 3 声母或 6 码全双拼、4 字词 4 声母/7 码/8 码全双拼、多字词 4 码前三末一或全双拼。</li>
 </ul>
@@ -637,23 +638,29 @@ a{color:#1467c6}
 
 <div class="sec">
 <h2>八、一级简码（26 个高频字）</h2>
-<p>打一个字母、再按空格就直接上屏；也想选同码的其它字时，用数字或 <code>;</code> / <code>'</code> 选。这 26 个字取自《自然码输入练习》第一节「简码字练习」，已固定排在单字母候选第一位（字典权重置顶 + lua 兜底）。</p>
+<p>打一个字母、再按空格就直接上屏；也想选同码的其它字时，用数字或 <code>;</code> / <code>'</code> 选。这 26 个字以周志农 2026-12-31 提供的 <code>10-1jm.txt</code> 为准（此前依据《自然码输入练习》；本次 e 由“二”改“而”、q 由“七”改“去”、s 由“三”改“四”），已固定排在单字母候选第一位（字典权重置顶 + lua 兜底）。</p>
 <p>| 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | <code>a</code> | 啊 | <code>b</code> | 不 |
 | <code>c</code> | 次 | <code>d</code> | 的 |
-| <code>e</code> | 二 | <code>f</code> | 非 |
+| <code>e</code> | 而 | <code>f</code> | 非 |
 | <code>g</code> | 个 | <code>h</code> | 和 |
 | <code>i</code> | 出 | <code>j</code> | 及 |
 | <code>k</code> | 可 | <code>l</code> | 了 |
 | <code>m</code> | 没 | <code>n</code> | 你 |
 | <code>o</code> | 哦 | <code>p</code> | 片 |
-| <code>q</code> | 七 | <code>r</code> | 人 |
-| <code>s</code> | 三 | <code>t</code> | 他 |
+| <code>q</code> | 去 | <code>r</code> | 人 |
+| <code>s</code> | 四 | <code>t</code> | 他 |
 | <code>u</code> | 是 | <code>v</code> | 着 |
 | <code>w</code> | 我 | <code>x</code> | 小 |
 | <code>y</code> | 一 | <code>z</code> | 在 |</p>
 <p>例：<code>w</code>+空格 → 我；<code>d</code>+空格 → 的；<code>u</code>+空格 → 是（<code>u</code> 是 sh 声母）；<code>y</code>+空格 → 一。</p>
+<h3>二级简码与汉字符号（2026-12-31 周志农码表）</h3>
+<ul>
+<li><strong>二级简码</strong>：<code>cycz06-3w.txt</code> 共 32,023 行，去重后 32,008 对、31,994 个字词、506 个代码（14 个词各有两个代码）。代码使用普通拼音首字母（如 <code>zg</code>→这个/整个/中国/最高，<code>jc</code>→检查/基础/坚持/轿车，<code>ms</code>→模式/描述），2 字词按 2 码输入即可出词；同一代码候选仍按词频排序并受两码 4 个简拼限额约束。</li>
+<li><strong>静态符号</strong>：<code>13-hzfh.txt</code> 去重后 2,922 对，其中 10 对为动态日期时间模板，其余 2,912 对为静态符号（保留原 PUA/特殊字符），按 <code>值&lt;TAB&gt;代码&lt;TAB&gt;0</code> 写入两本词典。例：<code>odh</code> 含 <code>，、﹑﹐Ｈ–</code>；<code>osx</code> 含 <code>°</code> 与生肖串「鼠牛虎兔龙蛇马羊猴鸡狗猪」；<code>osesx</code> 为生肖串；<code>odz</code> 为十二地支；<code>otg</code> 为十天干；<code>ooy</code> 含 <code>€</code>。</li>
+<li><strong>动态日期时间</strong>：<code>13-hzfh.txt</code> 的 10 个模板由 <code>lua/zrm_datetime.lua</code> 按系统本地时间展开，不写死进词典：<code>dqrq</code> → <code>2026.12.31</code>、<code>二〇二六年十二月三十一日</code>、<code>2026-12-31</code>、<code>2026年12月31日</code>；<code>dqxq</code> → <code>星期四</code>、<code>2026年12月31日星期四</code>；<code>dqsj</code> → <code>02时30分06秒</code>、<code>02:30:06</code>、<code>2026-12-31 02:30:06</code>、<code>2026年12月31日 02:30:06</code>（示例日期为功能测试时系统日期，实际随本机时间变化）。</li>
+</ul>
 </div>
 
 </div>

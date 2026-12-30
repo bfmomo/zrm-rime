@@ -31,12 +31,12 @@ https://github.com/rime/weasel — 基线 `e019e31`（0.18.0 正式版之后的�
 两者都需要 ATL 静态库 + Boost 1.84（thread/chrono/serialization 自编）。
 细节见 `tsf/src/README.md` 与 `tsf/src/build/WeaselServer-build.md`。
 
-## 本版（2026-12-30 1.5.10 正式版）
+## 本版（2026-12-31 1.5.11 正式版）
 
 | 文件 | 字节 | FileVersion | sha256 |
 |---|---|---|---|
 | weaselx64.dll | 1,078,272 | 0.18.0.0 | bcacd2650d3c839cb170397d18b706f39b2a36b8f4b6832fb28a61f030810c21 |
 | weasel.dll | 932,864 | 0.18.0.0 | 892f33bc6857d64b9392c63a9556a88c4d4fda45bf02bcb50992cdc52f78a259 |
-| WeaselServer.exe | 1,281,024 | 0.18.0.0 | d89268482330c53315ba160adcfa388ee76e1fbb34b6d7fb7819ec737fdfe31a |
+| WeaselServer.exe | 1,281,024 | 0.18.0.0 | 238b11898d9abee0efde35a8fd9799479ef077f9870ffbb2fd547e9406c4c5a0 |
 
-`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.10`（自然码包版本，与上游版本独立）；自动升级安装包文件名改为 `zrm-rime-<版本>-setup.exe`。
+`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.11`（自然码包版本，与上游版本独立）；自动升级安装包文件名改为 `zrm-rime-<版本>-setup.exe`。

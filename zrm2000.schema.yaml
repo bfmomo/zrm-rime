@@ -67,6 +67,7 @@ engine:
     - table_translator
     - lua_translator@sanzi_translator
     - lua_translator@panacea_translator
+    - lua_translator@datetime_translator
   filters:
     - lua_filter@shape_filter
     - lua_filter@code_hint

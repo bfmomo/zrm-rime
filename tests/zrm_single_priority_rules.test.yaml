@@ -119,7 +119,8 @@ script: |
   local got_de_one = order("de", { c("第二", "table"), c("的", "table") })
   assert(got_de_one == "的,第二", "1 single -> abbrev word at #2: " .. got_de_one)
   local got_de_zero = order("de", { c("词甲", "table"), c("第二", "table"), c("词乙", "table") })
-  assert(got_de_zero == "第二,词甲,词乙", "0 singles -> abbrev word moves to #1: " .. got_de_zero)
+  -- 2026-12-31：二级简码表下任意两字词+2码都视为简码；首条本就在 #1。
+  assert(got_de_zero == "词甲,第二,词乙", "0 singles -> all 2-Han words are abbrev, order kept: " .. got_de_zero)
 
   -- 没有整码单字时仍按旧 top 保底（高记/置顶/自造最多3个）。
   local got_top = order("abcd", {

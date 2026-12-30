@@ -1,7 +1,7 @@
 {
   "product": "zrm2000-rime",
-  "version": "1.5.10",
-  "released": "2026-12-30",
+  "version": "1.5.11",
+  "released": "2026-12-31",
   "weasel_tsf": "0.18.0.0",
   "homepage": "https://github.com/bfmomo/zrm2000-rime",
   "releases": "https://github.com/bfmomo/zrm2000-rime/releases/latest",
@@ -11,5 +11,5 @@
     "weaselx64.dll",
     "weasel.dll"
   ],
-  "notes": "1.5.10（2026-12-30，正式发布，含 Win7 安装修复）：暖浅黄木纹纸提示行、满版木纹新图标、输入法显示名“小狼毫（自然）”；Shift+左键置顶/Shift+右键撤销、右键按当前编码造词、Shift+滚轮调频；小撇选第3、Tab 形码/辅助码、逗号句号标点上屏、二/三码简拼固定位次、四码三态排序、奇数长度末尾简码通用组合；安装包名称 zrm-rime-1.5.10-setup.exe；Win7 首次安装跳过官方方案选单弹窗，只保留自然码 Win7 方案。"
+  "notes": "1.5.11（2026-12-31）：按周志农资料校正 26 个一级简码（e=而、q=去、s=四）、接入 32,008 组二级简码（普通拼音首字母，2 字词+2 码；两码简拼仍保留频度前 4 个）、补齐 2,912 个静态汉字符号并清理旧误码、新增 dqrq/dqxq/dqsj 动态日期时间；安装包名称 zrm-rime-1.5.11-setup.exe。"
 }
