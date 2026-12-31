@@ -348,7 +348,7 @@ a{color:#1467c6}
 <ul>
 <li><strong>PrintScreen 系统截屏</strong>：按 PrintScreen 弹出系统截屏浮层时会保留正在组句的缓冲行与候选窗，不再清屏；截屏取消后仍可继续选字/组句。Win+Shift+S、微信/QQ 截屏、托盘截屏 F1 同样可用；正常切换其它窗口仍会清掉未完成组句。</li>
 <li><strong>长句必须整串双拼</strong>：5 码以上的正常输入只保留纯双拼候选——偶数长 = 2×字数；奇数长 = 2×字数−1（仅最后多出的一码按简码处理，如 <code>hlmzy</code>→还没一、<code>vshwm</code>→中华没、<code>veyhyekeyib</code>→这样也可以不）。混入单字简码/简拼词的整句候选（如 11 字“可以事实是真是假输入法”）仍不出现。</li>
-<li><strong>长句整句组句（逐词+单字兜底）</strong>：<code>speller.max_code_length</code> 已由 40 提高到 80（最多约 40 个汉字整句）。8 码以上纯字母输入若没有覆盖整串的纯双拼候选，按词典全双拼逐词组合（取权重和最大的分词），没有词的位置用 2 码（奇数长末码 1 码）的单字候选兜底。例：48 码 <code>woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru</code> → 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；<code>hwyilqtilixtdeboui</code> → “华裔流体力学的博士”；<code>keyiuiuiuvujuurufa</code> → “可以事实水杉输入法”（均为全双拼整句；单字/词用频度最高者，例如“或”会被先配成更高频的“和”）。</li>
+<li><strong>长句整句组句（逐词+单字兜底）</strong>：<code>speller.max_code_length</code> 已由 40 提高到 80（最多约 40 个汉字整句）。8 码以上纯字母输入始终给出全双拼逐词组合整句（取权重和最大的分词；精简词典缺词处用 2 码单字兜底，奇数码末码可 1 码），不再只出前缀；5~7 码仅在全部候选都是单字、没有任何匹配词时才合成整句。已有选中前缀时，剩余码也继续用同样规则合成。例：48 码 <code>woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru</code> → 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；<code>hwyilqtilixtdeboui</code> → “华裔流体力学的博士”；<code>keyiuiuiuvujuurufa</code> → “可以事实水杉输入法”（均为全双拼整句；单字/词用频度最高者，例如“或”会被先配成更高频的“和”）。</li>
 <li><strong>缓冲行鼠标点击修改字词</strong>：用鼠标点上行缓冲行里的某个字/词，下行立即换成该字/词的替换候选（点词先列同码整词，再列该位置单字候选；点单字列同音字）。例：点“和” → 候选 1 和、2 或、3 活…；按 <code>2</code> 或点“或”后缓冲句变为“…手机或电脑…”，<strong>只改缓冲句不立即上屏</strong>；可继续点别的字/词修改。按数字 / <code>;</code> / <code>'</code> 或鼠标点候选应用修改；<code>[</code>、<code>-</code> 上一页，<code>]</code>、<code>=</code> 下一页；Esc 取消本次修改；最后按空格或回车（或点正常首候选）整句上屏。该鼠标功能随主包新版 TSF 生效（Win10/11），Win7 包只更新 Lua/规则。</li>
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
@@ -501,9 +501,12 @@ a{color:#1467c6}
 </ul>
 <h3>置顶（Ctrl+T / Shift+左键）</h3>
 <p>候选窗里按 <code>Ctrl+T</code> 把当前高亮的候选置顶（显示 📌）；再按一次取消。主程序（Weasel 0.18.0 版）也支持 <strong>Shift+左键</strong>点候选置顶、<strong>Shift+右键</strong>点带 📌 的候选取消置顶。同码最多 8 个置顶词；置顶词单独存放在用户目录的 zrm_pin 数据库里，不参与普通调频。</p>
-<h3>万灵药加词：新编码//旧编码</h3>
-<p>想让一个词用自己指定的编码：输入 <code>新编码//旧编码</code>（中间是<strong>两个斜杠</strong>），候选出现「➕📌」，按 <code>2</code> 选旧编码对应的那个词上屏，这个词就登记到了新编码。以后直接打新编码，首候选就是它（📌）。</p>
-<p>例：<code>zzzz//jisrji</code> → 按 <code>2</code> 上屏「计算机」→ 以后打 <code>zzzz</code> 首候选就是「计算机」。注意：<code>speller</code> 的字母表为此放行了 <code>/</code>；单个 <code>/</code> 仍出「、」，<code>,</code> <code>.</code> 平时仍是中文标点（带缓冲上屏）；要移动编码位置/切段时先按 Tab，再按 <code>,</code> <code>.</code>。</p>
+<h3>已取消：万灵药加词；标点 / = 顿号</h3>
+<ul>
+<li><strong>万灵药加词已取消</strong>（2027-01-01 凌晨同版本修订）：不再支持 <code>新编码//旧编码</code> 加词；置顶 Ctrl+T / Shift+点选仍然可用。</li>
+<li><strong><code>/</code> 恢复为顿号</strong>：<code>/</code>→“、”，<code>de/</code>→“的、”；<code>,</code> <code>.</code> 仍是“的，”“的。”。输入中 <strong>，。、</strong> 三个标点均可直接带缓冲上屏；要移动编码位置/切段仍先按 Tab，再按 <code>,</code> <code>.</code>。</li>
+<li>精简词典缺词时，纯双拼长码按词典逐词 + 单字兜底；5~7 码若只有单字候选也会合成为整段候选；选中前缀后的剩余码同样继续兜底（可选候选片再点击字词修改）。</li>
+</ul>
 <h3>造词与全双拼</h3>
 <ul>
 <li>三字自造词造词时，补完整形码后会按完整活动编码选字，不再残留编码；造好后用全双拼（如三字全码）和自动生成的三声母简码都能出。</li>

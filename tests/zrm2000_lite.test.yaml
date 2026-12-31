@@ -328,17 +328,15 @@ deploy:
         assert: nopin()
       - send: "de"
         assert: eq(cand[1].text, "的") and nopin()
-      # panacea 万灵药加词：新编码//旧编码 → 选旧编码候选(第2项) → 再用新编码出词
-      # 标准全码过滤后，zzzz 的贼不再参加单字优先；置顶计算机回第1，Ctrl+T 取消置顶。
-      - send: "zzzz//jisrji 2 zzzz"
-        assert: eq(cand[1].text, "计算机") and haspin()
-      - send: "zzzz"
-        assert: eq(cand[1].text, "计算机") and haspin()
-      - send: "zzzz{Control+t}"
-        assert: nopin()
-      - send: "zzzz"
-        assert: nopin()
-
+      # 2026-12-31：取消万灵药加词功能；/ 恢复顿号，输入中 ，。、 三个标点均生效
+      - send: "/"
+        assert: eq(commit, "、")
+      - send: "de/"
+        assert: eq(commit, "的、")
+      - send: "de,"
+        assert: eq(commit, "的，")
+      - send: "de."
+        assert: eq(commit, "的。")
       # 不在输入状态时，, . 仍是中文标点
       - send: ","
         assert: eq(commit, "，")
@@ -402,6 +400,13 @@ deploy:
         assert: eq(commit, "可以事实水杉输入法") and eq(preedit, nil)
       - send: "deboui"
         assert: eq(cand[1].text, "的博士")
+      # 2026-12-31：精简词典缺词时逐字兜底整句（万灵药/加词），选中前缀后的剩余码继续合成不卡住
+      - send: "quxcwjlyykjwci"
+        assert: commit == nil and (#cand > 0) and eq(utf8.len(cand[1].text), 7)
+      - send: "quxcwjlyykjwci3"
+        assert: commit == nil and (#cand > 0) and eq(utf8.len(cand[1].text), 5)
+      - send: "wjlyyk"
+        assert: (#cand > 0) and eq(utf8.len(cand[1].text), 3)
 
       # 2026-12-31 晚：长句无词匹配时逐单字兜底全双拼组句；缓冲行可点字/词修改
       # （TSF 点缓冲行发 Ctrl+Alt+Z+两位字符序号；点候选发 Ctrl+Alt+Y+页内序号）

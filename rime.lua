@@ -18,7 +18,6 @@ no_initials = require("zrm_no_initials")
 blacklist = require("zrm_blacklist")
 pin_processor = require("zrm_pin").pin_processor
 pin_filter = require("zrm_pin").pin_filter
-panacea_translator = require("zrm_pin").panacea_translator
 manual_freq = require("zrm_manual_freq")
 sanzi_translator = require("zrm_sanzi")
 datetime_translator = require("zrm_datetime")
