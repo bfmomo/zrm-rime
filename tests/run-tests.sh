@@ -5,6 +5,13 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 MIRA=${MIRA:-mira}
 CACHE=${MIRA_CACHE:-$ROOT/tests/.cache}
+# 2026-12-31：统一使用仓库内固定的 MIRA 构建并校验 SHA-256；上游 latest 为可变构建，
+# 2026-12-31 22:07 更新后候选顺序与旧断言不同，导致 CI 失稳。
+PINNED_MIRA="$ROOT/.github/mira/mira-rime1.13.1-lua5.4"
+if [ -x "$PINNED_MIRA" ]; then
+  echo "ff5ec014d031475a8bd7f83250c3c408dfd07ea294f3133caa3c2ed4617439af  $PINNED_MIRA" | sha256sum -c - >/dev/null
+  MIRA="$PINNED_MIRA"
+fi
 # Upstream mira's mutable "latest" asset was rebuilt against GLIBC_2.44 on
 # 2026-12-23, which cannot start on ubuntu-24.04 (glibc 2.39). If the supplied
 # binary cannot execute, fall back to the immutable v0.3.0 build (GLIBC<=2.38).
