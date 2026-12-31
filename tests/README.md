@@ -25,7 +25,7 @@ MIRA=~/bin/mira-rime1.13.1-lua5.4 bash tests/run-tests.sh
 - `zrm2000.test.yaml` —— 完整词典方案的回归（26 个一级简码 + 形码/整句冒烟）
 - `zrm2000_lite.test.yaml` —— 精简词典方案的同款回归
 - 2026-12-31 起两套方案还覆盖一级简码新值（`e/q/s`）、静态符号（`odh/osx/osesx/odz/otg/ooy`）与动态日期时间（`dqrq/dqxq/dqsj`）；二级简码维持原有范围回归。
-- 长句整串兜底：`keyiuiuiuvujuurufa` 首候选/提交整串、`hwyilqtilixtdeboui` 首候选整串及 `21` 组合原句（完整/精简均有断言）。
+- 长句全双拼：`keyiuiuiuvujuurufa` 首候选“可以实施”且无混合整句；`hwyilqtilixtdeboui` 首候选“华裔”、按 `11` 得“华裔流体力学的博士”（完整/精简均有断言）；奇数长末码简码见 `hlmzy/vshwm/veyhyekeyib`。
 - `fixture/default.yaml` —— 测试夹具用最小 `default.yaml`（schema_list + recognizer）。发布 dist 里没有 default.yaml（只有 default.custom.yaml）；mira 需要它在 source_dir 里，所以 runner 会把夹具拼进临时目录。
 
 ## 注意

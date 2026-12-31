@@ -158,20 +158,13 @@ local function filter(input, env)
   local kept = {}
   local kept_abbrev, low_abbrev_kept = 0, 0
   local has_full_kept = false
-  local full_sentences = {}
   for cand in input:iter() do
     local text = cand.text or ""
     local code = (cand.preedit or ""):gsub("%s+", "")
     local nchar = utf8.len(text) or 0
     local is_symbol = (tostring(cand.type) == "zrm_datetime") or is_symbol_like(text)
-    -- 2026-12-31：Rime 组句会混合单字简码与多字词（如 18 码可组出 11 字整句），
-    -- 不再用“码长≈2×字数”把整句候选误杀；否则长编码只出前半段、空格后文字被截住。
-    local is_sentence = (tostring(cand.type) == "sentence")
     local pstart = cand._start or 0
     local span = (cand._end or 0) - pstart
-    if n >= 8 and letters and not mid and not has_sel0 and is_sentence and span == n then
-      full_sentences[#full_sentences + 1] = cand
-    end
     if code == "" and span > 0 then
       -- Phrase 候选没有 preedit，用 span 对应的输入码补上
       code = typed:sub(pstart + 1, pstart + span):gsub("%s+", "")
@@ -218,7 +211,8 @@ local function filter(input, env)
       if tostring(cand.type) == "pinned" or tostring(cand.type) == "user_phrase" then ok4 = true end  -- 置顶词/自造词放行
       if nchar == 0 or not ok4 then drop = true end
     elseif n > 4 and letters and not mid then
-      -- 四码以上：只留纯双拼候选 —— 码长=2×字数，或奇数长码 2n−1（末尾一码按简码识别；全声母字/句不要）
+      -- 四码以上：只留纯双拼候选 —— 码长=2×字数，或奇数长码 2n−1（末尾一码按简码识别；全声母字/句不要）。
+      -- 2026-12-31：长句同样必须整串双拼；除奇数长末码可作简码外，不接受混入单字简码/简拼词的整句候选。
       local oklen = is_symbol or (span == 2 * nchar) or (nchar >= 2 and span == 2 * nchar - 1)  -- 奇数长度：末尾单字母按简码
       if nchar == 0 or not oklen then
         drop = true
@@ -240,22 +234,6 @@ local function filter(input, env)
       kept[#kept + 1] = cand
       if span == n and nchar >= 2 then has_full_kept = true end
     end
-  end
-  -- 2026-12-31：Rime 组句会混合单字简码与多字词（如 18 码可组出 11 字整句），
-  -- 若本次没有任何整串候选（纯双拼整句缺失），兜底保留覆盖全部输入的 sentence 候选，
-  -- 避免只出前半段、空格后把后面的文字截住；已有纯双拼整句时维持原排序不动。
-  if n >= 8 and letters and not mid and not has_sel0 and not has_full_kept and #full_sentences > 0 then
-    local merged, seen_text = {}, {}
-    for _, c in ipairs(full_sentences) do
-      local tx = c.text or ""
-      if not seen_text[tx] then merged[#merged + 1] = c; seen_text[tx] = true end
-    end
-    for _, c in ipairs(kept) do
-      local tx = c.text or ""
-      if not seen_text[tx] then merged[#merged + 1] = c; seen_text[tx] = true end
-    end
-    kept = merged
-    has_full_kept = true
   end
   if n > 4 and n % 2 == 1 and letters and not mid and not has_sel0 and not has_full_kept then
     local seen = {}
