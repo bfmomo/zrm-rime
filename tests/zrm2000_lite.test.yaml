@@ -380,11 +380,19 @@ deploy:
       - send: "de{Tab}rc"
         assert: eq(#cand, 1) and eq(cand[1].text, "得")
 
-      # 2026-12-28 整句输入不再自动把 b 当 的 的形码：华裔流体力学的博士
+      # 2026-12-31 长句整串可上屏：混合简码整句兜底保留为第1候选（即使词序错误也能全上屏）
       - send: "hwyilqtilixtdeboui"
-        assert: eq(cand[1].text, "华裔")
-      - send: "hwyilqtilixtdeboui11"
+        assert: eq(cand[1].text, "和我一流体力学的博士") and eq(cand[2].text, "华裔")
+      - send: "hwyilqtilixtdeboui1"
+        assert: eq(commit, "和我一流体力学的博士") and eq(preedit, nil)
+      # 仍可选第2候选“华裔”，余下编码继续出“流体力学的博士”组成原句
+      - send: "hwyilqtilixtdeboui21"
         assert: eq(commit, "华裔流体力学的博士") and eq(preedit, nil)
+      # 截图2同款长编码：整串候选可一次上屏，不再只出前半段“可以实施”
+      - send: "keyiuiuiuvujuurufa"
+        assert: eq(cand[1].text, "可以事实是真是假输入法")
+      - send: "keyiuiuiuvujuurufa1"
+        assert: eq(commit, "可以事实是真是假输入法") and eq(preedit, nil)
       - send: "deboui"
         assert: eq(cand[1].text, "的博士")
 

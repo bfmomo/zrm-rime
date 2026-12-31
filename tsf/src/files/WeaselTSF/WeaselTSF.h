@@ -105,6 +105,7 @@ class WeaselTSF : public ITfTextInputProcessorEx,
   /* Compartments */
   BOOL _IsKeyboardDisabled();
   BOOL _IsKeyboardOpen();
+  BOOL _IsScreenCaptureHostForeground();
   HRESULT _SetKeyboardOpen(BOOL fOpen);
   HRESULT _GetCompartmentDWORD(DWORD& value, const GUID guid);
   HRESULT _SetCompartmentDWORD(const DWORD& value, const GUID guid);

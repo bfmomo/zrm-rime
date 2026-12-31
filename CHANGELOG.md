@@ -1,3 +1,9 @@
+## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句整串上屏
+
+- **PrintScreen 系统截屏不再清空候选条/缓冲**：Windows 11 按 PrintScreen 时系统启动 `ScreenClippingHost.exe` 截屏浮层并抢前台；旧 TSF 未消费按键仍无条件 `_UpdateComposition()`，读回空响应把候选窗缩成 61×48 空窗，同时失焦路径 `FocusOut + _AbortComposition()` 清掉组句。修复 `WeaselTSF/KeyEventSink.cpp`（仅 `*pfEaten` 为真时更新组合）、`WeaselTSF.cpp`/`ThreadMgrEventSink.cpp`（前台为 ScreenClippingHost/SnippingTool 或短暂无前台时保留组句与候选窗，不隐藏/不 Abort；正常切换窗口仍清屏）。实测真实 PrintScreen 框选截图包含“可以_”与完整候选条（`work/printscreen_fix_test_20261231.png`）。
+- **长句不再被截断**：`lua/zrm_no_initials.lua` 对 4 码以上只留“码长≈2×字数”的纯双拼候选，把 Rime 用单字简码+词组拼出的 `type==sentence` 整句候选误杀，导致 `keyiuiuiuvujuurufa` 只出“可以实施”等前半段。现在 8 码以上且没有整串候选时，兜底保留覆盖全部输入的 sentence 候选作为第 1 候选；已有纯双拼整串时维持原排序不动。实测 `keyiuiuiuvujuurufa` 首候选“可以事实是真是假输入法”，按 1/空格整串上屏；旧有 `hwyilqtilixtdeboui` 也可按 1 取整串或按 `21` 取第 2 候选“华裔”+余下“流体力学的博士”。
+- 回归：完整 171 项、精简 192 项、规则套件全部通过（MIRA 1.13.1/lua5.4 全新缓存，日志 `work/mira_final_1512_full.log`、`mira_final_1512_lite.log`、`mira_final_1512_rules.log`）。TSF x64/x86 重编并通过临时 HKCU COM 覆盖在真实 Notepad 中用 PrintScreen 实际框选验证；主包/Win7 包重新打包。
+
 ## 1.5.11（2026-12-31）— 周志农码表校正：一级/二级简码、汉字符号、动态日期时间
 
 **2026-12-31 正式发布**

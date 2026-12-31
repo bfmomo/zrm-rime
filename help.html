@@ -344,6 +344,12 @@ a{color:#1467c6}
 <li><strong>二码、三码：固定规则（2026-12-27 晚起取消三态开关）</strong>：二码、三码<strong>不受</strong>三态开关影响，一律从 <strong>Rime 原序</strong>出发——① 取原序里<strong>第一条纯简拼词</strong> J（二码=双字词、三码=三字词；<code>abbrev.is_initial_code</code>）；② 数一数候选里的<strong>单字候选总数</strong>（包括末尾追加的前两码单字）：<strong>≥2 个 → J 插到第 3 位；恰好 1 个 → 第 2 位；一个都没有 → 第 1 位</strong>。第 3 位的简拼词可直接用 <code>'</code> 选；其余候选保持 Rime 原序；末尾追加前两码单字（<code>append_prefix_singles</code>）、纯简拼名额仍照旧。2026-12-31 新码表后实测：<code>de</code>→的、地、定额、点儿、得、第二…；<code>ni</code>→你、呢、拟、尼…；<code>ji</code>→给、及、系、级…；<code>zg</code>→这个、整个、中国、最高、曾…；<code>ky</code>→科研、跨越、可以、可用、会…；<code>jiy</code>→期、记、检察院、鸡…。</li>
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
+<h3>截屏与长句整串上屏（2026-12-31 修订）</h3>
+<ul>
+<li><strong>PrintScreen 系统截屏</strong>：按 PrintScreen 弹出系统截屏浮层时会保留正在组句的缓冲行与候选窗，不再清屏；截屏取消后仍可继续选字/组句。Win+Shift+S、微信/QQ 截屏、托盘截屏 F1 同样可用；正常切换其它窗口仍会清掉未完成组句。</li>
+<li><strong>长句整串兜底</strong>：8 码以上的正常输入若 Rime 没有纯双拼整串候选（例如混合单字简码/词组组出的整句），会保留覆盖全部输入的 sentence 候选作为第 1 候选，按空格或数字 1 可整串上屏，即使词序不理想也不会只截前半段。已有纯双拼整串候选时保持原排序；已有测试用例如 <code>keyiuiuiuvujuurufa</code> 可一次上屏 11 字整串，<code>hwyilqtilixtdeboui</code> 可按 2 选“华裔”再按 1 补全“流体力学的博士”。</li>
+</ul>
+<h3>八股文语法模型（整句更通顺）</h3>
 <p>方案内置 <code>zh-hans-t-essay-bgw.gram</code>（约 40.9 MB），使用 librime-octagram 的「八股文」统计语言模型，给整句候选的词语搭配打分。它只参与长句的整句解码；单字、短码、6 码词形码不受影响。不需要开关。</p>
 <p>如果不想用：把 <code>zrm2000.schema.yaml</code>（精简版是 <code>zrm2000_lite.schema.yaml</code>）里的 <code>grammar:</code> 整段改成 <code>grammar: {}</code>，重新部署即可。</p>
 </div>

@@ -31,6 +31,9 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
     _pendingUIContext = context;
     _pendingUIStatus = _status;
     _hasPendingUI = true;
+  } else if (ok) {
+    _hasPendingUI = false;
+    _pendingUIContext.reset();
   }
   if (ok) {
     compositionEnded = false;
