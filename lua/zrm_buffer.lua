@@ -359,23 +359,29 @@ local function filter(input, env)
   local cands = {}
   local has_full = false
   local has_symbol = false
+  local has_multi = false
   for cand in input:iter() do
     cands[#cands + 1] = cand
     local tx = cand.text or ''
     local pstart = cand._start or 0
     local span = (cand._end or 0) - pstart
+    if span > 0 and (utf8.len(tx) or 0) >= 2 then has_multi = true end
     if pstart == 0 and span == n then
       has_full = true
       if tostring(cand.type) == 'zrm_datetime' or is_symbol_like(tx) then has_symbol = true end
     end
   end
-  if n >= 8 and letters and not mid and not has_sel and not has_symbol then
-    if (not has_full or state.edited) then
+  -- 长句（>=8码）始终给出全双拼逐词+单字兜底整句（精简词典缺词时 Rime 的整句可能是错词/只出前缀）；
+  -- 5~7 码只有单调“单字”候选、没有任何匹配词时才兜底，避免影响 cvuuqi 等逐字选词/造词流程。
+  local synth_needed = letters and not mid and not has_sel and not has_symbol and
+      (n >= 8 or (n > 4 and not has_multi and not has_full))
+  if synth_needed then
+    if (not has_full or state.edited or n >= 8) then
       if not state.tokens or state.text == '' then
         local text, toks = build_tokens(env, typed, nil)
         if toks then state.text = text; state.tokens = toks; state.edited = false end
       end
-      if state.tokens and (state.edited or not has_full) then
+      if state.tokens and (state.edited or not has_full or n >= 8) then
         local out, seen = {}, {}
         local c = Candidate('sentence', 0, n, state.text, '')
         c.quality = 100000
@@ -385,6 +391,40 @@ local function filter(input, env)
           if not seen[tx] then out[#out + 1] = cd; seen[tx] = true end
         end
         cands = out
+      end
+    end
+  end
+  -- 已有选中前缀（例如先选了“取消”）时，Rime 可能只给剩余码的首段候选而卡住；
+  -- 从 preedit 末尾取剩余字母码，对剩余部分按同一规则合成整句候选（span 覆盖剩余全部输入）。
+  if has_sel and letters and not mid and not has_symbol then
+    local start = nil
+    local rmulti = false
+    for _, cd in ipairs(cands) do
+      local tx = cd.text or ''
+      local p = cd._start or 0
+      local sp = (cd._end or 0) - p
+      if sp > 0 and (utf8.len(tx) or 0) >= 2 then rmulti = true end
+      if p >= 0 and p < n and (start == nil or p < start) then start = p end
+    end
+    if start == nil then start = 0 end
+    local rem = typed:sub(start + 1)
+    local rn = #rem
+    if rn > 0 and rn <= n then
+      if rn >= 8 or (rn > 4 and not rmulti) then
+        local text, toks = build_tokens(env, rem, nil)
+        if toks then
+          local exists = false
+          for _, cd in ipairs(cands) do
+            local p = cd._start or 0
+            local e = cd._end or 0
+            if p == start and e == n and (cd.text or '') == text then exists = true end
+          end
+          if not exists then
+            local c = Candidate('sentence', start, n, text, '')
+            c.quality = 100000
+            table.insert(cands, 1, c)
+          end
+        end
       end
     end
   end

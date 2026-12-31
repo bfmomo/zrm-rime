@@ -1,5 +1,12 @@
 ## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句全双拼组句 + 缓冲行点击修改
 
+**同版本修订（2027-01-01 凌晨，仍为 1.5.12）— 取消万灵药加词；恢复 / 顿号；精简词典缺词长句兜底**
+
+- **取消万灵药加词**：从完整/精简/Win7 schema 移除 `lua_translator@panacea_translator` 及 `zrm.pin.panacea` 配置，`rime.lua` 不再注册 panacea；置顶（Ctrl+T / Shift+点选）保留。`zzzz//jisrji` 不再加词/置顶。
+- **恢复 `/` 的顿号**：speller `alphabet` 去掉 `/`（保留 `'`），`/` 重新交给 punctuator：`/`→“、”、`de/`→“的、”、`de,`→“的，”、`de.`→“的。”；输入中 ，。、 三个标点均可直接生效（Tab 下 , . 仍移动编码光标）。
+- **精简词典缺词卡住修复**：`zrm_buffer.lua` 全双拼逐词+单字兜底扩展——≥8 码始终给出整句兜底优先候选（精简词典缺“万灵药/加词”时不再停在错误前缀）；5~7 码只在全部候选都是单字、没有任何多字词时才兜底（保持 cvuuqi 等造词/逐字选词不变）；已有选中前缀时用候选 span 取剩余码继续合成。例：精简词典 `quxcwjlyykjwci` 首候选“取小碗灵药架次”（可鼠标点改）；`wjlyyk` 首候选“玩灵药”（可点改“万”）；先选“取消”后剩余 `wjlyykjwci` 仍有整段候选“玩灵药架次”，不再卡在 wj 的单字。完整词典仍按“取消万灵药架次/万灵药”等原候选。
+- 回归：完整 **178 项**、精简 **199 项**、规则套件全部通过（新增 `/`、`de/`、`de,`、`de.` 与精简缺词/选中前缀兜底断言；日志 `work/mira_pan_full.log`、`mira_pan_lite.log`、`mira_pan_rules.log`）；主包/Win7 包重打并拆包核对 1.5.12、新 Lua/schema、无用户数据。
+
 **同版本修订（2026-12-31 晚，仍为 1.5.12）— 长句全双拼组句 + 缓冲行鼠标点击修改**
 
 - 用户反馈 48 码全双拼长句卡在“我只是”/“可以实施”。根因：Rime 原始 `sentence` 混入单码简码被全双拼规则筛掉，而 `speller.max_code_length: 40` 会在超过 40 码时截断/自动上屏。修复：`max_code_length` 40→80；新增 `lua/zrm_buffer.lua`（`rime.lua` 注册 processor+filter，完整/精简/Win7 schema 接入）对 8 码以上纯字母输入，若过滤后没有覆盖整串的全双拼候选，则用词典按全双拼逐词组合（取权重和最大的分词），没有词的位置按 2 码（奇数长末码 1 码）匹配单字兜底。48 码 `woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru` → 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；`hwyilqtilixtdeboui` → “华裔流体力学的博士”；`keyiuiuiuvujuurufa` → “可以事实水杉输入法”（均为全双拼 9 字，混入单字简码的 11 字整句仍不出现）。

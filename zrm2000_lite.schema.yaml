@@ -68,7 +68,6 @@ engine:
     - table_translator@custom_phrase
     - table_translator
     - lua_translator@sanzi_translator
-    - lua_translator@panacea_translator
     - lua_translator@datetime_translator
   filters:
     - lua_filter@shape_filter
@@ -89,7 +88,7 @@ engine:
     - uniquifier
 
 speller:
-  alphabet: "abcdefghijklmnopqrstuvwxyz/'"
+  alphabet: "abcdefghijklmnopqrstuvwxyz'"
   initials: "abcdefghijklmnopqrstuvwxyz"
   delimiter: " '"
   max_code_length: 80
@@ -190,15 +189,11 @@ key_binder:
 recognizer:
   import_preset: default
 
-# pin/万灵药加词（zrm_pin.lua）
+# pin 置顶（zrm_pin.lua）
 zrm:
   pin:
     enable: true
     indicator: "📌"
-    panacea:
-      prompt: "〔加词〕"
-      infix: "//"
-      freestyle: false
 
 # 八股文语法模型（librime-octagram，简体 hans 模型）
 # 数据文件 zh-hans-t-essay-bgw.gram 与方案同目录；关闭可写 grammar: {}
