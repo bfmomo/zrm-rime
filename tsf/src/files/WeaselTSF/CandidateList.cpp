@@ -467,6 +467,27 @@ void WeaselTSF::_ZrmMouseKey(const size_t index, UINT keycode) {
   _UpdateComposition(_pEditSessionContext);
 }
 
+// 2026-12-31：缓冲行点击/编辑候选点选 → Ctrl+Alt+Z/Y + 十进制序号，交 Lua zrm_buffer 处理。
+void WeaselTSF::_ZrmBufferKey(UINT keycode) {
+  KeyEvent ke;
+  ke.keycode = keycode;
+  ke.mask = ibus::CONTROL_MASK | ibus::ALT_MASK;
+  m_client.ProcessKeyEvent(ke);
+}
+
+void WeaselTSF::_ZrmBufferClick(const size_t char_index) {
+  _ZrmBufferKey(0x7a);  // Ctrl+Alt+Z
+  _ZrmBufferKey(0x30 + (char_index / 10) % 10);
+  _ZrmBufferKey(0x30 + char_index % 10);
+  _UpdateComposition(_pEditSessionContext);
+}
+
+void WeaselTSF::_ZrmBufferPick(const size_t index) {
+  _ZrmBufferKey(0x79);  // Ctrl+Alt+Y
+  _ZrmBufferKey(0x30 + index % 10);
+  _UpdateComposition(_pEditSessionContext);
+}
+
 void WeaselTSF::HandleUICallback(size_t* const sel,
                                  size_t* const hov,
                                  bool* const next,
@@ -489,6 +510,12 @@ void WeaselTSF::HandleUICallback(size_t* const sel,
         break;
       case 5:
         _ZrmMouseKey(index, 'm');
+        break;
+      case 6:
+        _ZrmBufferClick(index);
+        break;
+      case 7:
+        _ZrmBufferPick(index);
         break;
       default:
         _SelectCandidateOnCurrentPage(*sel);

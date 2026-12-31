@@ -819,8 +819,12 @@ bool WeaselPanel::_DrawCandidates() {
     }
     drawText(i, candidates, candidate_text_color, txtFormat,
              m_layout->GetCandidateTextRect(i));
-    drawText(i, comments, comment_text_color, commenttxtFormat,
-             m_layout->GetCandidateCommentRect(i));
+    const bool zrmSentinelComment =
+        i < (int)comments.size() && !comments[i].str.empty() &&
+        comments[i].str[0] == L'\x01';
+    if (!zrmSentinelComment)
+      drawText(i, comments, comment_text_color, commenttxtFormat,
+               m_layout->GetCandidateCommentRect(i));
     drawn = true;
   }
   // draw highlight mark
@@ -1189,6 +1193,10 @@ LRESULT WeaselPanel::OnLeftClickUp(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     m_zrmShiftHandled = false;
     return 0;  // Shift+左键：置顶/撤销已在上一次按下处理，不再选择上屏
   }
+  if (m_zrmBufferHandled) {
+    m_zrmBufferHandled = false;
+    return 0;  // 2026-12-31：缓冲行点击已在上一次按下处理，不再选候选上屏
+  }
   if (hide_candidates || m_candidateCount <= 0)
     return 0;
   const int highlighted = (m_ctx.cinfo.highlighted >= 0 &&
@@ -1206,6 +1214,19 @@ LRESULT WeaselPanel::OnLeftClickUp(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   auto rect = _GetInflatedCandRect(highlighted);
   if (rect.PtInRect(point)) {
     size_t i = (size_t)highlighted;
+    const bool zrmEditCand =
+        highlighted < (int)m_ctx.cinfo.comments.size() &&
+        !m_ctx.cinfo.comments[highlighted].str.empty() &&
+        m_ctx.cinfo.comments[highlighted].str[0] == L'\x01';
+    if (zrmEditCand) {
+      // 2026-12-31：编辑态候选只应用修改到缓冲句，不直接上屏（动作码 7）。
+      if (m_uiCallback) {
+        const size_t kActionShift = sizeof(size_t) * 8 - 3;
+        size_t encoded = i | ((size_t)7 << kActionShift);
+        m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+      }
+      return 0;
+    }
     if (m_uiCallback) {
       m_uiCallback(&i, nullptr, nullptr, nullptr);
       if (!m_status.composing)
@@ -1229,6 +1250,40 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   if (hide_candidates || m_candidateCount <= 0)
     return 0;
   m_zrmShiftHandled = false;
+  m_zrmBufferHandled = false;
+  CPoint point(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+  // 2026-12-31：点击缓冲行文字（上行当前高亮预览）里的字/词 → 动作码 6 + 字符序号。
+  // TSF 收到后发送 Ctrl+Alt+Z + 两位十进制序号，由 Lua zrm_buffer 进入该字词修改态。
+  if (!m_style.inline_preedit && !m_ctx.preedit.str.empty() && m_pD2D &&
+      m_pD2D->pPreeditFormat.Get() && m_layout) {
+    CRect brc = m_layout->GetPreeditRect();
+    if (m_istorepos)
+      brc.OffsetRect(0, m_offsety_preedit);
+    if (brc.PtInRect(point)) {
+      const std::wstring& ptxt = m_ctx.preedit.str;
+      int hit = -1;
+      for (size_t k = 1; k <= ptxt.size(); ++k) {
+        SIZE sz{};
+        m_pD2D->GetTextSize(ptxt.substr(0, k), k, m_pD2D->pPreeditFormat, &sz);
+        if (point.x - brc.left >= sz.cx)
+          hit = (int)k;
+        else
+          break;
+      }
+      if (hit < 0)
+        hit = 0;
+      size_t visible = ptxt.size();
+      while (visible > 0 && (ptxt[visible - 1] == L'_' || ptxt[visible - 1] == L' '))
+        --visible;
+      if (visible > 0 && (size_t)hit < visible && m_uiCallback) {
+        m_zrmBufferHandled = true;
+        const size_t kActionShift = sizeof(size_t) * 8 - 3;
+        size_t encoded = (size_t)hit | ((size_t)6 << kActionShift);
+        m_uiCallback(&encoded, nullptr, nullptr, nullptr);
+        return 0;
+      }
+    }
+  }
   SHORT zrm_ks = ::GetKeyState(VK_SHIFT);
   SHORT zrm_as = ::GetAsyncKeyState(VK_SHIFT);
   // 2026-12-27 (周志农建议): Shift+左键 = 置顶该候选（已置顶则不动）。
@@ -1256,7 +1311,6 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
                            m_ctx.cinfo.highlighted < m_candidateCount)
                               ? m_ctx.cinfo.highlighted
                               : -1;
-  CPoint point(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
   auto padx = DPI_SCALE(m_style.hilite_padding_x);
   auto pady = DPI_SCALE(m_style.hilite_padding_y);
   // capture

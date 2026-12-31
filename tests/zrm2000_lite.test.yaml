@@ -390,17 +390,37 @@ deploy:
       - send: "de{Tab}rc"
         assert: eq(#cand, 1) and eq(cand[1].text, "得")
 
-      # 2026-12-31 晚：长句整串必须全双拼（奇数长仅末码可为简码），不再保留混入单字简码/简拼词的整句
+      # 2026-12-31 晚：长句整串必须全双拼（奇数长仅末码可为简码）；无纯双拼整串时按逐词+单字兜底合成
       - send: "hwyilqtilixtdeboui"
-        assert: eq(cand[1].text, "华裔") and max_chars_at_most(9)
-      # 选“华裔”后余下编码仍按全双拼续出“流体力学的博士”，组成原句
-      - send: "hwyilqtilixtdeboui11"
+        assert: commit == nil and eq(cand[1].text, "华裔流体力学的博士") and max_chars_at_most(9)
+      - send: "hwyilqtilixtdeboui "
         assert: eq(commit, "华裔流体力学的博士") and eq(preedit, nil)
-      # 18 码只能出全双拼 9 字候选；混合简码的 11 字整句“可以事实是真是假输入法”不再出现
+      # 18 码只能出全双拼 9 字整句；混合简码的 11 字整句“可以事实是真是假输入法”不再出现
       - send: "keyiuiuiuvujuurufa"
-        assert: eq(cand[1].text, "可以实施") and max_chars_at_most(9)
+        assert: commit == nil and eq(cand[1].text, "可以事实水杉输入法") and max_chars_at_most(9)
+      - send: "keyiuiuiuvujuurufa "
+        assert: eq(commit, "可以事实水杉输入法") and eq(preedit, nil)
       - send: "deboui"
         assert: eq(cand[1].text, "的博士")
+
+      # 2026-12-31 晚：长句无词匹配时逐单字兜底全双拼组句；缓冲行可点字/词修改
+      # （TSF 点缓冲行发 Ctrl+Alt+Z+两位字符序号；点候选发 Ctrl+Alt+Y+页内序号）
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru"
+        assert: commit == nil and eq(cand[1].text, "我只是不习惯一个人傻逼似的对着手机和电脑讲话录入")
+      # 点第18字“和”：列为当前整句 + 同音单字候选；候选文字是短词，注释后是替换后的整句预览
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru{Control+Alt+z}{Control+Alt+1}{Control+Alt+7}"
+        assert: eq(cand[1].text, "和") and eq(cand[2].text, "或") and string.find(cand[2].comment or "", string.char(1) .. "我只是不习惯一个人傻逼似的对着手机或电脑讲话录入", 1, true) ~= nil
+      # 按 2 / 点候选，只更新缓冲句不立即上屏
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru{Control+Alt+z}{Control+Alt+1}{Control+Alt+7}2"
+        assert: commit == nil and eq(cand[1].text, "我只是不习惯一个人傻逼似的对着手机或电脑讲话录入")
+      # 点词“似的”：先列同码整词（似的/死的…）
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru{Control+Alt+z}{Control+Alt+1}{Control+Alt+1}"
+        assert: eq(cand[1].text, "似的") and eq(cand[2].text, "死的")
+      # 鼠标点编辑候选（Ctrl+Alt+Y+序号）同样只改缓冲句
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru{Control+Alt+z}{Control+Alt+1}{Control+Alt+7}{Control+Alt+y}{Control+Alt+1}"
+        assert: commit == nil and eq(cand[1].text, "我只是不习惯一个人傻逼似的对着手机或电脑讲话录入")
+      - send: "woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru{Control+Alt+z}{Control+Alt+1}{Control+Alt+7}2 "
+        assert: eq(commit, "我只是不习惯一个人傻逼似的对着手机或电脑讲话录入") and eq(preedit, nil)
 
       # 2026-12-28：长码刚按 Tab 不再清空缓冲（无可筛词时保留原候选），随后 , . 仍能移动编码光标
       - send: "wfrfdefggu{Tab}"

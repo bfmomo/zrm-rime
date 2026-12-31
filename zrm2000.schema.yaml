@@ -47,6 +47,7 @@ engine:
     - lua_processor@word_shape_processor
     - speller
     - lua_processor@pin_processor
+    - lua_processor@zrm_buffer_processor
     - lua_processor@shape_processor
     - lua_processor@settings_processor
     - punctuator
@@ -82,6 +83,7 @@ engine:
     - lua_filter@single_priority
     - lua_filter@manual_freq
     - lua_filter@quick_hint
+    - lua_filter@zrm_buffer
     - simplifier
     - uniquifier
 
@@ -89,7 +91,7 @@ speller:
   alphabet: "abcdefghijklmnopqrstuvwxyz/'"
   initials: "abcdefghijklmnopqrstuvwxyz"
   delimiter: " '"
-  max_code_length: 40
+  max_code_length: 80
 
 translator:
   dictionary: zrm2000

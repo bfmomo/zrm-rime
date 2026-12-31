@@ -137,6 +137,8 @@ class WeaselPanel {
   bool m_refreshPending = false;
   // 2026-12-27: 本次左键按下是 Shift+置顶操作 → 吞掉随后的左键抬起，避免又选中上屏。
   bool m_zrmShiftHandled = false;
+  // 2026-12-31：本次点击命中缓冲行（已由 m_uiCallback 发出动作码 6），吞掉随后的抬起。
+  bool m_zrmBufferHandled = false;
 
  public:
   void ShowWithTimeout(size_t millisec);

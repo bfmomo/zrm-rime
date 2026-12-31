@@ -22,6 +22,8 @@ panacea_translator = require("zrm_pin").panacea_translator
 manual_freq = require("zrm_manual_freq")
 sanzi_translator = require("zrm_sanzi")
 datetime_translator = require("zrm_datetime")
+zrm_buffer_processor = require("zrm_buffer").processor
+zrm_buffer = require("zrm_buffer").filter
 
 function commit_notifier(ctx)
   if ctx:get_option("shape_mode") then

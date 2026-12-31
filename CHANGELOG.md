@@ -1,12 +1,11 @@
-## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句整串上屏
+## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句全双拼组句 + 缓冲行点击修改
 
-**同版本修订（2026-12-31 晚，仍为 1.5.12）— 保留新一级简码，恢复原二级简码范围；长句改为必须整串双拼**
+**同版本修订（2026-12-31 晚，仍为 1.5.12）— 长句全双拼组句 + 缓冲行鼠标点击修改**
 
-- 按用户要求：保留周志农资料校正的一级简码（`e=而、q=去、s=四`）、静态汉字符号与动态日期时间，以及 1.5.12 的 PrintScreen 修复；**二级简码恢复 2026-12-31 改动前的原有范围**。
-- 词典做法：以改动前两本原词典为底，只重新施加一级简码权重（26 字置顶 9000000，二/七/三回落原全码权重）和符号表变更（完整/精简清旧误码 1,803/1,786、补静态符号 1,556/1,587），不再做任何二级简码增删。核对：原两字词 2 码别名完整 641 组、精简 629 组与原词典完全一致；原词典所有普通多字词条目均保留（符号表中少数旧生肖/干支长串误码按符号清理规则改为资料代码，不涉及词组丢失）。
-- `lua/zrm_abbrev.lua` 与 `tests/zrm_single_priority_rules.test.yaml` 恢复原二级简码识别/规则；两套主回归恢复原 2 码期望（保留新一级简码 `e/q/s`、符号/日期、长句全双拼回归）。
-- **长句规则（按用户要求调整）**：5 码以上只保留整串双拼候选——偶数长 = 2×字数；奇数长 = 2×字数−1（仅最后多出的一码按简码处理）。撤销 1.5.12 初版“混入单字简码/简拼词也保留整句 sentence 兜底”的做法：`keyiuiuiuvujuurufa` 首候选回到“可以实施”，不再出现 11 字混合整句“可以事实是真是假输入法”；`hwyilqtilixtdeboui` 首候选为“华裔”，按 `11` 得“华裔流体力学的博士”。`hlmzy`→还没一、`vshwm`→中华没、`veyhyekeyib`→这样也可以不 等奇数末码简码规则不变。
-- 回归：完整 **168 项**、精简 **189 项**、规则套件全部通过（MIRA 1.13.1/lua5.4 全新缓存，日志 `work/mira_longrule_full.log`、`work/mira_longrule_lite.log`、`work/mira_longrule_rules.log`）。
+- 用户反馈 48 码全双拼长句卡在“我只是”/“可以实施”。根因：Rime 原始 `sentence` 混入单码简码被全双拼规则筛掉，而 `speller.max_code_length: 40` 会在超过 40 码时截断/自动上屏。修复：`max_code_length` 40→80；新增 `lua/zrm_buffer.lua`（`rime.lua` 注册 processor+filter，完整/精简/Win7 schema 接入）对 8 码以上纯字母输入，若过滤后没有覆盖整串的全双拼候选，则用词典按全双拼逐词组合（取权重和最大的分词），没有词的位置按 2 码（奇数长末码 1 码）匹配单字兜底。48 码 `woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru` → 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；`hwyilqtilixtdeboui` → “华裔流体力学的博士”；`keyiuiuiuvujuurufa` → “可以事实水杉输入法”（均为全双拼 9 字，混入单字简码的 11 字整句仍不出现）。
+- **缓冲行鼠标点击修改字词**：TSF 点上行缓冲/预览文字（`WeaselPanel` 动作码 6 → `Ctrl+Alt+Z` + 两位字符序号）进入该字/词修改候选；点候选或按数字/`;`/`'` 只更新缓冲句不上屏（鼠标点编辑候选动作码 7 → `Ctrl+Alt+Y` + 页内序号）；点词列同码整词 + 该字单音候选，点单字列同音字；`[`/`-`、`]`/`=` 翻页，Esc 取消本次修改，可继续点其它字词，空格/回车提交整句。例：点“和”按 2 改成“或”；点“似的”见 似的/死的/死得…。Win10/11 主包生效；Win7 官方 0.14.3 只更新 Lua/规则，不含缓冲行鼠标点击。
+- 保留上一轮修订：一级简码 `e=而、q=去、s=四`、静态汉字符号与动态日期时间；**二级简码恢复原有范围**（改动前两本原词典为底，只重施一级简码权重与符号表变更；原两字词 2 码别名完整 641/629 组与原词典一致，原普通多字词全部保留）。5 码以上仍只保留整串全双拼候选（偶数长=2×字数；奇数长=2×字数−1，仅末码简码）；PrintScreen 截屏保留输入条修复保留。
+- 回归：完整 **175 项**、精简 **196 项**、规则套件全部通过（MIRA 1.13.1/lua5.4 全新缓存，日志 `work/mira_bufrule_full3.log`、`work/mira_bufrule_lite3.log`、`work/mira_bufrule_rules3.log`）。主包/Win7 包重新打包，拆包核对新 Lua/TSF、版本 1.5.12、无用户数据。
 
 - **PrintScreen 系统截屏不再清空候选条/缓冲**：Windows 11 按 PrintScreen 时系统启动 `ScreenClippingHost.exe` 截屏浮层并抢前台；旧 TSF 未消费按键仍无条件 `_UpdateComposition()`，读回空响应把候选窗缩成 61×48 空窗，同时失焦路径 `FocusOut + _AbortComposition()` 清掉组句。修复 `WeaselTSF/KeyEventSink.cpp`（仅 `*pfEaten` 为真时更新组合）、`WeaselTSF.cpp`/`ThreadMgrEventSink.cpp`（前台为 ScreenClippingHost/SnippingTool 或短暂无前台时保留组句与候选窗，不隐藏/不 Abort；正常切换窗口仍清屏）。实测真实 PrintScreen 框选截图包含“可以_”与完整候选条（`work/printscreen_fix_test_20261231.png`）。
 - 初版回归（本次同版本修订前）：完整 171 项、精简 192 项、规则套件全部通过（日志 `work/mira_final_1512_full.log`、`mira_final_1512_lite.log`、`mira_final_1512_rules.log`）。TSF x64/x86 重编并通过临时 HKCU COM 覆盖在真实 Notepad 中用 PrintScreen 实际框选验证；主包/Win7 包重新打包。

@@ -109,8 +109,17 @@ void ApplyZrmBufferDisplay(Context& ctx) {
     ctx.cinfo.highlighted = 0;
   }
   std::wstring preview = prefix;
-  if (!ctx.cinfo.candies.empty())
-    preview += ctx.cinfo.candies[hi].str;
+  if (!ctx.cinfo.candies.empty()) {
+    // 2026-12-31：缓冲行编辑候选用注释以 \x01 开头保存“替换后的完整预览文字”，
+    // 候选本体只显示短词；上行预览使用注释里的完整句子。
+    if (hi < (int)ctx.cinfo.comments.size() &&
+        !ctx.cinfo.comments[hi].str.empty() &&
+        ctx.cinfo.comments[hi].str[0] == L'\x01') {
+      preview += ctx.cinfo.comments[hi].str.substr(1);
+    } else {
+      preview += ctx.cinfo.candies[hi].str;
+    }
+  }
   preview += L"_";
   ctx.preedit.str = preview;
   ctx.preedit.attributes.clear();

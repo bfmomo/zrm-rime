@@ -169,6 +169,9 @@ class WeaselTSF : public ITfTextInputProcessorEx,
   void _HandleMousePageEvent(bool* const nextPage, bool* const scrollNextPage);
   void _ZrmTogglePin(const size_t index);
   void _ZrmMouseKey(const size_t index, UINT keycode);
+  void _ZrmBufferKey(UINT keycode);
+  void _ZrmBufferClick(const size_t char_index);
+  void _ZrmBufferPick(const size_t index);
   /* TSF Related */
   BOOL _InitThreadMgrEventSink();
   void _UninitThreadMgrEventSink();
