@@ -90,7 +90,7 @@ index 4a104ab..163cd4e 100644
 +  if (dbg) dbg << msg << "\n";
 +}
  static RimeApi* rime_api;
-+// 自然码2000：删词模式（值 = 1 表示已按 Shift+Delete，等待回车/数字）
++// 自然码Rime版：删词模式（值 = 1 表示已按 Shift+Delete，等待回车/数字）
 +static std::map<WeaselSessionId, int> s_zrm_del_mode;
 +// 删词模式提示（服务端 aux 与客户端 IPC 响应共用）
 +static const std::wstring kZrmDelHint =
@@ -102,7 +102,7 @@ index 4a104ab..163cd4e 100644
    return (m & 0xff) | ((m & 0xff00) << 16);
  }
  
-+// 自然码2000：取当前页第 index 个候选的文本
++// 自然码Rime版：取当前页第 index 个候选的文本
 +static std::string _ZrmCandidateText(RimeSessionId session_id, size_t index,
 +                                     bool* ok) {
 +  *ok = false;
@@ -117,7 +117,7 @@ index 4a104ab..163cd4e 100644
 +  return text;
 +}
 +
-+// 自然码2000：把「输入码 <TAB> 候选词」追加到 %APPDATA%\Rime\zrm_blacklist.txt
++// 自然码Rime版：把「输入码 <TAB> 候选词」追加到 %APPDATA%\Rime\zrm_blacklist.txt
 +static void _ZrmAppendBlacklist(const std::string& input,
 +                                const std::string& text) {
 +  if (input.empty() || text.empty())
@@ -132,7 +132,7 @@ index 4a104ab..163cd4e 100644
 +  out << input << '\t' << text << '\n';
 +}
 +
-+// 自然码2000：删掉当前页第 idx 个候选（用户词典 + 屏蔽表）
++// 自然码Rime版：删掉当前页第 idx 个候选（用户词典 + 屏蔽表）
 +static void _ZrmDeleteCandidate(RimeSessionId session_id, size_t idx) {
 +  // 先记下要删的候选文字和当时输入（删除后同 index 会变成下一个候选，黑名单会记错词）
 +  bool ok = false;
@@ -159,7 +159,7 @@ index 4a104ab..163cd4e 100644
 +  }
 +}
 +
-+// 自然码2000：新提交的文本里含屏蔽表里的词，就把该词从屏蔽表移除（误删恢复）
++// 自然码Rime版：新提交的文本里含屏蔽表里的词，就把该词从屏蔽表移除（误删恢复）
 +static void _ZrmBlacklistRestore(const std::string& text) {
 +  if (text.size() < 6)  // 至少两个汉字
 +    return;
@@ -199,7 +199,7 @@ index 4a104ab..163cd4e 100644
    if (m_disabled)
      return FALSE;
    RimeSessionId session_id = to_session_id(ipc_id);
-+  // 自然码2000：删词模式——回车删首词（或高亮项），1-9 删对应候选，Esc 取消
++  // 自然码Rime版：删词模式——回车删首词（或高亮项），1-9 删对应候选，Esc 取消
 +  if (s_zrm_del_mode.find(ipc_id) != s_zrm_del_mode.end()) {
 +    if (!(keyEvent.mask & ibus::Modifier::RELEASE_MASK)) {
 +      int pick = -1;  // -1 = 不删，只退出模式
@@ -383,7 +383,7 @@ index 66136fb..0069d7f 100644
    m_server.SetTrayRefreshCallback([this]() { tray_icon.ApplyRefresh(); });
    tray_icon.RequestRefresh();
  
-+  // 自然码2000：每天自动检查更新（开关在托盘菜单，默认开启）
++  // 自然码Rime版：每天自动检查更新（开关在托盘菜单，默认开启）
 +  start_auto_update_monitor();
 +
    LOG(INFO) << "entering IPC message loop";
@@ -437,7 +437,7 @@ index fb13b39..2c5531d 100644
  
  namespace fs = std::filesystem;
  
-+// 自然码2000 定制：移除 WinSparkle 自动更新，手动"检查更新"改为比对永硕空间版本标识。
++// 自然码Rime版 定制：移除 WinSparkle 自动更新，手动"检查更新"改为比对永硕空间版本标识。
 +#define ZRM_VERSION L"1.5.1"
 +
  class WeaselServerApp {
@@ -457,7 +457,7 @@ index fb13b39..2c5531d 100644
                                      SW_SHOWNORMAL) > 32;
    }
  
-+  // 自然码2000：帮助文档优先打开随程序安装的 zrm2000-help.html
++  // 自然码Rime版：帮助文档优先打开随程序安装的 zrm2000-help.html
 +  static bool open_help() {
 +    std::error_code ec;
 +    fs::path local = install_dir() / L"zrm2000-help.html";
@@ -467,11 +467,11 @@ index fb13b39..2c5531d 100644
 +    if (fs::exists(user, ec))
 +      return open(user);
 +    return (uintptr_t)ShellExecuteW(
-+               NULL, L"open", L"https://gitee.com/shenzewen-ts/zrm2000-rime",
++               NULL, L"open", L"https://gitee.com/shenzewen-ts/zrm-rime",
 +               NULL, NULL, SW_SHOWNORMAL) > 32;
 +  }
 +
-+  // ---- 自然码2000 手动检查更新：WinHTTP 拉取版本标识并比对 ----
++  // ---- 自然码Rime版 手动检查更新：WinHTTP 拉取版本标识并比对 ----
 +  static std::string HttpGet(const std::wstring& url,
 +                             DWORD recv_timeout_ms = 10000) {
 +    std::string result;
@@ -628,7 +628,7 @@ index fb13b39..2c5531d 100644
 +    if (!ver.empty() && (ver[0] == L'v' || ver[0] == L'V'))
 +      ver.erase(ver.begin());
 +    std::wstring releases =
-+        L"https://gitee.com/shenzewen-ts/zrm2000-rime/releases";
++        L"https://gitee.com/shenzewen-ts/zrm-rime/releases";
 +    std::wstring configured;
 +    if (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
 +                          L"UpdateDownloadUrl", configured) == ERROR_SUCCESS &&
@@ -636,12 +636,12 @@ index fb13b39..2c5531d 100644
 +      releases = configured;
 +    while (!releases.empty() && releases.back() == L'/')
 +      releases.pop_back();
-+    std::wstring url = releases + L"/download/" + tag + L"/zrm2000-rime-" +
++    std::wstring url = releases + L"/download/" + tag + L"/zrm-rime-" +
 +                       ver + L"-setup.exe";
 +    wchar_t tmp[MAX_PATH] = {0};
 +    GetTempPathW(MAX_PATH, tmp);
 +    std::wstring file =
-+        std::wstring(tmp) + L"zrm2000-rime-" + ver + L"-setup.exe";
++        std::wstring(tmp) + L"zrm-rime-" + ver + L"-setup.exe";
 +    std::string data = HttpGet(url, 60000);
 +    bool downloaded = false;
 +    if (!data.empty()) {
@@ -655,7 +655,7 @@ index fb13b39..2c5531d 100644
 +    if (!downloaded) {
 +      std::wstring msg = L"自动升级失败：无法从 Gitee 下载安装包。\n" + url +
 +                         L"\n\n是否打开下载页面手动下载？";
-+      if (MessageBoxW(NULL, msg.c_str(), L"自然码2000 自动升级",
++      if (MessageBoxW(NULL, msg.c_str(), L"自然码Rime版 自动升级",
 +                      MB_YESNO | MB_ICONWARNING) == IDYES)
 +        ShellExecuteW(NULL, L"open", releases.c_str(), NULL, NULL,
 +                      SW_SHOWNORMAL);
@@ -666,7 +666,7 @@ index fb13b39..2c5531d 100644
 +    if ((INT_PTR)h <= 32) {
 +      MessageBoxW(NULL,
 +                  L"自动升级：无法启动安装程序（可能取消了管理员授权）。",
-+                  L"自然码2000 自动升级", MB_OK | MB_ICONWARNING);
++                  L"自然码Rime版 自动升级", MB_OK | MB_ICONWARNING);
 +    }
 +  }
 +
@@ -676,11 +676,11 @@ index fb13b39..2c5531d 100644
 +    LSTATUS vst = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
 +                                    L"UpdateVersionUrl", ver_url);
 +    if (vst == ERROR_FILE_NOT_FOUND) {
-+      ver_url = L"https://gitee.com/api/v5/repos/shenzewen-ts/zrm2000-rime/tags";
++      ver_url = L"https://gitee.com/api/v5/repos/shenzewen-ts/zrm-rime/tags";
 +    } else if (vst != ERROR_SUCCESS || ver_url.empty()) {
 +      if (!autoCheck)
 +        MessageBoxW(NULL, L"检查更新已关闭（注册表 UpdateVersionUrl 为空）",
-+                    L"自然码2000 检查更新", MB_OK | MB_ICONINFORMATION);
++                    L"自然码Rime版 检查更新", MB_OK | MB_ICONINFORMATION);
 +      return false;
 +    }
 +
@@ -688,7 +688,7 @@ index fb13b39..2c5531d 100644
 +    if (body.empty()) {
 +      if (!autoCheck)
 +        MessageBoxW(NULL, L"检查更新失败：无法访问更新地址。",
-+                    L"自然码2000 检查更新", MB_OK | MB_ICONWARNING);
++                    L"自然码Rime版 检查更新", MB_OK | MB_ICONWARNING);
 +      return false;
 +    }
 +
@@ -726,19 +726,19 @@ index fb13b39..2c5531d 100644
 +    if (remote.empty()) {
 +      if (!autoCheck)
 +        MessageBoxW(NULL, L"更新地址返回的内容不是版本号。",
-+                    L"自然码2000 检查更新", MB_OK | MB_ICONWARNING);
++                    L"自然码Rime版 检查更新", MB_OK | MB_ICONWARNING);
 +      return false;
 +    }
 +
 +    if (IsNewer(remote, local)) {
 +      std::wstring msg = L"发现新版本 " + remote_str +
 +                         L"，是否立即自动升级？\n（将从 Gitee 下载安装包并安装）";
-+      int r = MessageBoxW(NULL, msg.c_str(), L"自然码2000 检查更新",
++      int r = MessageBoxW(NULL, msg.c_str(), L"自然码Rime版 检查更新",
 +                          MB_YESNO | MB_ICONQUESTION);
 +      if (r == IDYES)
 +        _auto_upgrade(remote_str);
 +    } else if (!autoCheck) {
-+      MessageBoxW(NULL, L"已是最新版本。", L"自然码2000 检查更新",
++      MessageBoxW(NULL, L"已是最新版本。", L"自然码Rime版 检查更新",
 +                  MB_OK | MB_ICONINFORMATION);
      }
 -    win_sparkle_check_update_with_ui();
@@ -763,7 +763,7 @@ index 3eaff9b..cb31339 100644
  
 -void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {}
 +void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
-+  // 自然码2000：隐去上游“参与讨论(Forum)”入口——它指向 rime.im 社区。
++  // 自然码Rime版：隐去上游“参与讨论(Forum)”入口——它指向 rime.im 社区。
 +  // 资源文件(.rc)是 UTF-16，git 视为二进制、升级时无法合并；因此这里运行期删项，
 +  // 保持 WeaselServer.rc 与上游逐字节一致。
 +  ::DeleteMenu(hMenu, ID_WEASELTRAY_FORUM, MF_BYCOMMAND);
@@ -776,7 +776,7 @@ index 3eaff9b..cb31339 100644
 +      ::DeleteMenu(hMenu, i, MF_BYPOSITION);
 +    }
 +  }
-+  // 自然码2000：「每天自动检查更新」开关（勾选状态来自注册表 AutoUpdate，默认开）
++  // 自然码Rime版：「每天自动检查更新」开关（勾选状态来自注册表 AutoUpdate，默认开）
 +  {
 +    UINT flags =
 +        MF_STRING | (ZrmAutoUpdateEnabled() ? MF_CHECKED : MF_UNCHECKED);
@@ -866,11 +866,11 @@ index 41d8f0d..baf91c8 100644
          menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
        }
        HMENU popupMenu = GetSubMenu(menu, 0);
-+      // 自然码2000：运行期隐去上游“参与讨论(Forum)”项；.rc 是 UTF-16，
++      // 自然码Rime版：运行期隐去上游“参与讨论(Forum)”项；.rc 是 UTF-16，
 +      // git 视为二进制、改资源会让上游升级无法合并，故只改菜单不改资源。
 +      if (popupMenu) {
 +        DeleteMenu(popupMenu, ID_WEASELTRAY_FORUM, MF_BYCOMMAND);
-+        // 自然码2000：在「检查新版本」下追加「每天自动检查更新」开关
++        // 自然码Rime版：在「检查新版本」下追加「每天自动检查更新」开关
 +        int check_pos = -1;
 +        for (int i = 0; i < ::GetMenuItemCount(popupMenu); ++i) {
 +          if (::GetMenuItemID(popupMenu, i) == ID_WEASELTRAY_CHECKUPDATE) {
@@ -963,11 +963,11 @@ index 41d8f0d..baf91c8 100644
 +        }
 +      }
 +      if (!opened) {
-+        open(L"https://gitee.com/shenzewen-ts/zrm2000-rime");
++        open(L"https://gitee.com/shenzewen-ts/zrm-rime");
 +        MessageBoxW(NULL,
 +                    L"\u672a\u627e\u5230\u672c\u5730\u5e2e\u52a9\u6587\u6863 "
 +                    L"zrm2000-help.html\uff0c\u5df2\u6253\u5f00\u9879\u76ee\u4e3b\u9875\u3002",
-+                    L"\u81ea\u7136\u78012000", MB_ICONINFORMATION | MB_OK);
++                    L"自然码Rime版", MB_ICONINFORMATION | MB_OK);
 +      }
 +      break;
 +    }
@@ -1382,7 +1382,7 @@ index 6eb1969..13c57bb 100755
    return lRes;
  }
  
-+// 自然码2000：自动升级开关（HKCU\Software\Rime\Weasel\AutoUpdate，缺省开启）
++// 自然码Rime版：自动升级开关（HKCU\Software\Rime\Weasel\AutoUpdate，缺省开启）
 +inline bool ZrmAutoUpdateEnabled() {
 +  std::wstring v;
 +  if (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",

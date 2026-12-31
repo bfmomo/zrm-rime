@@ -24,7 +24,7 @@
 
 namespace fs = std::filesystem;
 
-// 自然码2000 定制：移除 WinSparkle 自动更新，手动"检查更新"改为比对永硕空间版本标识。
+// 自然码Rime版 定制：移除 WinSparkle 自动更新，手动"检查更新"改为比对永硕空间版本标识。
 #define ZRM_VERSION L"1.5.12"
 
 class WeaselServerApp {
@@ -49,7 +49,7 @@ class WeaselServerApp {
                                     SW_SHOWNORMAL) > 32;
   }
 
-  // 自然码2000：帮助文档优先打开随程序安装的 zrm2000-help.html
+  // 自然码Rime版：帮助文档优先打开随程序安装的 zrm2000-help.html
   static bool open_help() {
     std::error_code ec;
     fs::path local = install_dir() / L"zrm2000-help.html";
@@ -59,11 +59,11 @@ class WeaselServerApp {
     if (fs::exists(user, ec))
       return open(user);
     return (uintptr_t)ShellExecuteW(
-               NULL, L"open", L"https://gitee.com/shenzewen-ts/zrm2000-rime",
+               NULL, L"open", L"https://gitee.com/shenzewen-ts/zrm-rime",
                NULL, NULL, SW_SHOWNORMAL) > 32;
   }
 
-  // ---- 自然码2000 手动检查更新：WinHTTP 拉取版本标识并比对 ----
+  // ---- 自然码Rime版 手动检查更新：WinHTTP 拉取版本标识并比对 ----
   static std::string HttpGet(const std::wstring& url,
                              DWORD recv_timeout_ms = 10000) {
     std::string result;
@@ -211,7 +211,7 @@ class WeaselServerApp {
     if (!ver.empty() && (ver[0] == L'v' || ver[0] == L'V'))
       ver.erase(ver.begin());
     std::wstring releases =
-        L"https://gitee.com/shenzewen-ts/zrm2000-rime/releases";
+        L"https://gitee.com/shenzewen-ts/zrm-rime/releases";
     std::wstring configured;
     if (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
                           L"UpdateDownloadUrl", configured) == ERROR_SUCCESS &&
@@ -238,7 +238,7 @@ class WeaselServerApp {
     if (!downloaded) {
       std::wstring msg = L"自动升级失败：无法从 Gitee 下载安装包。\n" + url +
                          L"\n\n是否打开下载页面手动下载？";
-      if (MessageBoxW(NULL, msg.c_str(), L"自然码2000 自动升级",
+      if (MessageBoxW(NULL, msg.c_str(), L"自然码Rime版 自动升级",
                       MB_YESNO | MB_ICONWARNING) == IDYES)
         ShellExecuteW(NULL, L"open", releases.c_str(), NULL, NULL,
                       SW_SHOWNORMAL);
@@ -249,7 +249,7 @@ class WeaselServerApp {
     if ((INT_PTR)h <= 32) {
       MessageBoxW(NULL,
                   L"自动升级：无法启动安装程序（可能取消了管理员授权）。",
-                  L"自然码2000 自动升级", MB_OK | MB_ICONWARNING);
+                  L"自然码Rime版 自动升级", MB_OK | MB_ICONWARNING);
     }
   }
 
@@ -259,11 +259,11 @@ class WeaselServerApp {
     LSTATUS vst = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
                                     L"UpdateVersionUrl", ver_url);
     if (vst == ERROR_FILE_NOT_FOUND) {
-      ver_url = L"https://gitee.com/api/v5/repos/shenzewen-ts/zrm2000-rime/tags";
+      ver_url = L"https://gitee.com/api/v5/repos/shenzewen-ts/zrm-rime/tags";
     } else if (vst != ERROR_SUCCESS || ver_url.empty()) {
       if (!autoCheck)
         MessageBoxW(NULL, L"检查更新已关闭（注册表 UpdateVersionUrl 为空）",
-                    L"自然码2000 检查更新", MB_OK | MB_ICONINFORMATION);
+                    L"自然码Rime版 检查更新", MB_OK | MB_ICONINFORMATION);
       return false;
     }
 
@@ -271,7 +271,7 @@ class WeaselServerApp {
     if (body.empty()) {
       if (!autoCheck)
         MessageBoxW(NULL, L"检查更新失败：无法访问更新地址。",
-                    L"自然码2000 检查更新", MB_OK | MB_ICONWARNING);
+                    L"自然码Rime版 检查更新", MB_OK | MB_ICONWARNING);
       return false;
     }
 
@@ -309,19 +309,19 @@ class WeaselServerApp {
     if (remote.empty()) {
       if (!autoCheck)
         MessageBoxW(NULL, L"更新地址返回的内容不是版本号。",
-                    L"自然码2000 检查更新", MB_OK | MB_ICONWARNING);
+                    L"自然码Rime版 检查更新", MB_OK | MB_ICONWARNING);
       return false;
     }
 
     if (IsNewer(remote, local)) {
       std::wstring msg = L"发现新版本 " + remote_str +
                          L"，是否立即自动升级？\n（将从 Gitee 下载安装包并安装）";
-      int r = MessageBoxW(NULL, msg.c_str(), L"自然码2000 检查更新",
+      int r = MessageBoxW(NULL, msg.c_str(), L"自然码Rime版 检查更新",
                           MB_YESNO | MB_ICONQUESTION);
       if (r == IDYES)
         _auto_upgrade(remote_str);
     } else if (!autoCheck) {
-      MessageBoxW(NULL, L"已是最新版本。", L"自然码2000 检查更新",
+      MessageBoxW(NULL, L"已是最新版本。", L"自然码Rime版 检查更新",
                   MB_OK | MB_ICONINFORMATION);
     }
     return true;

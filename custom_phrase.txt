@@ -1,7 +1,7 @@
 # Rime table
 # coding: utf-8
 #
-# 自然码2000 v2 新词置顶（高权重）
+# 自然码Rime版 v2 新词置顶（高权重）
 # text	tcode	weight
 二手车	erubie	1000000
 二手车	eui	1000000

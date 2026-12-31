@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>自然码2000 使用说明</title>
+<title>自然码Rime版 使用说明</title>
 <style>
 body{font-family:"Microsoft YaHei",sans-serif;margin:0;background:#f5f7fa;color:#333;line-height:1.6}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
@@ -528,7 +528,7 @@ a{color:#1467c6}
 <li>自然码官网（下载）：<a href="https://www.ziranma.com.cn/">https://www.ziranma.com.cn/</a></li>
 <li>Rime/小狼毫官方文档：<a href="https://rime.im/docs/">https://rime.im/docs/</a></li>
 <li>百度贴吧·自然码吧：<a href="https://tieba.baidu.com/f?kw=%E8%87%AA%E7%84%B6%E7%A0%81">https://tieba.baidu.com/f?kw=自然码</a></li>
-<li>本复刻版仓库：<a href="https://gitee.com/shenzewen-ts/zrm2000-rime">Gitee</a>（GitHub 镜像：<a href="https://github.com/bfmomo/zrm2000-rime">https://github.com/bfmomo/zrm2000-rime</a>）</li>
+<li>本复刻版仓库：<a href="https://gitee.com/shenzewen-ts/zrm-rime">Gitee</a>（GitHub 镜像：<a href="https://github.com/bfmomo/zrm-rime">https://github.com/bfmomo/zrm-rime</a>）</li>
 </ul>
 </div>
 
@@ -538,7 +538,7 @@ a{color:#1467c6}
 <ul>
 <li><strong>每天自动检查更新（默认开启）</strong>：WeaselServer 启动时若距上次检查超过 24 小时，会在后台向 Gitee 做一次 HTTPS GET（首次启动即可能检查；24 小时内不重复）。托盘菜单「每天自动检查更新」可取消（注册表 <code>HKCU\Software\Rime\Weasel\AutoUpdate=0</code>）。</li>
 <li><strong>手动检查新版本</strong>：语言栏「检查新版本」/托盘「检查更新」随时可点，走同一接口；有新版会弹窗，点「是」才从 Gitee Releases 下载安装包并请求管理员权限静默安装，点「否」不下载。无新版提示已是最新版本。</li>
-<li>默认版本地址：<code>https://gitee.com/api/v5/repos/shenzewen-ts/zrm2000-rime/tags</code>（注册表 <code>HKCU\Software\Rime\Weasel\UpdateVersionUrl</code>；设为<strong>空字符串</strong>可关闭更新检查，删除该值会回退默认地址）。<code>UpdateDownloadUrl</code> 只控制确认升级后的下载地址（默认 <code>https://gitee.com/shenzewen-ts/zrm2000-rime/releases</code>）。</li>
+<li>默认版本地址：<code>https://gitee.com/api/v5/repos/shenzewen-ts/zrm-rime/tags</code>（注册表 <code>HKCU\Software\Rime\Weasel\UpdateVersionUrl</code>；设为<strong>空字符串</strong>可关闭更新检查，删除该值会回退默认地址）。<code>UpdateDownloadUrl</code> 只控制确认升级后的下载地址（默认 <code>https://gitee.com/shenzewen-ts/zrm-rime/releases</code>）。</li>
 <li>版本查询是一次 HTTPS GET，约 1 秒；检查在后台线程，带超时。</li>
 <li>Win7 专用包仍沿用带 WinSparkle 的官方 0.14.3 x86 WeaselServer，与主包行为不同，详见 <code>联网情况说明.md</code>。</li>
 <li>完整核查见 <code>联网情况说明.md</code>。</li>

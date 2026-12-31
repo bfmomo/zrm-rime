@@ -1,4 +1,4 @@
--- 自然码2000 v2 Lua 扩展
+-- 自然码Rime版 v2 Lua 扩展
 shape_translator = require("zrm_shape_translator")
 shape_filter = require("zrm_shape_filter")
 shape_processor = require("zrm_shape_processor")

@@ -38,7 +38,7 @@ patch:
   preset_color_schemes:
     zrm2000:
       name: "自然码·木纹纸"
-      author: "zrm2000-rime v2.2"
+      author: "zrm-rime v2.2"
       color_format: argb
       back_color: 0xD9FFF3D2
       border_color: 0xFFB58A4A

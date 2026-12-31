@@ -187,11 +187,11 @@ STDMETHODIMP CLangBarItemButton::OnClick(TfLBIClick click,
         menu = LoadMenuW(g_hInst, MAKEINTRESOURCE(IDR_MENU_POPUP));
       }
       HMENU popupMenu = GetSubMenu(menu, 0);
-      // 自然码2000：运行期隐去上游“参与讨论(Forum)”项；.rc 是 UTF-16，
+      // 自然码Rime版：运行期隐去上游“参与讨论(Forum)”项；.rc 是 UTF-16，
       // git 视为二进制、改资源会让上游升级无法合并，故只改菜单不改资源。
       if (popupMenu) {
         DeleteMenu(popupMenu, ID_WEASELTRAY_FORUM, MF_BYCOMMAND);
-        // 自然码2000：在「检查新版本」下追加「每天自动检查更新」开关
+        // 自然码Rime版：在「检查新版本」下追加「每天自动检查更新」开关
         int check_pos = -1;
         for (int i = 0; i < ::GetMenuItemCount(popupMenu); ++i) {
           if (::GetMenuItemID(popupMenu, i) == ID_WEASELTRAY_CHECKUPDATE) {
@@ -415,11 +415,11 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
         }
       }
       if (!opened) {
-        open(L"https://gitee.com/shenzewen-ts/zrm2000-rime");
+        open(L"https://gitee.com/shenzewen-ts/zrm-rime");
         MessageBoxW(NULL,
                     L"\u672a\u627e\u5230\u672c\u5730\u5e2e\u52a9\u6587\u6863 "
                     L"zrm2000-help.html\uff0c\u5df2\u6253\u5f00\u9879\u76ee\u4e3b\u9875\u3002",
-                    L"\u81ea\u7136\u78012000", MB_ICONINFORMATION | MB_OK);
+                    L"自然码Rime版", MB_ICONINFORMATION | MB_OK);
       }
       break;
     }
