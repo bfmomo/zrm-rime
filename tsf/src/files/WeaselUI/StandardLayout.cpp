@@ -88,8 +88,14 @@ void StandardLayout::RecalculateSizes() {
                          _pD2D->pTextFormat, &textSize);
     }
     if (cmtFontValid) {
-      _pD2D->GetTextSize(comments.at(i).str, comments.at(i).str.length(),
-                         _pD2D->pCommentFormat, &commentSize);
+      // 2026-12-31：缓冲行编辑候选的注释以 \x01 开头，只携带整句预览（由 WeaselUI
+      // 画到上行缓冲行），不参与下行候选宽度占位。
+      const bool zrmHiddenComment =
+          !comments.at(i).str.empty() && comments.at(i).str[0] == L'\x01';
+      if (!zrmHiddenComment) {
+        _pD2D->GetTextSize(comments.at(i).str, comments.at(i).str.length(),
+                           _pD2D->pCommentFormat, &commentSize);
+      }
     }
     _candidateLabelSizes.push_back(labelSize);
     _candidateTextSizes.push_back(textSize);

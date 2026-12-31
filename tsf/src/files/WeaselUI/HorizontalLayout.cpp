@@ -71,7 +71,10 @@ void HorizontalLayout::DoLayout() {
       bool cmtFontNotTrans =
           (i == id && (_style.hilited_comment_text_color & 0xff000000)) ||
           (i != id && (_style.comment_text_color & 0xff000000));
-      if (!comments.at(i).str.empty() && cmtFontValid && cmtFontNotTrans) {
+      const bool zrmHiddenComment =
+          !comments.at(i).str.empty() && comments.at(i).str[0] == L'\x01';
+      if (!comments.at(i).str.empty() && !zrmHiddenComment && cmtFontValid &&
+          cmtFontNotTrans) {
         const auto& commentSize = _candidateCommentSizes[i];
         w += _style.hilite_spacing;
         _candidateCommentRects[i].SetRect(w, height, w + commentSize.cx,
