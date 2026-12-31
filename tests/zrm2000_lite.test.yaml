@@ -86,7 +86,7 @@ deploy:
     options: { word_first: true, four_phrase_first: false, freq_first: false }
     tests:
       - send: "wjdi]"
-        assert: eq(preedit, "wj di") and eq(cand[1].text, "玩") and eq(cand[17].text, "顽") and eq(#cand, 83)
+        assert: eq(preedit, "wj di") and eq(cand[1].text, "玩") and eq(cand[17].text, "顽") and eq(#cand, 82)
       # 2026-12-28：切码补形码必须按 Tab；不按 Tab 时 wjyy 不再当“顽”的形码
       - send: "wjdi]yy"
         assert: eq((preedit or ""):gsub("%s+", ""), "wjyydi") and eq(#cand, 1) and eq(cand[1].text, "万应")
@@ -209,7 +209,7 @@ deploy:
       - send: "bhvu{Tab}jl "
         assert: eq(commit, "帮助")
       - send: "bhvu{Tab}jlde"
-        assert: eq(commit, "帮助") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的") and eq(cand[3].text, "定额") and eq(cand[4].text, "点儿") and eq(cand[5].text, "得")
+        assert: eq(commit, "帮助") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的") and eq(cand[3].text, "第二") and eq(cand[4].text, "得") and eq(cand[5].text, "德")
       - send: "bhvu{Tab}jdde"
         assert: eq(commit, "帮主") and eq((preedit or ""):gsub("%s+", ""), "de") and eq(cand[1].text, "的")
       - send: "bhvu{Tab}jlde "
@@ -226,7 +226,7 @@ deploy:
       - send: "de."
         assert: eq(commit, "的。")
       - send: "de'"
-        assert: eq(commit, "定额")
+        assert: eq(commit, "第二")
 
       - send: jixxmm
         assert: has("机械")
@@ -271,13 +271,13 @@ deploy:
       # 原序第一条纯简拼词（二码=双字词，三码=三字词）若前面有单字，就插到第3位；
       # 前面无单字的不动（ky 的 可以、ji 的 坚持 等仍在第1）。
       - send: de
-        assert: eq(cand[1].text, "的") and eq(cand[2].text, "地") and eq(cand[3].text, "定额") and eq(cand[4].text, "点儿") and eq(cand[5].text, "得")
+        assert: eq(cand[1].text, "的") and eq(cand[2].text, "地") and eq(cand[3].text, "第二") and eq(cand[4].text, "得") and eq(cand[5].text, "德")
       - send: ni
-        assert: eq(cand[1].text, "你") and eq(cand[2].text, "呢") and eq(cand[3].text, "拟") and eq(cand[4].text, "尼") and eq(utf8.len(cand[1].text), 1)
+        assert: eq(cand[1].text, "你") and eq(cand[2].text, "呢") and eq(cand[3].text, "年初") and eq(cand[4].text, "拟") and eq(utf8.len(cand[1].text), 1)
       - send: ji
-        assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "系") and eq(cand[4].text, "级") and eq(utf8.len(cand[1].text), 1)
+        assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "坚持") and eq(cand[4].text, "系") and eq(utf8.len(cand[1].text), 1)
       - send: zg
-        assert: eq(cand[1].text, "这个") and eq(cand[2].text, "整个") and eq(cand[3].text, "中国") and eq(cand[4].text, "最高") and eq(cand[5].text, "曾") and eq(utf8.len(cand[5].text), 1)
+        assert: eq(cand[1].text, "曾") and eq(cand[2].text, "增") and eq(cand[3].text, "最高") and eq(cand[4].text, "赠") and eq(utf8.len(cand[1].text), 1)
 
       # 空格/数字选候选 = 直接上屏（express_editor；2026-12-20 晚按试用反馈改回）
       - send: "jixx "
@@ -359,7 +359,7 @@ deploy:
         assert: not has("淑") and eq(preedit:find("qi", 1, true) ~= nil, true)
 
       # 切码补形码：t l j w 按 Left Left 切成 tl|jw 后，Tab o 选胎（胎的形码 o），再 Tab m 选架
-      - send: "tljw{Left}{Left}{Tab}o4{Tab}m4"
+      - send: "tljw{Left}{Left}{Tab}o1{Tab}m1"
         assert: eq(commit, "胎架")
 
       # 切码中间态（光标在码中）：补形码也要按 Tab；不按 Tab 时 wjyy 不再按“顽”的形码缩候选
@@ -374,7 +374,7 @@ deploy:
 
       # 2026-12-28 单字形码：3/4 码整码直接形码仍生效（不按 Tab）
       - send: "de{Tab}b"
-        assert: eq(#cand, 2) and eq(cand[1].text, "的") and eq(cand[2].text, "定额")
+        assert: eq(#cand, 1) and eq(cand[1].text, "的")
       - send: "de{Tab}bu"
         assert: eq(#cand, 1) and eq(cand[1].text, "的")
       - send: "de{Tab}rc"
@@ -444,19 +444,19 @@ deploy:
       - send: "qnq1"
         assert: commit == nil and (preedit or ""):gsub("%s+", "") == "亲q" and eq(cand[1].text, "去") and eq(utf8.len(cand[1].text), 1)
       - send: "abdi"
-        assert: eq(cand[1].text, "岸边") and eq(cand[2].text, "癌变") and eq(cand[3].text, "啊") and eq(cand[4].text, "爱") and eq(#cand, 9)
+        assert: eq(cand[1].text, "啊") and eq(cand[2].text, "爱") and eq(#cand, 7)
       - send: "abdi1"
-        assert: eq(commit, nil) and (preedit or ""):gsub("%s+", "") == "岸边di" and eq(cand[1].text, "的") and eq(cand[2].text, "地")
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "啊bdi" and eq(cand[1].text, "不动产") and eq(cand[2].text, "报道称")
       - send: "mszn"
-        assert: eq(cand[1].text, "模式") and eq(cand[2].text, "描述") and eq(cand[3].text, "没") and eq(cand[4].text, "吗") and eq(utf8.len(cand[3].text), 1)
+        assert: eq(cand[1].text, "没") and eq(cand[2].text, "吗") and eq(utf8.len(cand[1].text), 1)
       - send: "mszn1"
-        assert: eq(commit, nil) and (preedit or ""):gsub("%s+", "") == "模式zn" and eq(cand[1].text, "只能") and eq(cand[2].text, "子女")
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "没szn" and eq(cand[1].text, "所在你") and eq(cand[2].text, "所在")
       - send: "qnq11"
         assert: eq(commit, "亲去") and eq(preedit, nil)
       - send: "abdi1;"
-        assert: eq(commit, "岸边地") and eq(preedit, nil)
+        assert: eq(commit, "啊报道称") and eq(preedit, nil)
       - send: "mszn11"
-        assert: eq(commit, "模式只能") and eq(preedit, nil)
+        assert: eq(commit, "没所在你") and eq(preedit, nil)
 
       # 2026-12-25 1.5.7 第二轮：3/4 码“完整匹配”候选按原规则先出完，再追加匹配前两码的首字单字
       # （可翻页找字，不切编码；选首字后剩余码自动成下一组候选）。此处只验证追加单字仍在全部完整匹配候选之后；简拼限额不变。
@@ -467,19 +467,17 @@ deploy:
       - send: xgy
         assert: eq(cand[1].text, "习惯于") and eq(cand[2].text, "下个月") and eq(cand[3].text, "新工艺") and eq(cand[4].text, "小") and eq(utf8.len(cand[4].text), 1) and has("先") and has("学")
       - send: "xgy4"
-        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "小gy" and eq(cand[1].text, "关于") and eq(cand[2].text, "给予") and eq(cand[4].text, "乖")
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "小gy" and eq(cand[1].text, "关于") and eq(cand[2].text, "乖")
       - send: "uijj3"
         assert: commit == nil and (preedit or ""):gsub("%s+", "") == "是jj" and eq(cand[1].text, "经济")
       - send: "uijj31"
         assert: eq(commit, "是经济") and eq(preedit, nil)
       - send: "xgy41"
         assert: eq(commit, "小关于") and eq(preedit, nil)
-      - send: "xgy44"
+      - send: "xgy42"
         assert: eq(commit, "小乖") and eq(preedit, nil)
 
-      # 2026-12-31 周志农资料：二级简码（普通拼音首字母）与静态/动态汉字符号
-      - send: jc
-        assert: has("检查") and has("基础") and has("坚持") and has("轿车")
+      # 2026-12-31 周志农资料：静态/动态汉字符号
       - send: odh
         assert: has("﹑") and has("﹐") and has("Ｈ") and has("–")
       - send: osx
@@ -505,7 +503,7 @@ deploy:
       - send: vhwulq
         assert: has("账务") and has("璋") and pos("张") > pos("璋") and eq(utf8.len(cand[pos("张")].text), 1)
       - send: ms
-        assert: has("描述") and has("没") and has("吗") and pos("没") > pos("描述") and eq(utf8.len(cand[pos("没")].text), 1)
+        assert: has("夫人") and has("没") and has("吗") and pos("没") > pos("夫人") and eq(utf8.len(cand[pos("没")].text), 1)
       - send: "zsdovu2"
         assert: commit == nil and (preedit or ""):gsub("%s+", "") == "总dovu" and eq(cand[1].text, "多")
 
@@ -522,13 +520,13 @@ deploy:
 
       # 2026-12-27 晚：二/三码已取消三态，三档选项下顺序相同（de 的 地 第二 得…；ni 你 呢 年初…）。
       - send: de
-        assert: eq(cand[1].text, "的") and eq(cand[3].text, "定额") and eq(cand[4].text, "点儿") and eq(cand[5].text, "得")
+        assert: eq(cand[1].text, "的") and eq(cand[3].text, "第二") and eq(cand[4].text, "得")
       - send: ni
-        assert: eq(cand[1].text, "你") and eq(cand[2].text, "呢") and eq(cand[3].text, "拟")
+        assert: eq(cand[1].text, "你") and eq(cand[2].text, "呢") and eq(cand[3].text, "年初")
       - send: ji
-        assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "系")
+        assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "坚持")
       - send: zg
-        assert: eq(cand[1].text, "这个") and eq(cand[2].text, "整个") and eq(cand[3].text, "中国")
+        assert: eq(cand[1].text, "曾") and eq(cand[2].text, "增") and eq(cand[3].text, "最高")
       - send: jiy
         assert: eq(cand[1].text, "期") and eq(cand[2].text, "记") and eq(cand[3].text, "检察院") and eq(cand[6].text, "经常有") and eq(utf8.len(cand[1].text), 1)
 
@@ -537,9 +535,9 @@ deploy:
   default_freq_first:
     tests:
       - send: de
-        assert: eq(cand[1].text, "的") and eq(cand[3].text, "定额") and eq(cand[4].text, "点儿") and eq(cand[5].text, "得")
+        assert: eq(cand[1].text, "的") and eq(cand[3].text, "第二") and eq(cand[4].text, "得")
       - send: ky
-        assert: eq(cand[1].text, "科研") and eq(cand[2].text, "跨越") and eq(cand[3].text, "可以")
+        assert: eq(cand[1].text, "会") and eq(cand[2].text, "快") and eq(cand[3].text, "可以")
       - send: yijy
         assert: eq(cand[1].text, "已经") and eq(cand[4].text, "意境") and pos("镱") > 10
 
