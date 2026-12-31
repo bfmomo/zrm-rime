@@ -1,5 +1,12 @@
 ## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句全双拼组句 + 缓冲行点击修改
 
+**同版本修订（2027-01-01 命名统一，仍为 1.5.12）— 自然码Rime版 / zrm-rime**
+
+- 按周老师要求统一命名：产品名统一为“自然码Rime版”；项目/仓库名与链接统一为 `zrm-rime`（GitHub、Gitee、GitHub Pages、帮助页/README/使用说明/安装说明/联网说明、version.json、方案显示名、更新检查地址与程序窗口标题）。
+- 仓库已改名：GitHub `bfmomo/zrm-rime`、Gitee `shenzewen-ts/zrm-rime`，GitHub Pages `https://bfmomo.github.io/zrm-rime/`；旧 GitHub 仓库链接 301 跳转新地址，Gitee 旧 API 仍可访问同一 release。
+- 方案显示名改为“自然码Rime版（完整词典）/（精简词典）/·官方编码”；Win7 包为“自然码Rime版（Win7）”。schema 标识（`zrm2000` / `zrm2000_lite`）、安装目录名、帮助文件名保持不变。
+- 同步更新安装脚本/更新源地址与 WeaselServer/TSF 内置窗口标题并重新编译（仅命名与地址变更，无功能改动）；当前发布不再提供旧名兼容别名安装包，新安装包文件名统一为 `zrm-rime-1.5.12-setup.exe`。
+
 **同版本修订（2027-01-01 凌晨，仍为 1.5.12）— 取消万灵药加词；恢复 / 顿号；精简词典缺词长句兜底**
 
 - **取消万灵药加词**：从完整/精简/Win7 schema 移除 `lua_translator@panacea_translator` 及 `zrm.pin.panacea` 配置，`rime.lua` 不再注册 panacea；置顶（Ctrl+T / Shift+点选）保留。`zzzz//jisrji` 不再加词/置顶。
@@ -132,7 +139,7 @@
 
 ## 1.5.4（2026-12-24）— Win7四码单字可见；Win7方案选单只留目标方案并简体中文化；安装包禁带自造词
 - **修复 Win7 四码第一页没有单字候选**：1.5.2 恢复纯频度后，xdyy 的整码单字“翔/详/鱶”落到第11/13/14位，Win7 每屏5项时第一页只有相应、响应、现代远程教育、想赢、相映。1.5.4 在 `lua/zrm_single_priority.lua` 对四码改为有界补位：自造/置顶/高频记忆词最多3个仍最前；与它们合计占前3个优先位的是 Rime 原始序前若干普通候选；若其中整码单字不足2个，再把原始单字顺序最前的补到第4/5席；其余候选仍严格按原始频度。Win7/Win10、lite/full 实测一致：`xdyy` → 相应、响应、现代远程教育、**翔、详**、想赢、相映…；`yijy` → 已经、一经、远程教育、**镱、铱**、意境、一惊…；`jmbj` → 减半、界面布局、兼办、兼、贱…（原本已有单字在前，不动）；`jixx` → 机械、急、技协、鸡血…（不动）；`de` → 的、地、得、第二（两码原序不变）。不再把全部生僻单字提到高频词之前。
-- **Win7 只保留目标输入方案**：参考主包对 Weasel 0.18 的清理，Win7 `setup.ps1` 在官方 0.14.3 安装完成后把安装目录 `data` 里的注音、仓颉、地球拼音、明月/朙月等官方方案与缓存移入 `data\_disabled`，并清理 `%APPDATA%\Rime` 中旧版残留的官方方案文件；只保留「自然码2000（Win7）」。包内共享 `data/default.yaml` 的 `schema_list` 也只列 `zrm2000_win7`，标题改为简体“〔方案选单〕”。实验证 MIRA `zrm2000_win7` 全套通过。
+- **Win7 只保留目标输入方案**：参考主包对 Weasel 0.18 的清理，Win7 `setup.ps1` 在官方 0.14.3 安装完成后把安装目录 `data` 里的注音、仓颉、地球拼音、明月/朙月等官方方案与缓存移入 `data\_disabled`，并清理 `%APPDATA%\Rime` 中旧版残留的官方方案文件；只保留「自然码Rime版（Win7）」。包内共享 `data/default.yaml` 的 `schema_list` 也只列 `zrm2000_win7`，标题改为简体“〔方案选单〕”。实验证 MIRA `zrm2000_win7` 全套通过。
 - **Win7 界面强制简体中文**：官方 Weasel 0.14.3 的 `WeaselDeployer.exe` / `WeaselServer.exe` 内嵌字串实际全是繁体。两文件用同长度简体替换并校验资源/PE完整（不改引擎、协议、版本号、Win7兼容性），安装时覆盖到 Weasel 目录并核对 SHA-256；其它界面字串含“方案选单设定”“请勾选所需的输入方案”“获取更多输入方案”“用户词典管理”“设定字体”“输入法设定/用户词典管理/用户资料同步/检查新版本/重新部署”等及提示消息均已简体化。主包 WeaselServer x64 同时重编为 ZRM_VERSION 1.5.4（1,395,200 B，SHA-256 `241aefec359e7635191f51a70720a330d7ed0d1817720e71f69b208917afb9a2`）。
 - **两个安装包永久禁带自造词/用户数据**：新增打包前闸门 `work/_sanitize_payload.py`，`_mkfinal.cmd` 与 `_mkwin7.cmd` 每次先运行，清理并校验 stage2/stage7/stage 中的 `custom_phrase.txt`（人工自造/置顶词表）、`zrm_sanzi_initials.txt`（三字自造词记录）、`zrm_blacklist.txt`（删词记录）、`user.yaml`/`installation.yaml`/`user_dict.yaml`、`*.userdb*`/`*.ldb`/`*.snapshot`/日志及旧备份；NSIS 的 `File /r` 再加 `/x` 排除关键文件作双保险。setup 不再复制或覆盖 `custom_phrase.txt`，干净安装不带任何自造词；用户已有的个人词库/自造词留在本机不被删除。主包与Win7包均适用。
 
@@ -385,7 +392,7 @@
 
 - **修复崩溃**：AutoCAD / 百度网盘等富文本程序里输入汉字时崩溃——内联候选不再在编码末尾补空格（避免 `ShiftStart(sel_cursor)` 光标偏移错位；候选窗里仍保留空格）。
 - **移除自动联网**：删除上游 WinSparkle 自动更新器（不再每天访问 rime.github.io），`WinSparkle.dll` 停用。
-- **检查更新改为比对 Gitee 标签**：手动「检查更新/检查新版本」改为读取 `gitee.com/shenzewen-ts/zrm2000-rime` 的 tags，取最大版本号与本地比对；有新版才提示下载。
+- **检查更新改为比对 Gitee 标签**：手动「检查更新/检查新版本」改为读取 `gitee.com/shenzewen-ts/zrm-rime` 的 tags，取最大版本号与本地比对；有新版才提示下载。
 - 语言栏「检查新版本」统一走 WeaselServer 的版本比对逻辑，不再硬编码 GitHub 地址。
 - 新增随包 `联网情况说明.md`；使用说明补充「六、联网说明」与「七、用户数据备份」。
 - 发布包清理个人自造词（`custom_phrase.txt` 仅保留通用新词），不含用户词频 / 自造词。
@@ -416,7 +423,7 @@
 - 候选间距 `candidate_spacing` 定为 12（配合 `hilite_spacing` 6），候选词与下一个序号之间留白。
 - 单字候选后面显示**辅助形码**（输入 `zi` 显示 `aa/bz/pa…`；输入 `zirj` 显示各字自己的形码），由 `lua/zrm_code_hint.lua` 计算。
 - 输入条编码末尾补一个空格（仅显示，不进入上屏文本）。
-- 另附**集成安装包**（Release 资产名 `zrm2000-rime-1.1.0-setup.exe`，本地文件名 `小狼毫-自然码-1.1.0.exe`）：一次装好小狼毫 0.17.4 + 自然码2000 + 改过的输入法组件，自动精简方案列表（只留 自然码2000 与 全拼），适合贴吧/网盘分发。
+- 另附**集成安装包**（Release 资产名 `zrm-rime-1.1.0-setup.exe`，本地文件名 `小狼毫-自然码-1.1.0.exe`）：一次装好小狼毫 0.17.4 + 自然码Rime版 + 改过的输入法组件，自动精简方案列表（只留 自然码Rime版 与 全拼），适合贴吧/网盘分发。
 - 安装脚本：lua 模块改为「先删目录再逐个复制」，避免重复安装变成 lua\\lua 导致 rime.lua 找不到模块（表现为只有编码、没有候选）。
 - 新增 `install.cmd` 启动器：用 `-ExecutionPolicy Bypass` 调 PowerShell 并解除下载阻止标记，双击即可安装（解决默认策略下 ".ps1 被禁"）。
 - 安装说明补充常见问题（脚本被禁、文件被阻止、UAC 取消、装完没变化）与 install.ps1 → install-tsf.ps1 的两步流程（UAC、备份位置、跳过与回退）。

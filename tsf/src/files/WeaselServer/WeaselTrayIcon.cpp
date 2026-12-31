@@ -19,7 +19,7 @@ WeaselTrayIcon::WeaselTrayIcon(weasel::UI& ui)
       m_disabled(false) {}
 
 void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
-  // 自然码2000：隐去上游“参与讨论(Forum)”入口——它指向 rime.im 社区。
+  // 自然码Rime版：隐去上游“参与讨论(Forum)”入口——它指向 rime.im 社区。
   // 资源文件(.rc)是 UTF-16，git 视为二进制、升级时无法合并；因此这里运行期删项，
   // 保持 WeaselServer.rc 与上游逐字节一致。
   ::DeleteMenu(hMenu, ID_WEASELTRAY_FORUM, MF_BYCOMMAND);
@@ -32,7 +32,7 @@ void WeaselTrayIcon::CustomizeMenu(HMENU hMenu) {
       ::DeleteMenu(hMenu, i, MF_BYPOSITION);
     }
   }
-  // 自然码2000：「每天自动检查更新」开关（勾选状态来自注册表 AutoUpdate，默认开）
+  // 自然码Rime版：「每天自动检查更新」开关（勾选状态来自注册表 AutoUpdate，默认开）
   {
     UINT flags =
         MF_STRING | (ZrmAutoUpdateEnabled() ? MF_CHECKED : MF_UNCHECKED);

@@ -24,7 +24,7 @@ static void zrm_trace(const std::string& msg) {
   if (dbg) dbg << msg << "\n";
 }
 static RimeApi* rime_api;
-// 自然码2000：删词模式（值 = 1 表示已按 Shift+Delete，等待回车/数字）
+// 自然码Rime版：删词模式（值 = 1 表示已按 Shift+Delete，等待回车/数字）
 static std::map<WeaselSessionId, int> s_zrm_del_mode;
 // 删词模式提示（服务端 aux 与客户端 IPC 响应共用）
 static const std::wstring kZrmDelHint =
@@ -39,7 +39,7 @@ int expand_ibus_modifier(int m) {
   return (m & 0xff) | ((m & 0xff00) << 16);
 }
 
-// 自然码2000：取当前页第 index 个候选的文本
+// 自然码Rime版：取当前页第 index 个候选的文本
 static std::string _ZrmCandidateText(RimeSessionId session_id, size_t index,
                                      bool* ok) {
   *ok = false;
@@ -54,7 +54,7 @@ static std::string _ZrmCandidateText(RimeSessionId session_id, size_t index,
   return text;
 }
 
-// 自然码2000：把「输入码 <TAB> 候选词」追加到 %APPDATA%\Rime\zrm_blacklist.txt
+// 自然码Rime版：把「输入码 <TAB> 候选词」追加到 %APPDATA%\Rime\zrm_blacklist.txt
 static void _ZrmAppendBlacklist(const std::string& input,
                                 const std::string& text) {
   if (input.empty() || text.empty())
@@ -69,7 +69,7 @@ static void _ZrmAppendBlacklist(const std::string& input,
   out << input << '\t' << text << '\n';
 }
 
-// 自然码2000：删掉当前页第 idx 个候选（用户词典 + 屏蔽表）
+// 自然码Rime版：删掉当前页第 idx 个候选（用户词典 + 屏蔽表）
 static void _ZrmDeleteCandidate(RimeSessionId session_id, size_t idx) {
   // 先记下要删的候选文字和当时输入（删除后同 index 会变成下一个候选，黑名单会记错词）
   bool ok = false;
@@ -96,7 +96,7 @@ static void _ZrmDeleteCandidate(RimeSessionId session_id, size_t idx) {
   }
 }
 
-// 自然码2000：新提交的文本里含屏蔽表里的词，就把该词从屏蔽表移除（误删恢复）
+// 自然码Rime版：新提交的文本里含屏蔽表里的词，就把该词从屏蔽表移除（误删恢复）
 static void _ZrmBlacklistRestore(const std::string& text) {
   if (text.size() < 6)  // 至少两个汉字
     return;
@@ -373,7 +373,7 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
   if (m_disabled)
     return FALSE;
   RimeSessionId session_id = to_session_id(ipc_id);
-  // 自然码2000：删词模式——回车删首词（或高亮项），1-9 删对应候选，Esc 取消
+  // 自然码Rime版：删词模式——回车删首词（或高亮项），1-9 删对应候选，Esc 取消
   if (s_zrm_del_mode.find(ipc_id) != s_zrm_del_mode.end()) {
     if (!(keyEvent.mask & ibus::Modifier::RELEASE_MASK)) {
       int pick = -1;  // -1 = 不删，只退出模式

@@ -216,7 +216,7 @@ inline LONG RegGetStringValue(HKEY key,
   return lRes;
 }
 
-// 自然码2000：自动升级开关（HKCU\Software\Rime\Weasel\AutoUpdate，缺省开启）
+// 自然码Rime版：自动升级开关（HKCU\Software\Rime\Weasel\AutoUpdate，缺省开启）
 inline bool ZrmAutoUpdateEnabled() {
   std::wstring v;
   if (RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",

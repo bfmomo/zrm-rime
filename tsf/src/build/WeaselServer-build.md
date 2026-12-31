@@ -1,4 +1,4 @@
-# 编译 WeaselServer.exe（自然码2000 定制版）
+# 编译 WeaselServer.exe（自然码Rime版 定制版）
 
 实测环境：VS 18 BuildTools（MSVC 14.50，**未装 ATL/MFC 组件**）、Boost 1.84 源码、librime 头 + 已安装 `rime.dll`。
 

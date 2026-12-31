@@ -41,7 +41,7 @@ int WeaselServerApp::Run() {
   m_server.SetTrayRefreshCallback([this]() { tray_icon.ApplyRefresh(); });
   tray_icon.RequestRefresh();
 
-  // 自然码2000：每天自动检查更新（开关在托盘菜单，默认开启）
+  // 自然码Rime版：每天自动检查更新（开关在托盘菜单，默认开启）
   start_auto_update_monitor();
 
   LOG(INFO) << "entering IPC message loop";

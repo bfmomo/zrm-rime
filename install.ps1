@@ -1,4 +1,4 @@
-# zrm2000-rime installer (v1.1.0, ASCII-only on purpose: Windows PowerShell
+# zrm-rime installer (v1.1.0, ASCII-only on purpose: Windows PowerShell
 # reads .ps1 as ANSI unless it has a BOM, so keep this file non-Unicode).
 $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -67,8 +67,8 @@ if ($deployer) {
 # 5) update-check urls (HKCU; read by the patched WeaselServer)
 $updKey = 'HKCU:\Software\Rime\Weasel'
 if (-not (Test-Path $updKey)) { New-Item -Path $updKey -Force | Out-Null }
-Set-ItemProperty -Path $updKey -Name 'UpdateVersionUrl' -Value 'https://gitee.com/api/v5/repos/shenzewen-ts/zrm2000-rime/tags' -Force
-Set-ItemProperty -Path $updKey -Name 'UpdateDownloadUrl' -Value 'https://gitee.com/shenzewen-ts/zrm2000-rime/releases' -Force
+Set-ItemProperty -Path $updKey -Name 'UpdateVersionUrl' -Value 'https://gitee.com/api/v5/repos/shenzewen-ts/zrm-rime/tags' -Force
+Set-ItemProperty -Path $updKey -Name 'UpdateDownloadUrl' -Value 'https://gitee.com/shenzewen-ts/zrm-rime/releases' -Force
 Write-Host 'update urls set'
 
 Write-Host ('done. user dir: ' + $dst)

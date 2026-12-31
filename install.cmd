@@ -1,5 +1,5 @@
 @echo off
-rem zrm2000-rime installer launcher.
+rem zrm-rime installer launcher.
 rem Windows blocks .ps1 by default (ExecutionPolicy=Restricted), so this .cmd
 rem starts PowerShell with -ExecutionPolicy Bypass for this one run only.
 rem It does not change any machine-wide policy.
@@ -7,7 +7,7 @@ setlocal
 cd /d "%~dp0"
 
 echo.
-echo == zrm2000-rime installer ==
+echo == zrm-rime installer ==
 echo    (PowerShell -ExecutionPolicy Bypass, one run only)
 echo.
 

@@ -1,13 +1,13 @@
-# Rime schema: 自然码2000 v2（标点优先）
+# Rime schema: 自然码Rime版 v2（标点优先）
 schema:
   schema_id: zrm2000_code
-  name: "自然码2000·官方编码"
+  name: "自然码Rime版·官方编码"
   version: "2009+v2"
   author:
     - 周志农（自然码发明人）
-    - zrm2000-rime v2
+    - zrm-rime v2
   description: |
-    自然码2000 双拼 + 辅助码（官方编码模式：, . 是编码）
+    自然码Rime版 双拼 + 辅助码（官方编码模式：, . 是编码）
     官方码表 + 现代新词 + 词频权重
     编码优先：, . 是编码字符；中文标点仍可用 Ctrl+Shift+3 等
 
