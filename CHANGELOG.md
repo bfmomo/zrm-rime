@@ -1,5 +1,12 @@
 ## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句全双拼组句 + 缓冲行点击修改
 
+**同版本修订（2027-01-01 11:00，仍为 1.5.12）— 多音字按次读音补 Tab 辅助码（修复造词筛不出“奇”）**
+
+- 现象：造词输入 `cvuuqi`，选“崔”“淑”后剩 `qi`，按 Tab 敲形码 `dk` 筛不出“奇”（只剩异体“竒”）；单字直接打 `qidk` 正常。
+- 根因：`zrm_word_shape.lua` 的单字辅助码筛选只查 `zrm_hint`（每字一个主码）；“奇”主码 `jidk`（ji 读），词库另有 `qidk`（qi 读），剩余 `qi` 前缀匹配失败被整字过滤。
+- 修：新增 `lua/zrm_hint_alt.lua`（`tools/gen_hint_alt.py` 从 full/lite 两本词典生成，3448 个多音字、5370 条次读音整码）；`zrm_word_shape.lua` 主码前缀不匹配时回退查次读音整码。单字 `qi{Tab}dk` 与造词剩 `qi` 的 `{Tab}dk` 都出“奇”（1 上屏）；同类“熟”（主码 `ubdu`、词库 `uudu`）恢复与“淑”同码列出，`cvuuqi2{Tab}du` 同时出熟/淑（顺序随词频/用户词库变化），选淑后 `{Tab}dk1` 上屏“崔淑奇”。
+- 回归：固定 MIRA rules 1 + full 183 + lite 203 = **387 PASS / 0 FAIL**（新增 `aux_polyphone` 部署组各 6 条；`work/mira_polyphone_fix_20270101.log`）。文档：README、使用说明、帮助 HTML 同步。
+
 **同版本修订（2027-01-01 上午，仍为 1.5.12）— 文件与代码标识统一为 zrm-rime；工作目录迁至 zrm-rime**
 
 - 产品文件统一改名：`zrm-rime.schema.yaml`、`zrm-rime_lite.schema.yaml`、`zrm-rime_code.schema.yaml`、`zrm-rime_win7.schema.yaml`、`zrm-rime.dict.yaml`、`zrm-rime_lite.dict.yaml`、`zrm-rime-help.html`、`tests/zrm-rime.test.yaml`、`tests/zrm-rime_lite.test.yaml`、`tsf/src/zrm-rime-tsf.patch`；NSIS 脚本、staging、安装临时目录/日志名也同步改为 zrm-rime*。

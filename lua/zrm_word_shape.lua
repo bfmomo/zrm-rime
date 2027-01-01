@@ -11,6 +11,7 @@ local shape = require("zrm_shape")
 local abbrev = require("zrm_abbrev")
 local state = require("zrm_word_shape_state")
 local hint = require("zrm_hint")
+local hint_alt = require("zrm_hint_alt")
 local char_shape = {}
 local shape_codes = {}
 for code in pairs(shape) do shape_codes[#shape_codes + 1] = code end
@@ -40,6 +41,20 @@ local function append_comment(cand, rest)
   local cm = cand.comment or ""
   if rest == "" then return cm end
   return (cm ~= "" and (cm .. " ") or "") .. rest
+end
+
+-- 多音字的 zrm_hint 只存主码（如 奇=jidk）；造词/切码剩下次读音的双拼（qi）时，
+-- 主码前缀匹配不上会把“奇”整字筛掉（只剩只读 qidk 的异体“竒”）。
+-- 这里查词典生成的次读音整码（奇=qidk），命中时返回 base 之后的剩余形码。
+local function alt_shape_suffix(text, base)
+  local codes = hint_alt[text]
+  if not codes then return nil end
+  for _, full in ipairs(codes) do
+    if #full > #base and full:sub(1, #base) == base then
+      return full:sub(#base + 1)
+    end
+  end
+  return nil
 end
 
 -- 当前活动段（第一个 kGuess 段）。支持整串输入，也支持造词已选前段/切码光标在码中。
@@ -93,6 +108,8 @@ local function filter(input, env)
         local full = hint[text]
         if full and #full > #base and full:sub(1, #base) == base then
           sh = full:sub(#base + 1)
+        else
+          sh = alt_shape_suffix(text, base)
         end
       elseif nchar >= 2 then
         sh = aux2(text)

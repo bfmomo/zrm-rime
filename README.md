@@ -122,7 +122,8 @@
 Tab 形码（2026-12-28 起）：
 - 单字也可 `de{Tab}b` / `de{Tab}bu` -> 的、`de{Tab}rc` -> 得；
 - 词语首末辅助码用 Tab：`bhvu{Tab}jl` -> 帮助；
-- 造词/切码补形码也必须按 Tab：`cvuuqi2{Tab}du` -> 淑、`wjdi]{Tab}yy` -> 顽、`tljw{Left}{Left}{Tab}o` -> 胎；
+- 造词/切码补形码也必须按 Tab：`cvuuqi2{Tab}du` -> 熟/淑（多音字同码都列出；选淑后余码 `qi`，再 `{Tab}dk` -> 奇）、`wjdi]{Tab}yy` -> 顽、`tljw{Left}{Left}{Tab}o` -> 胎；
+- 多音字按词库各读音补形码：如“奇”主码 `jidk`（ji）、词库次码 `qidk`（qi），单字 `qi{Tab}dk` 或造词剩 `qi` 时 `{Tab}dk` 都能筛出“奇”。
 - 整句/多码输入不再自动把后续字母当单字或词的形码（`hwyilqtilixtdeboui` -> 华裔流体力学的博士，不会把 b 当成 的 的形码）。
 
 候选框里会同时出现同码的字、词；短码时字词在前，长码时自动追加语句候选。

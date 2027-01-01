@@ -330,7 +330,8 @@ a{color:#1467c6}
 <li><strong>单字 3/4 码整码直接形码（不用 Tab）</strong>：<code>deb</code> → 的（主形 b）、<code>debu</code> → 的（主形 b + 次形 u）、<code>uiop</code> → 是，保持不变。</li>
 <li><strong>单字形码也可按 Tab</strong>：<code>de{Tab}</code> 看形码提示；<code>de{Tab}b</code> / <code>de{Tab}bu</code> → 只留“的”，<code>de{Tab}rc</code> → “得”。</li>
 <li><strong>词语首末辅助码</strong>：打完词语编码后按 Tab，候选注释显示该词的首字、末字主形码首字母。例如 <code>bhvu{Tab}</code>：<code>帮助 [jl]</code>、<code>帮主 [jd ;]</code>、<code>绑住 [sr ']</code>、<code>不坏之身 [ap]</code>、<code>变化之术 [dm]</code>。</li>
-<li><strong>造词/切码补形码必须按 Tab</strong>：选中前段/把光标切到码中后，先按 Tab 再敲形码字母。例如 <code>cvuuqi2{Tab}du</code> → 淑；<code>wjdi]{Tab}yy</code> → 顽；<code>tljw{Left}{Left}{Tab}o</code> → 胎。未按 Tab 时不再自动把多出来的字母当形码。</li>
+<li><strong>造词/切码补形码必须按 Tab</strong>：选中前段/把光标切到码中后，先按 Tab 再敲形码字母。例如 <code>cvuuqi2{Tab}du</code> → 熟/淑（多音字同码都列出；选淑后余码 <code>qi</code>，再 <code>{Tab}dk</code> → 奇）；<code>wjdi]{Tab}yy</code> → 顽；<code>tljw{Left}{Left}{Tab}o</code> → 胎。未按 Tab 时不再自动把多出来的字母当形码。</li>
+<li><strong>多音字按次读音补形码</strong>：<code>zrm_hint</code> 每字只存主码（如“奇”主码 <code>jidk</code>，ji 读）；词库另有的次读音整码（“奇” <code>qidk</code>，qi 读）也能按 Tab 筛选。单字 <code>qi{Tab}dk</code> → <code>奇</code>；造词选完“崔淑”剩 <code>qi</code> 时 <code>{Tab}dk</code> 同样出 <code>奇</code>（<code>1</code>/空格上屏）。同类“熟”（主码 <code>ubdu</code>、次码 <code>uudu</code>）在 <code>cvuuqi2{Tab}du</code> 中与“淑”同码列出。</li>
 <li><strong>整句/多码不自动吃形码</strong>：<code>hwyilqtilixtdeboui</code> → <code>华裔流体力学的博士</code>，<code>deboui</code> 不会把 <code>b</code> 当成“的”的形码 <code>deb</code> 而切坏。</li>
 <li><strong>长码刚按 Tab 不清空缓冲</strong>：如 <code>wfrfdefggu{Tab}</code> 没有可筛的单字/词时仍显示原候选（<code>文人的风骨</code>），随后 <code>,</code> <code>.</code> 仍可移动编码光标。</li>
 <li><strong>只输第 1 位＝首字辅助码</strong>：<code>bhvu{Tab}j</code> 只留首字辅码为 <code>j</code> 的“帮助、帮主”，注释提示还缺的末字码 <code>l</code> / <code>d</code>。</li>

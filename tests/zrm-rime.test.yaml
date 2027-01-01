@@ -323,12 +323,11 @@ deploy:
       # 2026-12-28：造词/切码补形码统一按 Tab；单字 3/4 码整码仍可直接形码（debu→的）。
       # Tab 选中候选后会退出辅助码状态，剩余编码继续正常出候选。
       - send: "cvuuqi2{Tab}du"
-        assert: (preedit or ""):find("uudu", 1, true) ~= nil and eq(cand[1].text, "淑")
-      - send: "cvuuqi2{Tab}du12"
-        assert: eq(commit, "崔淑其")
+        assert: (preedit or ""):find("uudu", 1, true) ~= nil and has("淑") and has("熟")
+      # 2027-01-01：多音字按次读音补形码后，熟（ubdu/uudu）与淑同码出现，顺序随词频/用户词库变化；只断言在场。
       - send: "cvuuqi2{Tab}d"
-        assert: eq(cand[1].text, "淑") and eq(cand[2].text, "殊")
-      - send: "cvuuqi2{Tab}d12"
+        assert: has("淑") and has("熟") and has("殊")
+      - send: "cvuuqi2{Page_Down}{Page_Down}12"
         assert: eq(commit, "崔淑其")
       # 未按 Tab 的造词补形码：不再按形码缩成单字，也不丢后续编码
       - send: "cvuuqi2du"
@@ -528,3 +527,24 @@ deploy:
         assert: eq(#cand, 3) and eq(cand[1].text, "1  排序：词语优先 → 调频优先")
       - send: "{Control+Shift+F3}a111"
         assert: eq(#cand, 3) and eq(cand[1].text, "1  排序：调频优先 → 字优先")
+
+  # 2027-01-01：多音字次读音的 Tab 辅助码回归（新部署组独立 userdb）。
+  aux_polyphone:
+    options: { word_first: true, four_phrase_first: false, freq_first: false }
+    tests:
+      # 奇：zrm_hint 主码 jidk（ji 读），词库次码 qidk（qi 读）；单字 qi+Tab+dk 应能筛出“奇”
+      - send: "qi{Tab}dk"
+        assert: eq(cand[1].text, "奇") and eq(preedit, "qidk") and has("竒")
+      - send: "qi{Tab}dk1"
+        assert: eq(commit, "奇")
+      # 造词剩 qi 时：崔→淑（分页选字）→Tab dk 仍出“奇”，1 上屏成词
+      - send: "cvuuqi2{Page_Down}{Page_Down}1{Tab}dk"
+        assert: (preedit or ""):find("qidk", 1, true) ~= nil and eq(cand[1].text, "奇") and has("竒")
+      - send: "cvuuqi2{Page_Down}{Page_Down}1{Tab}dk1"
+        assert: eq(commit, "崔淑奇")
+      # 同类多音字“熟”（主码 ubdu、词库 uudu）也恢复出现，与“淑”同码
+      - send: "cvuuqi2{Tab}du"
+        assert: (preedit or ""):find("uudu", 1, true) ~= nil and has("淑") and has("熟")
+      # 顺序随词频/用户词库变化：du 后按 2 选熟或淑均可，剩下 qi 时 Tab dk 仍出奇
+      - send: "cvuuqi2{Tab}du2{Tab}dk"
+        assert: (preedit or ""):find("qidk", 1, true) ~= nil and eq(cand[1].text, "奇")

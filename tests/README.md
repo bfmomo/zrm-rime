@@ -35,3 +35,4 @@ MIRA=~/bin/mira-rime1.13.1-lua5.4 bash tests/run-tests.sh
 - mira 测试只覆盖 Rime 引擎层。TSF 菜单、自动更新、安装器等仍要手工/其他脚本验证。
 - 一批 tests 共享一个 userdb，可能有顺序副作用；需要调频记忆的用例请单独 deploy 或用 patch 隔离。
 - 不要提交 `tests/.cache`。
+- 2027-01-01：新增 deploy 组 `aux_polyphone`（full/lite 各 6 条）：多音字“奇”主码 jidk（ji）、词库次码 qidk（qi），单字 `qi{Tab}dk` 与造词选完崔淑剩 `qi` 的 `{Tab}dk` 都应出“奇”；`cvuuqi2{Page_Down}{Page_Down}1{Tab}dk1` 上屏“崔淑奇”；同类“熟”（ubdu/uudu）与“淑”同码都出现（只断言在场，顺序随词频/用户词库变化）。固定 MIRA 合计 **387 PASS / 0 FAIL**（rules 1 + full 183 + lite 203）。
