@@ -49,13 +49,13 @@ class WeaselServerApp {
                                     SW_SHOWNORMAL) > 32;
   }
 
-  // 自然码Rime版：帮助文档优先打开随程序安装的 zrm2000-help.html
+  // 自然码Rime版：帮助文档优先打开随程序安装的 zrm-rime-help.html
   static bool open_help() {
     std::error_code ec;
-    fs::path local = install_dir() / L"zrm2000-help.html";
+    fs::path local = install_dir() / L"zrm-rime-help.html";
     if (fs::exists(local, ec))
       return open(local);
-    fs::path user = WeaselUserDataPath() / L"zrm2000-help.html";
+    fs::path user = WeaselUserDataPath() / L"zrm-rime-help.html";
     if (fs::exists(user, ec))
       return open(user);
     return (uintptr_t)ShellExecuteW(
@@ -78,7 +78,7 @@ class WeaselServerApp {
     if (!WinHttpCrackUrl(url.c_str(), static_cast<DWORD>(url.size()), 0, &uc))
       return result;
     bool secure = (uc.nScheme == INTERNET_SCHEME_HTTPS);
-    HINTERNET hs = WinHttpOpen(L"zrm2000-update/1.0",
+    HINTERNET hs = WinHttpOpen(L"zrm-rime-update/1.0",
                                WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0);
     if (!hs)
       return result;
@@ -255,7 +255,7 @@ class WeaselServerApp {
 
   static bool _check_update_now(bool autoCheck) {
     std::wstring ver_url;
-    // zrm2000: 没有该值时用内置默认地址（全新安装不会弹“未配置”）；显式清空才算关闭。
+    // zrm-rime: 没有该值时用内置默认地址（全新安装不会弹“未配置”）；显式清空才算关闭。
     LSTATUS vst = RegGetStringValue(HKEY_CURRENT_USER, L"Software\\Rime\\Weasel",
                                     L"UpdateVersionUrl", ver_url);
     if (vst == ERROR_FILE_NOT_FOUND) {

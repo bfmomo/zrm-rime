@@ -1,4 +1,4 @@
-schema: zrm2000_lite
+schema: zrm-rime_lite
 source_dir: ..
 script: |
   -- zrm_single_priority 纯 Lua 规则回归：不依赖真实 userdb，可直接构造自动记忆词频。

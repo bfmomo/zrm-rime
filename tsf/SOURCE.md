@@ -12,11 +12,11 @@ Weasel 采用 **GPL-3.0**，因此本仓库同时提供对应源码：
 
 https://github.com/rime/weasel — 基线 `e019e31`（0.18.0 正式版之后的上游 master，2026-12-22）
 
-`zrm2000` 分支 = 6 个定制提交，rebase 在上游 `e019e31` 之上；`git diff upstream/master..zrm2000` 与 `tsf/src/zrm2000-tsf.patch` 一致。
+`zrm-rime` 分支 = 6 个定制提交，rebase 在上游 `e019e31` 之上；`git diff upstream/master..zrm-rime` 与 `tsf/src/zrm-rime-tsf.patch` 一致。
 
 ## 改动摘要
 
-1. `WeaselTSF/LanguageBar.cpp`：帮助文档改为打开随程序安装的 `zrm2000-help.html`（程序目录 → 用户目录 → 项目主页）；语言栏菜单运行期删除「参加讨论」；「检查新版本」交给 WeaselServer；「每天自动检查更新」开关；`open()` 增加 `cmd /c start` 兜底。
+1. `WeaselTSF/LanguageBar.cpp`：帮助文档改为打开随程序安装的 `zrm-rime-help.html`（程序目录 → 用户目录 → 项目主页）；语言栏菜单运行期删除「参加讨论」；「检查新版本」交给 WeaselServer；「每天自动检查更新」开关；`open()` 增加 `cmd /c start` 兜底。
 2. `WeaselTSF/EditSession.cpp`：非内联 preedit 末尾补一个空格（仅显示）。
 3. `WeaselServer/WeaselServer.rc`：3 个语言的托盘菜单删除「参加讨论」项（`WeaselTrayIcon.cpp` 运行期还按 ID/文字双重删除）。
 4. `include/WeaselIPCData.h`：`Context` 增加 `mode`（进程内，不序列化）；`UIStyle` 对齐旧 69 字段布局。

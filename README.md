@@ -10,7 +10,9 @@
 
 > **v1.5.12（2026-12-31）截屏与长句修复**：按 PrintScreen 系统截屏时保留正在组句的缓冲与候选条（不再被清空）；长句必须整串双拼（偶数长=2×字数，奇数长仅末码可为简码）；8 码以上无整串双拼候选时按词典逐词组合、没词处单字兜底，48 码长句可整句出候选；缓冲行支持鼠标点击字/词修改（选候选只改缓冲不入屏，空格/回车提交）。详见 CHANGELOG.md。
 
-> **v1.5.12（2027-01-01 命名统一）**：产品名统一为“自然码Rime版”，仓库/链接统一为 `zrm-rime`（GitHub：https://github.com/bfmomo/zrm-rime ，Gitee：https://gitee.com/shenzewen-ts/zrm-rime ，帮助页：https://bfmomo.github.io/zrm-rime/ ）。方案显示名同步更新，schema 标识与文件名保持不变。版本仍为 v1.5.12。
+> **v1.5.12（2027-01-01 命名统一）**：产品名统一为“自然码Rime版”，仓库/链接统一为 `zrm-rime`（GitHub：https://github.com/bfmomo/zrm-rime ，Gitee：https://gitee.com/shenzewen-ts/zrm-rime ，帮助页：https://bfmomo.github.io/zrm-rime/ ）。方案显示名同步更新，schema 标识与文件名同步改为 zrm-rime 系列（如 zrm-rime.schema.yaml、zrm-rime-help.html）。版本仍为 v1.5.12。
+
+> **v1.5.12（2027-01-01 上午）**：文件、schema 标识与代码中的名称统一为 `zrm-rime*`（如 `zrm-rime.schema.yaml`、`zrm-rime-help.html`、用户词库 `zrm-rime.userdb`），安装脚本/NSIS/测试夹具同步更新；工作目录迁至 `D:\workspace\zrm-rime`。原有旧方案用户词库文件保留，新方案使用新的 `zrm-rime*.userdb`，历史调频不自动迁移。版本仍为 v1.5.12。
 
 > **v1.5.12（2027-01-01 凌晨同版本修订）**：取消万灵药加词（置顶保留）；`/` 恢复顿号，输入中 ，。、 均可直接带缓冲上屏；长句兜底覆盖精简词典缺词（5~7码纯单字、选中前缀后的剩余码），不再卡在“顽/玩”单字。版本仍为 v1.5.12。
 
@@ -21,8 +23,8 @@
 
 ## 零、词典组（精简 / 完整）
 
-- 默认 **精简**：去掉词频 < 1000 的多字词，单字全保留（`zrm_lite`）。
-- **完整**：含全部低权重新词（`zrm`）。
+- 默认 **精简**：去掉词频 < 1000 的多字词，单字全保留（`zrm-rime_lite`）。
+- **完整**：含全部低权重新词（`zrm-rime`）。
 - 切换：**Ctrl+Shift+F4**（方案选单）；设置菜单改到 **Ctrl+Shift+F3**。
 
 ## 一、这版解决了什么
@@ -33,22 +35,22 @@
 | 中英标点别扭 | 编码只用 a-z，`,` `.` 直接出 `，` `。`；Ctrl+Shift+3 切中英标点 | de, → 的，；, → ， |
 | 字词/语句要切换 | **同一个方案自动识别**：短码出字词，长码自动组句，不再切方案 | de → 的；jntmtmqi → 今天天气 |
 | 缺少新词 | 补 73 万现代词条；62 条常用新词高权重置顶 | 直播带货、区块链、新能源汽车、人工智能 |
-| 调频不敏感 | 用户词库 zrm2000.userdb + enable_user_dict；选中即记忆 | 首次选过的词下次同码优先 |
+| 调频不敏感 | 用户词库 zrm-rime.userdb + enable_user_dict；选中即记忆 | 首次选过的词下次同码优先 |
 
 ## 二、文件
 
 | 文件 | 说明 |
 |---|---|
-| zrm.schema.yaml | 自动字词句（默认，唯一方案） |
-| zrm_code.schema.yaml | 可选：官方编码兼容（, . 是编码字符） |
-| zrm.dict.yaml | 完整码表：约 258 万条，59 MB |
-| zrm_lite.dict.yaml | 精简码表：约 154 万条，37 MB（默认启用） |
+| zrm-rime.schema.yaml | 自动字词句（默认，唯一方案） |
+| zrm-rime_code.schema.yaml | 可选：官方编码兼容（, . 是编码字符） |
+| zrm-rime.dict.yaml | 完整码表：约 258 万条，59 MB |
+| zrm-rime_lite.dict.yaml | 精简码表：约 154 万条，37 MB（默认启用） |
 | custom_phrase.txt | 新词/常用词高权重表（62 条） |
 | rime.lua | Lua 扩展入口 |
 | lua/ | 切形码表、剩余编码提示、Lua 模块 |
 | default.custom.yaml | 方案列表（默认只启用自动方案） |
 | weasel.custom.yaml | 小狼毫外观（布局项在 `style/layout/` 下） |
-| zrm-help.html | 菜单「帮助文档」打开的本地帮助页 |
+| zrm-rime-help.html | 菜单「帮助文档」打开的本地帮助页 |
 | tsf/ | 自编译的 Weasel TSF（x64/x86）+ GPL 源码说明；`tsf/src/` 是对应源码 |
 | install.cmd | 安装启动器（双击即可；用 -ExecutionPolicy Bypass 调 PowerShell） |
 | install.ps1 | 安装脚本（普通权限；会调用 install-tsf.ps1） |
@@ -91,7 +93,7 @@
 
 默认 `,` `.` 是标点：组字时直接按 `,` `.` 会把当前缓冲内容连同标点一起上屏（`de,` → 「的，」，`de.` → 「的。」）。
 只有按过 **Tab** 进入词语辅助码状态后，`,` `.` 才是移动编码光标（左/右一位）。
-要恢复官方「, 是编码」的用法，在 default.custom.yaml 里启用 zrm_code 方案，用它输入 `srf,` → 输入法。
+要恢复官方「, 是编码」的用法，在 default.custom.yaml 里启用 zrm-rime_code 方案，用它输入 `srf,` → 输入法。
 
 **Shift 不再单独切换中英**（AutoCAD 等程序里同样如此）；中英切换仍用原来的 Ctrl+空格。Shift 只用于选择/框选、Shift+左键置顶候选、Shift+右键取消置顶、Shift+Delete 删词。
 
@@ -156,14 +158,14 @@ custom_phrase.txt 对 62 条常用新词/术语给最高权重，例如：
 
 ## 八、调频与用户词
 
-- 方案设置 `enable_user_dict: true`、`user_dict: zrm.userdb`；
+- 方案设置 `enable_user_dict: true`、`user_dict: zrm-rime.userdb`；
 - 选中过的字词会写入用户词库，下次同码优先；
-- 想重置调频：关闭小狼毫，删除 %APPDATA%\Rime\zrm.userdb 后重新部署。
+- 想重置调频：关闭小狼毫，删除 %APPDATA%\Rime\zrm-rime.userdb 后重新部署。
 
 ## 九、与 ZRM v7.27 的差异
 
 1. 自动组句是 Rime 词图 + 词频，不是黑马神拼；常用句可复现，逐字不会完全一致。
-2. 默认标点优先，官方 srf, 这类逗号简码需切到 zrm_code 方案。
+2. 默认标点优先，官方 srf, 这类逗号简码需切到 zrm-rime_code 方案。
 3. 候选顺序按词频重排，和 2009 原版会有差异；可用 custom_phrase 置顶修正。
 4. 用户词库/调频与 ZRM 的 ZRW32A.USR 不通用。
 
@@ -463,4 +465,4 @@ Tab 单字模式不再只依赖候选表排序：过滤器会按当前段码从�
 - **万灵药加词（已于 2027-01-01 同版本修订取消）**：原 `新编码//旧编码` 加词已停用，置顶 Ctrl+T 保留。
 - **修复** `zrm_word_shape.lua` 的 char_shape 顺序不确定性（`lqfhdf` 偶发「流放地方」）。
 - **方案选单**标题改简体；**去掉遗留全拼**；` ,.` 切段/中文标点保持并加回归测试。
-- 详细用法见《使用说明.md》/`zrm-help.html` 。
+- 详细用法见《使用说明.md》/`zrm-rime-help.html` 。

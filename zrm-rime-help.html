@@ -353,7 +353,7 @@ a{color:#1467c6}
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
 <p>方案内置 <code>zh-hans-t-essay-bgw.gram</code>（约 40.9 MB），使用 librime-octagram 的「八股文」统计语言模型，给整句候选的词语搭配打分。它只参与长句的整句解码；单字、短码、6 码词形码不受影响。不需要开关。</p>
-<p>如果不想用：把 <code>zrm2000.schema.yaml</code>（精简版是 <code>zrm2000_lite.schema.yaml</code>）里的 <code>grammar:</code> 整段改成 <code>grammar: {}</code>，重新部署即可。</p>
+<p>如果不想用：把 <code>zrm-rime.schema.yaml</code>（精简版是 <code>zrm-rime_lite.schema.yaml</code>）里的 <code>grammar:</code> 整段改成 <code>grammar: {}</code>，重新部署即可。</p>
 </div>
 
 <div class="sec">
@@ -557,7 +557,7 @@ a{color:#1467c6}
 </thead>
 <tbody>
 <tr>
-  <td><code>zrm2000.userdb.userdb</code>（或 <code>*.userdb</code> 文件夹）</td>
+  <td><code>zrm-rime.userdb.userdb</code>（或 <code>*.userdb</code> 文件夹）</td>
   <td>词频、自造词、调频记录</td>
 </tr>
 <tr>
@@ -574,13 +574,13 @@ a{color:#1467c6}
 <h3>卸载 / 升级会怎样</h3>
 <ul>
 <li><strong>卸载小狼毫不会删</strong> <code>%APPDATA%\Rime\</code>：卸载程序只注销输入法、清注册表和 <code>C:\Program Files\Rime\...</code> 程序目录，用户目录原样保留，重装后自动沿用。</li>
-<li><strong>升级只覆盖“包里带的”</strong>：本方案的 <code>zrm2000.schema.yaml</code>、<code>zrm2000_code.schema.yaml</code>、<code>zrm2000.dict.yaml</code>、<code>custom_phrase.txt</code>、<code>rime.lua</code>、<code>default.custom.yaml</code>、<code>weasel.custom.yaml</code> 会被新版覆盖（旧文件自动存成 <code>*.bak</code>）；<code>lua\</code> 目录整体替换、<strong>不留备份</strong>。</li>
+<li><strong>升级只覆盖“包里带的”</strong>：本方案的 <code>zrm-rime.schema.yaml</code>、<code>zrm-rime_code.schema.yaml</code>、<code>zrm-rime.dict.yaml</code>、<code>custom_phrase.txt</code>、<code>rime.lua</code>、<code>default.custom.yaml</code>、<code>weasel.custom.yaml</code> 会被新版覆盖（旧文件自动存成 <code>*.bak</code>）；<code>lua\</code> 目录整体替换、<strong>不留备份</strong>。</li>
 <li><strong>升级到 1.5.1 及以上</strong>：安装完成后请重启电脑一次。安装程序不再在重启前启动新的 WeaselServer（避免内存中旧/官方 TSF 与新服务端的界面结构版本不一致，弹出 <code>IPC exception: input stream error</code>）；重启后新 TSF 与新服务自动一起生效。</li>
 <li><strong>不会被覆盖</strong>：<code>*.userdb</code>（词频/自造词）、<code>user.yaml</code>、<code>installation.yaml</code>、<code>build\</code>、<code>sync\</code>，以及安装包里没有的任何文件。</li>
 <li>小狼毫官方安装包只写程序目录、不写 <code>%APPDATA%\Rime</code>；只有当它内置的 <code>default.yaml</code> 或方案版本比你的新时，才把旧副本挪到 <code>%APPDATA%\Rime\trash\</code> 再重建。</li>
 <li>因此真正需要备份的是：<strong>换机</strong>、<strong>自己改过 <code>*.custom.yaml</code> / <code>custom_phrase.txt</code> / <code>lua\</code></strong>、或<strong>要彻底清理</strong>的时候。</li>
 </ul>
-<p><strong>安装与升级注意：</strong> 1.5.1 起，安装/升级程序完成后不会立刻启动新服务，请重启电脑一次；重启后开机任务换好 TSF，系统的 WeaselServer 启动项自动启动新服务。如果升级前旧版正在运行，重启前即使看到旧 TSF 的提示也不要在意，重启后即使用新版组件。遇到安装报错，请保留 <code>%TEMP%\zrm2000-setup-*.log</code>。</p>
+<p><strong>安装与升级注意：</strong> 1.5.1 起，安装/升级程序完成后不会立刻启动新服务，请重启电脑一次；重启后开机任务换好 TSF，系统的 WeaselServer 启动项自动启动新服务。如果升级前旧版正在运行，重启前即使看到旧 TSF 的提示也不要在意，重启后即使用新版组件。遇到安装报错，请保留 <code>%TEMP%\zrm-rime-setup-*.log</code>。</p>
 </div>
 
 <div class="sec">

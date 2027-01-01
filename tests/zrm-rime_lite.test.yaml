@@ -1,4 +1,4 @@
-schema: zrm2000
+schema: zrm-rime_lite
 source_dir: ..
 script: |
   function eq(left, right)
@@ -90,6 +90,25 @@ script: |
   function save_first() saved = cand[1] and cand[1].text; print('saved='..tostring(saved)); return saved ~= nil end
 
 deploy:
+  # 2026-12-26 1.5.8 第三轮（用户澄清）：用 ] 翻到追加单字时，不等选中就自动把编码切到该单字的
+  # span 末端（wjdi → “wj di”），此时可直接打形码 yy 缩到 万应/顽/魭，选2顽→续 uw→敌→顽敌。
+  paging_compose:
+    options: { word_first: true, four_phrase_first: false, freq_first: false }
+    tests:
+      - send: "wjdi]"
+        assert: eq(preedit, "wj di") and eq(cand[1].text, "玩") and eq(cand[17].text, "顽") and eq(#cand, 82)
+      # 2026-12-28：切码补形码必须按 Tab；不按 Tab 时 wjyy 不再当“顽”的形码
+      - send: "wjdi]yy"
+        assert: eq((preedit or ""):gsub("%s+", ""), "wjyydi") and eq(#cand, 1) and eq(cand[1].text, "万应")
+      - send: "wjdi]{Tab}yy"
+        assert: eq((preedit or ""):gsub("%s+", ""), "wjyydi") and eq(#cand, 2) and eq(cand[1].text, "顽") and eq(cand[2].text, "魭")
+      - send: "wjdi]{Tab}yy1"
+        assert: eq((preedit or ""):gsub("%s+", ""), "顽di") and eq(cand[1].text, "的") and has("敌")
+      - send: "wjdi]{Tab}yy1{Tab}uw"
+        assert: eq((preedit or ""):gsub("%s+", ""), "顽diuw") and eq(#cand, 1) and eq(cand[1].text, "敌")
+      - send: "wjdi]{Tab}yy1{Tab}uw1"
+        assert: eq(commit, "顽敌") and eq(preedit, nil)
+
   default:
     options: { word_first: true, four_phrase_first: false, freq_first: false }
     tests:
@@ -164,18 +183,18 @@ deploy:
       - send: xdyy
         assert: eq(cand[1].text, "翔") and eq(cand[2].text, "详") and eq(cand[3].text, "鱶") and eq(cand[4].text, "相应") and eq(cand[5].text, "响应") and short_layout_ok() and has("现代远程教育")
       - send: jmbj   # 单字优先：兼/贱/賎 3 个整码单字按原序在前，减半第4
-        assert: eq(cand[1].text, "贱") and eq(cand[2].text, "减半") and eq(cand[3].text, "界面布局") and eq(cand[4].text, "兼办") and eq(cand[5].text, "兼") and short_layout_ok()
+        assert: eq(cand[1].text, "贱") and eq(cand[2].text, "减半") and eq(cand[3].text, "界面布局") and eq(cand[4].text, "兼办") and eq(cand[5].text, "兼") and eq(cand[9].text, "賎") and short_layout_ok()
       - send: yijy   # 单字优先：镱/铱等 10 个整码单字按原序在前，已经第11
         assert: eq(cand[1].text, "镱") and eq(cand[2].text, "铱") and eq(cand[9].text, "已经") and eq(cand[10].text, "一经") and eq(cand[11].text, "远程教育") and eq(cand[12].text, "意境") and short_layout_ok()
       # 2026-12-27 周志农建议：小撇 ' 恢复为第 3 候选快选；词语首末辅助码改 Tab 触发。
       # 第 2 候选仍是分号。Tab 之后逗号/句号才是移动编码位置；平时 , . 把缓冲内容连同标点一起上屏。
       # 先做只读断言，再测试提交，避免共享 userdb 的学习改变后面原始排序。
       - send: bhvu
-        assert: eq(cand[1].text, "帮助") and eq(cand[2].text, "帮主") and eq(cand[3].text, "绑住") and eq(cand[4].text, "不坏之身") and eq(cand[5].text, "变化之术") and (pos("蚌珠") == 0 or (pos("蚌珠") > pos("变化之术") and pos("蚌珠") < pos("帮"))) and pos("帮") > pos("变化之术") and eq(utf8.len(cand[pos("帮")].text), 1) and not has("百合装饰") and not has("背后指使")
+        assert: eq(cand[1].text, "帮助") and eq(cand[2].text, "帮主") and eq(cand[3].text, "绑住") and eq(cand[4].text, "不坏之身") and eq(cand[5].text, "变化之术") and eq(cand[6].text, "帮") and eq(utf8.len(cand[6].text), 1) and not has("百合装饰") and not has("背后指使")
       - send: bhvu
         assert: string.find(cand[2].comment or "", ";", 1, true) ~= nil and string.find(cand[3].comment or "", "'", 1, true) ~= nil and string.find(cand[1].comment or "", "'", 1, true) == nil
       - send: "bhvu{Tab}"
-        assert: (eq(#cand, 5) or (eq(#cand, 6) and eq(cand[6].text, "蚌珠") and eq(cand[6].comment, "iw"))) and eq(cand[1].text, "帮助") and eq(cand[1].comment, "jl") and eq(cand[2].text, "帮主") and eq(cand[2].comment, "jd ;") and eq(cand[3].text, "绑住") and eq(cand[3].comment, "sr '") and eq(cand[4].text, "不坏之身") and eq(cand[4].comment, "ap") and eq(cand[5].text, "变化之术") and eq(cand[5].comment, "dm") and not has("百合装饰")
+        assert: eq(#cand, 5) and eq(cand[1].text, "帮助") and eq(cand[1].comment, "jl") and eq(cand[2].text, "帮主") and eq(cand[2].comment, "jd ;") and eq(cand[3].text, "绑住") and eq(cand[3].comment, "sr '") and eq(cand[4].text, "不坏之身") and eq(cand[4].comment, "ap") and eq(cand[5].text, "变化之术") and eq(cand[5].comment, "dm") and not has("百合装饰")
       - send: "bhvu{Tab}j"
         assert: eq(#cand, 2) and eq(cand[1].text, "帮助") and eq(cand[1].comment, "l") and eq(cand[2].text, "帮主") and eq(cand[2].comment, "d ;")
       - send: "bhvu{Tab}jl"
@@ -277,6 +296,8 @@ deploy:
         assert: eq(commit, "急")
       - send: "jixx4"
         assert: eq(commit, "鸡血")
+      - send: jiy
+        assert: eq(cand[1].text, "期") and eq(cand[2].text, "记") and eq(cand[3].text, "检察院") and eq(cand[4].text, "鸡") and eq(cand[5].text, "计") and eq(cand[6].text, "经常有") and eq(cand[7].text, "肌") and eq(utf8.len(cand[1].text), 1) and eq(utf8.len(cand[2].text), 1)
       - send: "jixx!"
         assert: eq(commit, "鸡血！")
       - send: "debu{Down} "
@@ -288,9 +309,15 @@ deploy:
       - send: "vhwulq"
         assert: has("账务") and has("璋") and not has("着和物流")
       - send: "vhwu"
-        assert: eq(cand[1].text, "账务") and eq(cand[2].text, "中华武术") and pos("张") > pos("中华武术") and eq(utf8.len(cand[pos("张")].text), 1) and has("掌")
+        assert: eq(cand[1].text, "账务") and eq(cand[2].text, "中华武术") and eq(cand[3].text, "张") and eq(utf8.len(cand[3].text), 1) and has("掌")
       - send: "vhw"
         assert: has("转化为") and has("转换为") and has("中华网")
+
+      # >4 码一律纯双拼：双拼切出的字词保留；单字形码提示为单码（如 神[?]）；单声母字不再出现
+      - send: "ufziliys"
+        assert: eq(cand[1].text, "身子利用") and eq(cand[7].text, "神") and (cand[7].comment or "") ~= ""
+      - send: "yubkuide"
+        assert: has("预报") and has("与")
 
       # pin：Ctrl+T 置顶当前首候选，再按一次取消（操作后恢复原状，可重复跑）
       - send: "de"
@@ -316,9 +343,14 @@ deploy:
       - send: "."
         assert: eq(commit, "。")
 
-      # 6码造词：选崔后剩 uuqi（不再吃掉第二个 u；词库大候选序不同，只断言这一条）
+      # 6码造词：cvuuqi 选崔(3)后剩 uuqi（不再吃掉第二个 u）
       - send: "cvuuqi2"
         assert: (preedit or ""):gsub("%s+", "") == "崔uuqi"
+      # 三字自造词：崔→淑→其，上屏后自动生成三声母简码 cuq
+      - send: "cvuuqi2{Page_Down}{Page_Down}12"
+        assert: eq(commit, "崔淑其")
+      - send: "cuq"
+        assert: has("崔淑其")
 
       # 2026-12-28：造词/切码补形码统一按 Tab；单字 3/4 码整码仍可直接形码（debu→的）。
       # Tab 选中候选后会退出辅助码状态，剩余编码继续正常出候选。
@@ -340,7 +372,7 @@ deploy:
 
       # 切码中间态（光标在码中）：补形码也要按 Tab；不按 Tab 时 wjyy 不再按“顽”的形码缩候选
       - send: "wjyydi{Left}{Left}"
-        assert: (#cand <= 2) and eq(cand[1].text, "万应") and not has("武警医院") and not has("顽")
+        assert: eq(#cand, 1) and eq(cand[1].text, "万应") and not has("武警医院")
       - send: "wjdi]{Tab}yy"
         assert: eq(#cand, 2) and eq(cand[1].text, "顽") and eq(cand[2].text, "魭")
       - send: "wjdi]{Tab}yy1"
@@ -436,6 +468,27 @@ deploy:
       - send: dyh
         assert: eq(abbrev_count("dyh"), 3) and has("多元化") and has("多样化") and has("多用户") and not has("动员会") and not has("大运河") and not has("单引号")
 
+      # 2026-12-25 1.5.7：完整匹配为零的 3/4 码同样得到前两码（两码没有单字再退一码）的单字追加；
+      # 选中单字后 Rime 自动把剩余编码作为下一组候选，继续选字成词。
+      - send: "qnq"
+        assert: eq(cand[1].text, "亲") and eq(cand[2].text, "秦") and eq(cand[3].text, "琴") and eq(utf8.len(cand[1].text), 1) and not has("去年")
+      - send: "qnq1"
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "亲q" and eq(cand[1].text, "去") and eq(utf8.len(cand[1].text), 1)
+      - send: "abdi"
+        assert: eq(cand[1].text, "啊") and eq(cand[2].text, "爱") and eq(#cand, 7)
+      - send: "abdi1"
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "啊bdi" and eq(cand[1].text, "不动产") and eq(cand[2].text, "报道称")
+      - send: "mszn"
+        assert: eq(cand[1].text, "没") and eq(cand[2].text, "吗") and eq(utf8.len(cand[1].text), 1)
+      - send: "mszn1"
+        assert: commit == nil and (preedit or ""):gsub("%s+", "") == "没szn" and eq(cand[1].text, "所在你") and eq(cand[2].text, "所在")
+      - send: "qnq11"
+        assert: eq(commit, "亲去") and eq(preedit, nil)
+      - send: "abdi1;"
+        assert: eq(commit, "啊报道称") and eq(preedit, nil)
+      - send: "mszn11"
+        assert: eq(commit, "没所在你") and eq(preedit, nil)
+
       # 2026-12-25 1.5.7 第二轮：3/4 码“完整匹配”候选按原规则先出完，再追加匹配前两码的首字单字
       # （可翻页找字，不切编码；选首字后剩余码自动成下一组候选）。此处只验证追加单字仍在全部完整匹配候选之后；简拼限额不变。
       - send: xdyy
@@ -492,9 +545,9 @@ deploy:
     options: { word_first: false, four_phrase_first: true, freq_first: false }
     tests:
       - send: yijy
-        assert: eq(cand[1].text, "已经") and eq(cand[3].text, "远程教育") and eq(cand[4].text, "意境") and eq(cand[5].text, "一惊") and pos("镱") > 10 and pos("铱") > 10
+        assert: eq(cand[1].text, "已经") and eq(cand[3].text, "远程教育") and eq(cand[4].text, "意境") and eq(cand[5].text, "一惊") and eq(pos("镱"), 16) and eq(pos("铱"), 17)
       - send: xdyy
-        assert: eq(cand[1].text, "相应") and eq(cand[4].text, "想赢") and eq(cand[8].text, "翔") and eq(cand[9].text, "详") and pos("想") > pos("详") and (#cand) >= 90
+        assert: eq(cand[1].text, "相应") and eq(cand[4].text, "想赢") and eq(cand[8].text, "翔") and eq(cand[9].text, "详") and eq(cand[10].text, "鱶") and eq(cand[11].text, "想") and (#cand) >= 90
 
       # 2026-12-27 晚：二/三码已取消三态，三档选项下顺序相同（de 的 地 第二 得…；ni 你 呢 年初…）。
       - send: de
@@ -505,6 +558,8 @@ deploy:
         assert: eq(cand[1].text, "给") and eq(cand[2].text, "及") and eq(cand[3].text, "坚持")
       - send: zg
         assert: eq(cand[1].text, "曾") and eq(cand[2].text, "增") and eq(cand[3].text, "最高")
+      - send: jiy
+        assert: eq(cand[1].text, "期") and eq(cand[2].text, "记") and eq(cand[3].text, "检察院") and eq(cand[6].text, "经常有") and eq(utf8.len(cand[1].text), 1)
 
 
   # 2026-12-27：新默认调频优先（无需 options）—保持 Rime 原频度，整码单字不再提前。

@@ -1,6 +1,6 @@
 # Rime schema: 自然码Rime版 v2（标点优先）
 schema:
-  schema_id: zrm2000_code
+  schema_id: zrm-rime_code
   name: "自然码Rime版·官方编码"
   version: "2009+v2"
   author:
@@ -66,14 +66,14 @@ speller:
   max_code_length: 6
 
 translator:
-  dictionary: zrm2000
+  dictionary: zrm-rime
   enable_charset_filter: true
   enable_encoder: true
   enable_sentence: false
   encode_commit_history: true
   enable_completion: false
   enable_user_dict: true
-  user_dict: zrm2000_code.userdb
+  user_dict: zrm-rime_code.userdb
   db_class: userdb
   max_phrase_length: 8
   initial_quality: 1.0

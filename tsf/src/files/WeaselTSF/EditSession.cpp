@@ -13,7 +13,7 @@ STDMETHODIMP WeaselTSF::DoEditSession(TfEditCookie ec) {
 
   bool ok = m_client.GetResponseData(std::ref(parser));
 
-  // zrm2000: the composition code is what the input bar shows at the left of
+  // zrm-rime: the composition code is what the input bar shows at the left of
   // the candidates; keep one trailing space so the code and the first
   // candidate do not touch (the schema's per-candidate preedit_format cannot
   // do this, Weasel never displays candidate preedit).

@@ -7,9 +7,9 @@ New-Item -ItemType Directory -Force -Path $dst | Out-Null
 
 # 1) schema / dict / lua
 $files = @(
-  'zrm2000.schema.yaml',
-  'zrm2000_code.schema.yaml',
-  'zrm2000.dict.yaml',
+  'zrm-rime.schema.yaml',
+  'zrm-rime_code.schema.yaml',
+  'zrm-rime.dict.yaml',
   'custom_phrase.txt',
   'rime.lua',
   'default.custom.yaml',
@@ -32,9 +32,9 @@ foreach ($f in $files) {
 }
 
 # 2) help page: user dir first (no admin), then the program dir (needs admin)
-$help = Join-Path $src 'zrm2000-help.html'
+$help = Join-Path $src 'zrm-rime-help.html'
 if (Test-Path $help) {
-  Copy-Item $help (Join-Path $dst 'zrm2000-help.html') -Force
+  Copy-Item $help (Join-Path $dst 'zrm-rime-help.html') -Force
   Write-Host 'help copied to user dir'
 }
 
