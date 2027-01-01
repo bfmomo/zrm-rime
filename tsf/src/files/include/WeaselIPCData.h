@@ -464,7 +464,7 @@ void serialize(Archive& ar, weasel::UIStyle& s, const unsigned int version) {
   ar & s.layout_type;
   ar & s.vertical_text_left_to_right;
   ar & s.vertical_text_with_wrap;
-  // NOTE(zrm2000): the Weasel installed here (0.16.x-era UIStyle, 69 fields)
+  // NOTE(zrm-rime): the Weasel installed here (0.16.x-era UIStyle, 69 fields)
   // has no vertical_right_to_left; its serialized stream has exactly the
   // 0.16.3 field list (verified token by token against the live server).
   // ar & s.vertical_right_to_left;

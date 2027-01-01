@@ -396,15 +396,15 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
       open(WeaselLogPath().wstring());
       break;
     case ID_WEASELTRAY_WIKI: {
-      // zrm2000: the help page ships with the program (install dir), with the
+      // zrm-rime: the help page ships with the program (install dir), with the
       // user data dir and the old public copy kept as fallbacks.
       std::wstring root;
       RegGetStringValue(HKEY_LOCAL_MACHINE, GetWeaselRegName(), L"WeaselRoot",
                         root);
       std::wstring user_dir = UserDataDir();
       const std::wstring candidates[] = {
-          root.empty() ? L"" : root + L"\\zrm2000-help.html",
-          user_dir.empty() ? L"" : user_dir + L"\\zrm2000-help.html",
+          root.empty() ? L"" : root + L"\\zrm-rime-help.html",
+          user_dir.empty() ? L"" : user_dir + L"\\zrm-rime-help.html",
       };
       bool opened = false;
       for (auto const& p : candidates) {
@@ -418,18 +418,18 @@ void WeaselTSF::_HandleLangBarMenuSelect(UINT wID) {
         open(L"https://gitee.com/shenzewen-ts/zrm-rime");
         MessageBoxW(NULL,
                     L"\u672a\u627e\u5230\u672c\u5730\u5e2e\u52a9\u6587\u6863 "
-                    L"zrm2000-help.html\uff0c\u5df2\u6253\u5f00\u9879\u76ee\u4e3b\u9875\u3002",
+                    L"zrm-rime-help.html\uff0c\u5df2\u6253\u5f00\u9879\u76ee\u4e3b\u9875\u3002",
                     L"自然码Rime版", MB_ICONINFORMATION | MB_OK);
       }
       break;
     }
     case ID_WEASELTRAY_CHECKUPDATE:
-      // zrm2000: 交给 WeaselServer 做版本比对（读注册表 UpdateVersionUrl，
+      // zrm-rime: 交给 WeaselServer 做版本比对（读注册表 UpdateVersionUrl，
       // 比对 Gitee 上的版本标识，有新版本时提示下载），与托盘"检查更新"同一套逻辑。
       m_client.TrayCommand(wID);
       break;
     case ID_WEASELTRAY_AUTOUPDATE:
-      // zrm2000：切换「每天自动检查更新」开关（HKCU\Software\Rime\Weasel\AutoUpdate）
+      // zrm-rime：切换「每天自动检查更新」开关（HKCU\Software\Rime\Weasel\AutoUpdate）
       ZrmSetAutoUpdateEnabled(!ZrmAutoUpdateEnabled());
       break;
     default:

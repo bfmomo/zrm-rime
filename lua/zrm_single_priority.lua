@@ -14,7 +14,7 @@
 -- Rime 原序。取消 3 码“至多5个单字先行”和 2 码“始终原序”的旧特例。调频优先仍透传。
 -- 2026-12-27 再有用户反馈 ky：自动记忆的 user_table 高频词“可以”(c=185) 仍占 top。
 -- 单字优先时 user_table 不再进入 top（显式自造/置顶保底仍在）；词语优先仍保留旧 top。
--- 开关见 lua/zrm_settings_def.lua 第4项及 zrm2000(.lite).schema.yaml 的 switches。
+-- 开关见 lua/zrm_settings_def.lua 第4项及 zrm-rime(.lite).schema.yaml 的 switches。
 -- 自动记忆词（user_table）count<=5 不强制前置，让它按 Rime 学到的频度自然参与；
 -- count>5 才进入最多 3 个的前置位。
 local hint = require("zrm_hint")

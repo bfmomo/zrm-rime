@@ -20,7 +20,7 @@ patch:
     comment_font_point: 10
     candidate_abbreviate_length: 30
     label_format: "%s"
-    color_scheme: zrm2000
+    color_scheme: zrm-rime
     # Weasel 只认 style/layout/* 下的这些键（以前直接写在 style: 下，全部被忽略）
     layout:
       spacing: 8
@@ -36,7 +36,7 @@ patch:
       shadow_offset_x: 3
       shadow_offset_y: 3
   preset_color_schemes:
-    zrm2000:
+    zrm-rime:
       name: "自然码·木纹纸"
       author: "zrm-rime v2.2"
       color_format: argb

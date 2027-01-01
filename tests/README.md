@@ -1,4 +1,4 @@
-# zrm2000 mira 自动测试
+# zrm-rime mira 自动测试
 
 用 [rimeinn/mira](https://github.com/rimeinn/mira) 在 Rime 引擎层（schema / Lua / 词表）跑回归。
 
@@ -22,8 +22,8 @@ MIRA=~/bin/mira-rime1.13.1-lua5.4 bash tests/run-tests.sh
 
 ## 文件
 
-- `zrm2000.test.yaml` —— 完整词典方案的回归（26 个一级简码 + 形码/整句冒烟）
-- `zrm2000_lite.test.yaml` —— 精简词典方案的同款回归
+- `zrm-rime.test.yaml` —— 完整词典方案的回归（26 个一级简码 + 形码/整句冒烟）
+- `zrm-rime_lite.test.yaml` —— 精简词典方案的同款回归
 - 2026-12-31 起两套方案还覆盖一级简码新值（`e/q/s`）、静态符号（`odh/osx/osesx/odz/otg/ooy`）与动态日期时间（`dqrq/dqxq/dqsj`）；二级简码维持原有范围回归。
 - 长句全双拼与缓冲行点改（2026-12-31 晚）：48 码 `woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru` 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；`hwyilqtilixtdeboui`→“华裔流体力学的博士”；`keyiuiuiuvujuurufa`→“可以事实水杉输入法”。用 MIRA 模拟 TSF 点击协议（`{Control+Alt+z}`+两位字符序号；`{Control+Alt+y}`+页内序号）覆盖：点“和”列 和/或…、点“似的”列 似的/死的…、按数字/鼠标点只改缓冲不上屏、空格提交修改后的整句（完整/精简均有断言）。奇数长末码简码见 `hlmzy/vshwm/veyhyekeyib`。
 - `tests/run-tests.sh` 固定优先使用仓库内 `.github/mira/mira-rime1.13.1-lua5.4`（SHA-256 `ff5ec014d031475a8bd7f83250c3c408dfd07ea294f3133caa3c2ed4617439af`）并校验哈希；上游 `latest` 为可变构建，2026-12-31 更新后候选顺序与旧断言不同，不再用于 CI。

@@ -24,9 +24,9 @@ foreach ($p in $pairs) {
   }
   Write-Host (($(if ($ok) { 'installed ' } else { 'FAILED    ' })) + $p.dst)
 }
-$help = Join-Path $src 'zrm2000-help.html'
+$help = Join-Path $src 'zrm-rime-help.html'
 if (Test-Path $help) {
-  try { Copy-Item $help (Join-Path $prog 'zrm2000-help.html') -Force -ErrorAction Stop; Write-Host 'help copied to program dir' } catch { Write-Host ('help copy failed: ' + $_.Exception.Message) }
+  try { Copy-Item $help (Join-Path $prog 'zrm-rime-help.html') -Force -ErrorAction Stop; Write-Host 'help copied to program dir' } catch { Write-Host ('help copy failed: ' + $_.Exception.Message) }
 }
 
 # 0.18.0 upgraded from 0.17.4: remove the old weasel-0.17.x install folder left behind

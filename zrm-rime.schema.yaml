@@ -1,7 +1,7 @@
 # Rime schema: 自然码Rime版 v2（标点优先）
 schema:
-  schema_id: zrm2000_lite
-  name: "自然码Rime版（精简词典）"
+  schema_id: zrm-rime
+  name: "自然码Rime版（完整词典）"
   version: "2009+v2"
   author:
     - 周志农（自然码发明人）
@@ -9,7 +9,6 @@ schema:
   description: |
     自然码Rime版 双拼 + 辅助码（自动字词句）
     官方码表 + 现代新词 + 词频权重
-    精简版：已去掉词频 < 1000 的多字词（单字全保留）
     双层提示行；Tab 后 , . 移光标，[ ] 翻页/切码
 
 switches:
@@ -94,14 +93,14 @@ speller:
   max_code_length: 80
 
 translator:
-  dictionary: zrm2000_lite
+  dictionary: zrm-rime
   enable_charset_filter: true
   enable_encoder: true
   enable_sentence: true
   encode_commit_history: true
   enable_completion: false
   enable_user_dict: true
-  user_dict: zrm2000_lite.userdb
+  user_dict: zrm-rime.userdb
   db_class: userdb
   max_phrase_length: 20
   initial_quality: 1.0

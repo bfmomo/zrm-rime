@@ -15,7 +15,7 @@
 -- 0.1.1: simple configuration
 -- 0.1.0: init
 
--- zrm2000 pin: 置顶（Ctrl+T）与 panacea 万灵药加词（新编码//旧编码）。
+-- zrm-rime pin: 置顶（Ctrl+T）与 panacea 万灵药加词（新编码//旧编码）。
 -- 改编自 rime-moran lib/lua/moran_pin.lua（author: kuroame, GPLv3）。
 -- 本地改动：配置命名空间 moran/pin → zrm/pin；LevelDb 名 moran_pin → zrm_pin；
 --          去掉 require("moran")，内置 str_is_chinese。

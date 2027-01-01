@@ -1,10 +1,19 @@
 ## 1.5.12（2026-12-31）— PrintScreen 截屏保留输入条；长句全双拼组句 + 缓冲行点击修改
 
+**同版本修订（2027-01-01 上午，仍为 1.5.12）— 文件与代码标识统一为 zrm-rime；工作目录迁至 zrm-rime**
+
+- 产品文件统一改名：`zrm-rime.schema.yaml`、`zrm-rime_lite.schema.yaml`、`zrm-rime_code.schema.yaml`、`zrm-rime_win7.schema.yaml`、`zrm-rime.dict.yaml`、`zrm-rime_lite.dict.yaml`、`zrm-rime-help.html`、`tests/zrm-rime.test.yaml`、`tests/zrm-rime_lite.test.yaml`、`tsf/src/zrm-rime-tsf.patch`；NSIS 脚本、staging、安装临时目录/日志名也同步改为 zrm-rime*。
+- schema 标识改为 `zrm-rime` / `zrm-rime_lite` / `zrm-rime_code` / `zrm-rime_win7`，用户词库名为 `zrm-rime*.userdb`；默认方案、测试夹具、安装脚本、源码帮助文件名、WinHTTP UA 标识与源码注释同步更新。
+- 工作目录迁至 `D:\workspace\zrm-rime`，发布仓目录为 `dist\zrm-rime`；构建/打包/校验脚本和文档路径同步更新。历史备份、旧发布包与外部上游仓库名 `vitszeng/rime-zrm2000` 保留原名。
+- 重新编译：WeaselServer.exe 1,324,032 B `1abb0527…`；weaselx64.dll 1,080,832 B `7d1ec811…`；weasel.dll 935,936 B `257f6d3c…`。功能不改。
+- 用户原有旧方案的用户词库文件不会被删除；新方案使用新的 `zrm-rime*.userdb`，历史调频不自动迁移。
+- 回归：固定 MIRA 完整 178 项、精简 199 项、规则套件全部通过；主包/Win7 包重打并拆包核对版本 1.5.12、无用户数据、新文件名/ID 生效；两平台发布资产与 Pages 更新。
+
 **同版本修订（2027-01-01 命名统一，仍为 1.5.12）— 自然码Rime版 / zrm-rime**
 
 - 按周老师要求统一命名：产品名统一为“自然码Rime版”；项目/仓库名与链接统一为 `zrm-rime`（GitHub、Gitee、GitHub Pages、帮助页/README/使用说明/安装说明/联网说明、version.json、方案显示名、更新检查地址与程序窗口标题）。
 - 仓库已改名：GitHub `bfmomo/zrm-rime`、Gitee `shenzewen-ts/zrm-rime`，GitHub Pages `https://bfmomo.github.io/zrm-rime/`；旧 GitHub 仓库链接 301 跳转新地址，Gitee 旧 API 仍可访问同一 release。
-- 方案显示名改为“自然码Rime版（完整词典）/（精简词典）/·官方编码”；Win7 包为“自然码Rime版（Win7）”。schema 标识（`zrm2000` / `zrm2000_lite`）、安装目录名、帮助文件名保持不变。
+- 方案显示名改为“自然码Rime版（完整词典）/（精简词典）/·官方编码”；Win7 包为“自然码Rime版（Win7）”。schema 标识与文件名已在 2027-01-01 上午随文件和代码统一改名为 zrm-rime 系列（见下）。
 - 同步更新安装脚本/更新源地址与 WeaselServer/TSF 内置窗口标题并重新编译（仅命名与地址变更，无功能改动）；当前发布不再提供旧名兼容别名安装包，新安装包文件名统一为 `zrm-rime-1.5.12-setup.exe`。
 
 **同版本修订（2027-01-01 凌晨，仍为 1.5.12）— 取消万灵药加词；恢复 / 顿号；精简词典缺词长句兜底**
@@ -33,14 +42,14 @@
   - 一级简码 26 字按 `10-1jm.txt` 校正：`e` 二→**而**、`q` 七→**去**、`s` 三→**四**；两本词典对应权重置顶，lua `zrm_one_code.lua` 同步，旧目标权重恢复原全码权重。
   - 二级简码：`cycz06-3w.txt` 去重 32,008 对、31,994 个字词、506 个代码（普通拼音首字母，zh/ch/sh 记作 z/c/s）；两本词典删除 159/157 条冲突旧 2 码别名，补入 31,551/31,555 组二级简码；精简词典额外补入 2,991 个原先缺失的低权重表内词。`zrm_abbrev.lua` 对 2 字词 + 2 码统一按二级简码处理。
   - 汉字符号：`13-hzfh.txt` 去重 2,922 对，其中 10 对为日期时间模板、2,912 对为静态符号；两本词典清理 1,803/1,786 条旧误码、补入 1,556/1,587 条静态符号；日期时间由新增 `lua/zrm_datetime.lua` 动态展开（`dqrq`/`dqxq`/`dqsj`），并在完整/精简/编码方案和 Win7 方案注册。`zrm_no_initials.lua` 放行非汉字/生肖/动态日期符号候选。
-- 回归：完整 `tests/zrm2000.test.yaml` 168 项、精简 `tests/zrm2000_lite.test.yaml` 189 项、`tests/zrm_single_priority_rules.test.yaml` 全部通过（MIRA 1.13.1/lua5.4，全新缓存；日志 `work/mira_codetable_full6.log`、`work/mira_codetable_lite6.log`、`work/mira_codetable_rules5.log`）。
+- 回归：完整 `tests/zrm-rime.test.yaml` 168 项、精简 `tests/zrm-rime_lite.test.yaml` 189 项、`tests/zrm_single_priority_rules.test.yaml` 全部通过（MIRA 1.13.1/lua5.4，全新缓存；日志 `work/mira_codetable_full6.log`、`work/mira_codetable_lite6.log`、`work/mira_codetable_rules5.log`）。
 - 两码纯简拼仍保留频度前 4 个的既有候选限额（否则同码词过多会把“曾/增”等单字挤出候选条）；完整表内词均在两本词典中，常用前 4 个以二级简码直达；三码 3 个、四码 2 个限额不变。
 
 ## 1.5.10（2026-12-30）— 木纹纸提示行、新图标、鼠标造词/调频、Tab 形码、奇数末码简码
 **安装器隐藏 PowerShell 控制台（2026-12-31 修订，仍为 1.5.10）**
 
 - 用户反馈新 Win11 笔记本安装时误点 PowerShell 窗口后卡住、部署未完成、无法输入。根因是 Windows 控制台“快速编辑/选择”被鼠标点中后会暂停脚本执行；此前 NSIS 用 `ExecWait` 启动可见 PowerShell。
-- `work/nsis/zrm2000.nsi` 与 `zrm2000-win7.nsi` 改用 `nsExec::ExecToLog` 隐藏执行 `setup.ps1` 并用 `Pop $0` 取退出码，输出进入安装器详情区；不再显示会被误点的 PowerShell 窗口。脚本 transcript 仍写入 `%TEMP%\zrm2000-setup-*.log` / `zrm2000-win7-setup-*.log`。两套 `.nsi` 保持 UTF-8 BOM，重新打主包与 Win7 包。
+- `work/nsis/zrm-rime.nsi` 与 `zrm-rime-win7.nsi` 改用 `nsExec::ExecToLog` 隐藏执行 `setup.ps1` 并用 `Pop $0` 取退出码，输出进入安装器详情区；不再显示会被误点的 PowerShell 窗口。脚本 transcript 仍写入 `%TEMP%\zrm-rime-setup-*.log` / `zrm-rime-win7-setup-*.log`。两套 `.nsi` 保持 UTF-8 BOM，重新打主包与 Win7 包。
 
 **Rime 时间戳修复（2026-12-31 凌晨修订，仍为 1.5.10）**
 
@@ -51,7 +60,7 @@
 **Win7 安装修复（2026-12-30 修订，仍为 1.5.10）**
 
 - 修 Win7 安装时首次弹出「方案选单设定」并列出注音、仓颉、嘸蝦米等全部官方方案的问题：0.14.3 官方安装器会执行 `WeaselDeployer.exe /install`，首次运行缺少 `customization` 字段时会弹出方案选单并阻塞安装。现在官方安装器启动前先写入带 `customization` 的最小用户配置，跳过该弹窗；随后清理官方方案并只保留自然码 Win7 方案。
-- 清理逻辑按 program data 中实际发现的官方方案名，一并把用户目录 `%APPDATA%\Rime` 里的官方残留移到 `_disabled`（保留 zrm2000*）。
+- 清理逻辑按 program data 中实际发现的官方方案名，一并把用户目录 `%APPDATA%\Rime` 里的官方残留移到 `_disabled`（保留 zrm-rime*）。
 
 **Win7 图标更新（2026-12-30 再次修订，仍为 1.5.10）**
 
@@ -61,7 +70,7 @@
 **Win11 主包安装修复（2026-12-30 最终修订，仍为 1.5.10）**
 
 - 修 Win11 上安装主包时，若 `System32`/`SysWOW64` 的旧 `weasel.dll` 正被 TSF 宿主机占用，`setup.ps1` 抛终止错误并 `exit=1`、NSIS 弹「安装脚本返回代码 1」的问题：TSF 替换改为先复制程序目录，系统目录替换用 try/catch 吞掉占用错误；重试 3 次仍失败则保留原文件并注册开机替换（开机脚本源指向持久的 Program Files 新文件，不再引用会被 NSIS 删除的临时解包目录）。Win7 安装包不受此问题影响，哈希不变。
-- 若仍出现其他原因导致的 `exit=1`，请把 `%TEMP%` 下最新的 `zrm2000-setup-*.log` 发回定位。
+- 若仍出现其他原因导致的 `exit=1`，请把 `%TEMP%` 下最新的 `zrm-rime-setup-*.log` 发回定位。
 
 **Win7 WinSparkle 修复（2026-12-30 最终修订，仍为 1.5.10）**
 
@@ -115,7 +124,7 @@
 - **词语优先**：切到词语优先后，2~4 码均不提前单字，仍保留自造/置顶/高频记忆词最多 3 个的保底前置，其余完全按 Rime 原始频度顺序。实测精简词典 `yijy` → 已经、一经、远程教育、意境、一惊、易经…（`镱`、`铱` 第16/17位）；`xdyy` → 相应、响应、现代远程教育、想赢、相映、相迎、新的一页、翔、详、鱶…。**2026-12-27 同版本再修订：2、3、4 码统一受这个开关控制**：单字优先=2~4 码均“保底前置→全部整码单字→其余原序”；词语优先=2~4 码均按 Rime 原频度（`de`→的、地、得、第二、德、底； `yijy`→已经、一经、远程教育…）；取消 3 码“至多5个单字先行”和 2 码“始终原序”的旧特例。1.5.7 的“完整匹配后末尾追加前两码单字”照旧只在末尾追加（两种模式都不提前）；`freq_first`（调频优先）仍整体透传、不受此开关影响。
 - **实现**：`lua/zrm_single_priority.lua` 把原先只作用于 n==4 的 `not ctx:get_option("four_phrase_first")` 分支改为 n==2~4 通用；单字优先一次收集全部整码单字先 yield，词语优先跳过；删除原 n==3 的“至多5单字”和 n==2 原序特例。`lua/zrm_settings_def.lua` 第4项标签由“四码单字/词语优先”改为“单字/词语优先”（开关名仍 `four_phrase_first` 以兼容已保存设置）；三套 schema 的 switches 不变。
 - **] 翻页到追加单字自动切码（同版本再修订）**：`lua/zrm_no_initials.lua` 的 `init` 新连 `update_notifier`：输入/光标不变、高亮从词变为追加单字、该候选 `span` 末端还在光标前且无已选段时，自动把 `ctx.caret_pos` 设到候选 `_end`——`wjdi` 翻页到“弯/丸…”后缓冲行立即成为 `wj di`。随后输入形码 `yy` → `wjyy di` 得 万应/顽/魭，按 `2` 得 `顽di`；余下 `di` 是下一组，敲 `uw` → `1 敌` → `1` 上屏“顽敌”。普通打字（input改变）不触发；已有已选段不触发；1.5.5 的 `select_notifier` 原样保留。
-- **ky 高频记忆词修正（2026-12-27）**：用户截图 `ky` 的“可以”仍第一——它是 `zrm2000_lite` 用户词库中 commit_count=185 的 user_table 高频自动记忆词，被单字优先的 top 保底提前。现单字优先时 user_table 不再进 top（显式自造/置顶词仍最多3个保底；词语优先仍保留旧 top）。纯规则加 ky 回归：单字优先 → 会、快、可以；词语优先 → 可以、会、快。
+- **ky 高频记忆词修正（2026-12-27）**：用户截图 `ky` 的“可以”仍第一——它是 `zrm-rime_lite` 用户词库中 commit_count=185 的 user_table 高频自动记忆词，被单字优先的 top 保底提前。现单字优先时 user_table 不再进 top（显式自造/置顶词仍最多3个保底；词语优先仍保留旧 top）。纯规则加 ky 回归：单字优先 → 会、快、可以；词语优先 → 可以、会、快。
 - **单字优先第2位保留一个高频/置顶词（2026-12-27 再调）**：用户反馈 vihv 全单字在前很好，但第2候选希望保留一个高频/置顶词。现在单字优先：第1候选是首个整码单字 → 第2候选从 top（自造/置顶/高频 user_table count>5）取第一个非单字词 → 其余整码单字 ← 其余候选原序；没有整码单字时仍按旧 top 最多3个保底。实测 ky → 会、可以、快；vihv → 稚、指挥、炽、植…（用户库 指挥 c=7；只会 c=2 不算）。置顶词测试也改为 #1 贼、#2 计算机📌，Ctrl+T 取消置顶先下移到第2候选。词语优先保持不变（原 top 最多3个）。
 - **验证**：MIRA 主测试 **293 PASS / 0 FAIL**（规则 1 + full 136 + lite 156）：纯 Lua 规则更新为整码单字全部优先的期望并新增 wjyy 回归；full / lite 的 yijy/xdyy/jmbj/jixx/wjyy 断言同步为“整码单字在前、普通词在后”的实际顺序；Ctrl+Shift+F3 第4项切换后词语优先、再切回单字优先的断言也更新。另在 lite 加 `paging_compose` 5 条：`wjdi]` 翻到追加单字时自动切成 `wj di`；`]yy` → 万应/顽/魭；`]yy2` → 顽di；`]yy2uw` → 1敌；`]yy2uw1` → 上屏“顽敌”。Win7 方案 schema 136 PASS，Win7+lite 156 PASS。
 ## 1.5.7（2026-12-25）— 2码及多码完整匹配后追加首字单字（逐字成词）；候选条纯简拼按码长限额
@@ -128,7 +137,7 @@
 - **现象**：1.5.4/1.5.5的Win7专用包在真实Win7上运行后仍显示原繁体托盘菜单、新排序/简拼修复均未生效，重启后不能切换中文。原因是1.5.4加入的简体界面/方案清理段位于TSF与Lua安装之前：其中使用了仅PowerShell 3.0+才支持的 `Get-ChildItem -File`，而Win7 SP1默认是PowerShell 2.0；在脚本 `$ErrorActionPreference='Stop'` 下该段一旦报错就跳到最外层catch，后面的TSF注册、28个Lua文件、配置复制和全新部署全被跳过。官方安装的旧服务/菜单仍在，故界面与功能都像没装。
 - **Win7安装脚本重写兼容**：简体界面与方案清理段全部改为PowerShell 2.0可用写法（`Get-ChildItem ... | Where-Object { -not $_.PSIsContainer }`，去掉PS3+表达式赋值等），并通过Windows PowerShell解析器及`-DryRun`演练。此段成为**非致命增强**：任何界面/清理异常只记WARNING，绝不再阻断TSF、Lua、配置等主安装。
 - **界面exe可靠替换**：`WeaselServer.exe` / `WeaselDeployer.exe`替换前循环停止残留进程，最多4轮重试、每轮SHA-256核对，必要时先把占用中的旧文件改名 `.zrm-old` 再写新文件，失败则还原旧文件。若连改名也被锁，自动把新exe暂存在安装目录 `zrm-ui-new` 并写入 `PendingFileRenameOperations`，由Windows下次启动时替换；状态记在 `%APPDATA%\zrm-win7-ui-status.txt`（`OK`或`SCHEDULED_REBOOT`）。
-- **可诊断、不假成功**：NSIS现检查setup.ps1退出码。退出码1显示红色“安装未完成”并保留 `%TEMP%\zrm2000-win7-setup-*.log`路径；退出码2显示“主程序/TSF/Lua已处理，但简体界面或方案整理未全部完成，请先重启再运行一次安装包”，不再静默装完假象。脚本仍使用官方0.14.3 x86引擎目录与已验证的简体x86文件，1.5.5的新Lua修复一并包含。
+- **可诊断、不假成功**：NSIS现检查setup.ps1退出码。退出码1显示红色“安装未完成”并保留 `%TEMP%\zrm-rime-win7-setup-*.log`路径；退出码2显示“主程序/TSF/Lua已处理，但简体界面或方案整理未全部完成，请先重启再运行一次安装包”，不再静默装完假象。脚本仍使用官方0.14.3 x86引擎目录与已验证的简体x86文件，1.5.5的新Lua修复一并包含。
 - 主包 `WeaselServer.exe` x64 重编为 ZRM_VERSION 1.5.6（1,395,200 B，SHA-256 `3b07098a8fa4be2b02e435dbe6ca03e615065e0f381eb8f6578511462fdcae20`）；Win7包继续简体化官方0.14.3 x86。保留1.5.5造词切分态隐藏简拼/顽不残留yy，1.5.4四码单字可见、Win7简体菜单、两版安装包禁带自造词。
 
 ## 1.5.5（2026-12-24）— 修复造词/切码中间态冒出三、四声母简拼；选中“顽”不再残留 yy
@@ -139,7 +148,7 @@
 
 ## 1.5.4（2026-12-24）— Win7四码单字可见；Win7方案选单只留目标方案并简体中文化；安装包禁带自造词
 - **修复 Win7 四码第一页没有单字候选**：1.5.2 恢复纯频度后，xdyy 的整码单字“翔/详/鱶”落到第11/13/14位，Win7 每屏5项时第一页只有相应、响应、现代远程教育、想赢、相映。1.5.4 在 `lua/zrm_single_priority.lua` 对四码改为有界补位：自造/置顶/高频记忆词最多3个仍最前；与它们合计占前3个优先位的是 Rime 原始序前若干普通候选；若其中整码单字不足2个，再把原始单字顺序最前的补到第4/5席；其余候选仍严格按原始频度。Win7/Win10、lite/full 实测一致：`xdyy` → 相应、响应、现代远程教育、**翔、详**、想赢、相映…；`yijy` → 已经、一经、远程教育、**镱、铱**、意境、一惊…；`jmbj` → 减半、界面布局、兼办、兼、贱…（原本已有单字在前，不动）；`jixx` → 机械、急、技协、鸡血…（不动）；`de` → 的、地、得、第二（两码原序不变）。不再把全部生僻单字提到高频词之前。
-- **Win7 只保留目标输入方案**：参考主包对 Weasel 0.18 的清理，Win7 `setup.ps1` 在官方 0.14.3 安装完成后把安装目录 `data` 里的注音、仓颉、地球拼音、明月/朙月等官方方案与缓存移入 `data\_disabled`，并清理 `%APPDATA%\Rime` 中旧版残留的官方方案文件；只保留「自然码Rime版（Win7）」。包内共享 `data/default.yaml` 的 `schema_list` 也只列 `zrm2000_win7`，标题改为简体“〔方案选单〕”。实验证 MIRA `zrm2000_win7` 全套通过。
+- **Win7 只保留目标输入方案**：参考主包对 Weasel 0.18 的清理，Win7 `setup.ps1` 在官方 0.14.3 安装完成后把安装目录 `data` 里的注音、仓颉、地球拼音、明月/朙月等官方方案与缓存移入 `data\_disabled`，并清理 `%APPDATA%\Rime` 中旧版残留的官方方案文件；只保留「自然码Rime版（Win7）」。包内共享 `data/default.yaml` 的 `schema_list` 也只列 `zrm-rime_win7`，标题改为简体“〔方案选单〕”。实验证 MIRA `zrm-rime_win7` 全套通过。
 - **Win7 界面强制简体中文**：官方 Weasel 0.14.3 的 `WeaselDeployer.exe` / `WeaselServer.exe` 内嵌字串实际全是繁体。两文件用同长度简体替换并校验资源/PE完整（不改引擎、协议、版本号、Win7兼容性），安装时覆盖到 Weasel 目录并核对 SHA-256；其它界面字串含“方案选单设定”“请勾选所需的输入方案”“获取更多输入方案”“用户词典管理”“设定字体”“输入法设定/用户词典管理/用户资料同步/检查新版本/重新部署”等及提示消息均已简体化。主包 WeaselServer x64 同时重编为 ZRM_VERSION 1.5.4（1,395,200 B，SHA-256 `241aefec359e7635191f51a70720a330d7ed0d1817720e71f69b208917afb9a2`）。
 - **两个安装包永久禁带自造词/用户数据**：新增打包前闸门 `work/_sanitize_payload.py`，`_mkfinal.cmd` 与 `_mkwin7.cmd` 每次先运行，清理并校验 stage2/stage7/stage 中的 `custom_phrase.txt`（人工自造/置顶词表）、`zrm_sanzi_initials.txt`（三字自造词记录）、`zrm_blacklist.txt`（删词记录）、`user.yaml`/`installation.yaml`/`user_dict.yaml`、`*.userdb*`/`*.ldb`/`*.snapshot`/日志及旧备份；NSIS 的 `File /r` 再加 `/x` 排除关键文件作双保险。setup 不再复制或覆盖 `custom_phrase.txt`，干净安装不带任何自造词；用户已有的个人词库/自造词留在本机不被删除。主包与Win7包均适用。
 
@@ -154,7 +163,7 @@
 ## 1.5.2（2026-12-23，2026-12-24 修订）— 高频词按 Rime 频度居首；显式词/高频记忆词保底前置；TSF 候选条修复
 - **Firefox/贴吧回帖时候选条消失（TSF 修复）**：Firefox 在较长/可滚动的 `contenteditable` 回帖框中编辑、删除或换行时，会对当前组字的 `GetTextExt` 返回 `S_OK`、零矩形且 `fClipped=TRUE`；旧 TSF 把刷新押在得到有效光标矩形后，导致已显示的候选窗停在旧内容，或者上屏后下一段输入完全不显示候选条（Rime 仍在吃掉按键组字，退格/滚回可见区又恢复）。现保留“同一输入上下文”的最后一次有效锚点：空/裁剪 extent 不再丢弃待发布 UI，候选条照常刷新/重新出现；焦点或文档切换时清掉缓存，拿到新 extent 后立即回到新光标位置。修复 `WeaselTSF/Composition.cpp`、`EditSession.cpp`、`ThreadMgrEventSink.cpp`、`WeaselTSF.cpp/.h`（`weasel` 仓库 commit `863ecbf`），重编 x64/x86 TSF 并随主包与 zip 更新。
 
-- **Win7 活动方案同步修复（双拼打不出简拼词）**：Win7 默认使用的是独立 `zrm2000_win7.schema.yaml`（不是 `zrm2000_lite.schema.yaml`），之前它没同步新版过滤器顺序，仍挂着旧 `append_single`：四码 `keyi` 只显示“可、课、克…”等追加单字，真正的词“可以”被挤后面。现已把 `work/sfx/stage7/zrm2000_win7.schema.yaml` 同步到新版：移除 `append_single`，过滤链改为 pin/blacklist/no_initials → single_priority → quick_hint（保留 Win7 专属删除词处理器和 userdb）。Mira 实测 Win7 方案：`keyi` → 可以、刻意、可疑、科一、可伊；`ky` → 可以、会、快…。
+- **Win7 活动方案同步修复（双拼打不出简拼词）**：Win7 默认使用的是独立 `zrm-rime_win7.schema.yaml`（不是 `zrm-rime_lite.schema.yaml`），之前它没同步新版过滤器顺序，仍挂着旧 `append_single`：四码 `keyi` 只显示“可、课、克…”等追加单字，真正的词“可以”被挤后面。现已把 `work/sfx/stage7/zrm-rime_win7.schema.yaml` 同步到新版：移除 `append_single`，过滤链改为 pin/blacklist/no_initials → single_priority → quick_hint（保留 Win7 专属删除词处理器和 userdb）。Mira 实测 Win7 方案：`keyi` → 可以、刻意、可疑、科一、可伊；`ky` → 可以、会、快…。
 - **Win7 输入条黑底修复**：Win7 专用包内置 Weasel 0.14.3，它不认新版 `color_format: argb`，`0xFFxxxxxx` 超过 int 范围导致颜色读取失败回退为 0（黑底）。`work/sfx/stage7/weasel.custom.yaml` 改为旧版支持的 24 位 COLORREF（`0x00BBGGRR`）：「自然码·清」浅绿底 `0xE4F1EA`、深色候选文字、深绿高亮恢复。主安装包（Weasel 0.18.0）仍用 ARGB 主题不受影响。
 - **2~4码自动记忆词按词频降级**：Rime 自动记忆词（`user_table`）的 `commit_count`（词频/提交次数）不大于 5 时，不再占自造词/置顶词/记忆词的前置位置，按普通词语的原始频度顺序处理；大于 5 的仍作为记忆词参与前置（最多3个）。显式自造三字词、置顶词不受影响。过滤链同步调整：仅 `user_table` 自动记忆词读取其 `Phrase.entry.commit_count`，`☯` 句子候选不再被误当记忆词前置。
 - **2/4码恢复 Rime 原始频度排序（2026-12-24 修订，解决贴吧反馈“低频字占首位”）**：此前按“单字优先”二次分组，把 Rime 已经算好的词频信号盖掉了。实测四码 `yijy`：Rime 原始首位是“已经”（权重 502755），旧过滤却把权重仅 39 的“镱”等生僻整码单字全搬到前面，导致“已经”排到第 11；`jmbj`：原始首位“减半”（47630），旧过滤后变成“兼、贱、賎、减半”。现在 2/4 码普通候选不再按字数分组，保留 Rime 原始频度顺序：新包 `yijy` 首位“已经”，`jmbj` 首位“减半”，`de` 第 4 位恢复“第二”，`xdyy` 首位“相应”，`jixx` 首位“机械”、第 2 位“急”。词条权重、分词、整句和 user_dict 学习效果都由 Rime 同一把尺子处理，不再靠手工训练才能让常见词排前。
@@ -169,7 +178,7 @@
 - **修复安装/升级 IPC exception（1.5.1 重打）**：已有 `weasel-0.18.0` 时跳过官方安装器，停旧服务后原地替换组件并部署，不再在重启前启动新服务；`WeaselServer.exe` 仍为 ZRM_VERSION 1.5.1。旧 0.17.4 需官方安装器时先检查旧 `weasel*.dll` 是否被程序占用，若占用则提示先重启、不要弹 boost IPC 异常；无占用才运行官方安装器。
 - `WeaselServer.exe` 重编：1,395,200 B，ZRM_VERSION 1.5.1，sha256 `1d07450de6922126687b1f023d3f0ffa5dbb88ca377a829003f5d934b0a5e65b`；主包/Win7 包/源码 zip 均更新到 1.5.1。
 - 版本说明、更新日志等删除测试用姓名，改用“示例词”等泛称。
-- **使用说明同步更新**：清理重复的旧章节，恢复「八、一级简码」；`使用说明.md`、`使用说明.html`、`zrm2000-help.html`（含程序目录/用户目录帮助）同步，补充删词全码删全、造词/全双拼与 1.5.1 安装后必须重启的说明，末尾新增「十、1.5.x 近期变更」。「五、相关链接」保留百度贴吧·自然码吧、永硕空间地址并全部改为可点击链接（6 个 `<a>`）。
+- **使用说明同步更新**：清理重复的旧章节，恢复「八、一级简码」；`使用说明.md`、`使用说明.html`、`zrm-rime-help.html`（含程序目录/用户目录帮助）同步，补充删词全码删全、造词/全双拼与 1.5.1 安装后必须重启的说明，末尾新增「十、1.5.x 近期变更」。「五、相关链接」保留百度贴吧·自然码吧、永硕空间地址并全部改为可点击链接（6 个 `<a>`）。
 
 ## 1.5.0 重打包（2026-12-23）— 修 Shift+Delete 删词模式 + 全码删全
 
@@ -183,7 +192,7 @@
 
 ## 1.5.0（2026-12-22）— 适配小狼毫 Weasel 0.18.0 / 造词形码残留修复 / 安装器清 0.17.4
 
-- 上游：`rime/weasel` 0.18.0（tag `4a21139`，之后 master 至 `e019e31`）。`zrm2000` 定制分支 6 个提交 rebase 到新基线，`git range-diff` 全部 `=`，无冲突。
+- 上游：`rime/weasel` 0.18.0（tag `4a21139`，之后 master 至 `e019e31`）。`zrm-rime` 定制分支 6 个提交 rebase 到新基线，`git range-diff` 全部 `=`，无冲突。
 - 重编 `weaselx64.dll` / `weasel.dll` / `WeaselServer.exe`：FileVersion 0.18.0.0；1,127,424 / 980,992 / 1,394,688 B，sha256 `5324dc02…` / `d2754f5a…` / `b1920788…`（WeaselServer 重编后 ZRM_VERSION 1.5.0）。
 - **修造词补完整形码后残留编码（示例词 cvuuqi）**：复现 `cvuuqi` → `2`（崔，光标自动到 uu 后）→ 打完 `du`（uudu）→ 选 淑。旧版 `zrm_no_initials` 在造词态把 `span==2` 的单字候选一律提到最前；而 `uudu` 的候选表里既有 `span=4` 的 淑(uudu)，也有只挂 `uu` 的 `span=2` 淑。旧逻辑把 span2 的 淑提到最前，选中它只吃掉 `uu`，剩下的 `du` 留在 `qi` 前 → 上行「示例词_」、下行 `du‸qi│1 都 2 读 …`，造词卡住。
   修：提前条件由 `span==2` 改为「完整覆盖当前活动段已敲编码」（活动段长度 alen：`uu`→2、`uud`→3、`uudu`→4）。修后 `cvuuqi2d` → 1 熟 2 淑；`cvuuqi2du` → preedit `崔uudu qi`、1 熟 2 淑；选 2(淑) 后剩下 `qi`；再 `d` → `示例qid` 1 奇 → 上屏「示例词」。
@@ -302,7 +311,7 @@
 
 ### 未发布（2026-12-20 20:30）：编码色/多余u/[ 退回 三小修
 
-- `weasel.custom.yaml` 预案 zrm2000 加 `hilited_label_color: 0xFFA8C8F0`（Weasel 真正读这个 key；`hilited_candidate_label_color` 它不认）。高亮时编码/序号浅蓝、候选字白，不再同色一片。
+- `weasel.custom.yaml` 预案 zrm-rime 加 `hilited_label_color: 0xFFA8C8F0`（Weasel 真正读这个 key；`hilited_candidate_label_color` 它不认）。高亮时编码/序号浅蓝、候选字白，不再同色一片。
 - `zrm_no_initials.lua` 6码单字重写 span 时同时 `cand.preedit = 前2码`：preedit 不再重复 u（cvuuqi → `cvuu qi`，点 . 高亮 崔 时也只显示 cv uuqi）。
 - `key_binder` bracketleft 改发 BackSpace（原 Left）：选崔进缓冲后按 [ 退回上一步的候选（cvuuqi 列表 1催熟 2崔…），不再把光标移进编码把编码顶到缓冲行。lite/full 两份 schema 同步；`jixx[` 变 preedit `jix`。
 - 测试 lite 83 + full 79 = **162 PASS / 0 FAIL**；AppData deploy + 重启 server PID 12652。截图 ui20261220e_*.png
@@ -354,7 +363,7 @@
 ## 1.3.0（2026-12-15）：借鉴 rime-moran 的 P0–P2（Win8.1+/Win7 同版同发）
 
 - **P0 自动测试**：新增 `tests/`（mira 引擎层回归，`tests/run-tests.sh` + GitHub Actions `.github/workflows/mira.yml`）。
-  覆盖 26 个一级简码、形码/词形码/整句、pin/万灵药加词等；`zrm2000` 与 `zrm2000_lite` 各 53 个 case（共 106 条断言）。
+  覆盖 26 个一级简码、形码/词形码/整句、pin/万灵药加词等；`zrm-rime` 与 `zrm-rime_lite` 各 53 个 case（共 106 条断言）。
 - **P1 八股文语法模型**：两个 schema 挂上 `grammar: {language: zh-hans-t-essay-bgw, collocation_max_length: 4, collocation_min_length: 3}`，
   同目录新增 `zh-hans-t-essay-bgw.gram`（40.9 MB，librime-octagram）。**没有开 `contextual_suggestions`**：实测它会把整句候选推到 6 码词前（lite 的 `uitibr` 由「实体」变「试题不人」），只用 grammar 参与整句解码后（另修复 `zrm_word_shape.lua` 的 char_shape 顺序不确定性，见 docs）106 PASS / 0 FAIL。
 - **P2 pin / 万灵药加词**：`lua/zrm_pin.lua`（自 rime-moran `moran_pin.lua` 移植，GPLv3，作者 kuroame）
@@ -384,7 +393,7 @@
 
 - **新增「词典组」**：默认精简版（词频 < 1000 的多字词剔除，单字全保留），完整版保留为另一方案。
   切换键 **Ctrl+Shift+F4**（原生方案选单）；原「设置菜单」移到 **Ctrl+Shift+F3**。
-- 语言栏菜单本地化（隐藏「参加讨论」、帮助打开本地 `zrm2000-help.html`），改为运行期删项，`.rc` 保持上游。
+- 语言栏菜单本地化（隐藏「参加讨论」、帮助打开本地 `zrm-rime-help.html`），改为运行期删项，`.rc` 保持上游。
 
 # 更新记录
 
@@ -414,10 +423,10 @@
 
 ## 1.1.0 — 2026-11-21
 
-- 菜单「帮助文档」改为打开随程序安装的 `zrm2000-help.html`：先找程序目录（WeaselRoot），再找 `%APPDATA%\Rime`，都没有才打开项目主页（不再使用 `%PUBLIC%\z.htm`）。
+- 菜单「帮助文档」改为打开随程序安装的 `zrm-rime-help.html`：先找程序目录（WeaselRoot），再找 `%APPDATA%\Rime`，都没有才打开项目主页（不再使用 `%PUBLIC%\z.htm`）。
 - 移除菜单「参加讨论」：原页面无内容，帮助文档内已有入口。
 - 菜单「检查新版本」改指向本项目的 Releases 页面（不再走小狼毫上游的更新源）。
-- 安装包新增 `version.json`、`zrm2000-help.html`、`tsf/`（自编译的 Weasel TSF），安装脚本一并处理帮助文件与 TSF（TSF 部分需要管理员）。
+- 安装包新增 `version.json`、`zrm-rime-help.html`、`tsf/`（自编译的 Weasel TSF），安装脚本一并处理帮助文件与 TSF（TSF 部分需要管理员）。
 - 修正 UIStyle 反序列化：本机 WeaselServer 的 UIStyle 是 0.16.x 的 69 字段版（无 vertical_right_to_left），此前按 0.17.4 字段表解析导致布局值整体错位（间距/边距/阴影全读错），现已逐字段对齐；这也是之前"改间距没反应"的根因。
 - 修正 `weasel.custom.yaml`：布局项必须放在 `style/layout/` 下，原来直接写在 `style:` 下被全部忽略。
 - 候选间距 `candidate_spacing` 定为 12（配合 `hilite_spacing` 6），候选词与下一个序号之间留白。
@@ -427,5 +436,5 @@
 - 安装脚本：lua 模块改为「先删目录再逐个复制」，避免重复安装变成 lua\\lua 导致 rime.lua 找不到模块（表现为只有编码、没有候选）。
 - 新增 `install.cmd` 启动器：用 `-ExecutionPolicy Bypass` 调 PowerShell 并解除下载阻止标记，双击即可安装（解决默认策略下 ".ps1 被禁"）。
 - 安装说明补充常见问题（脚本被禁、文件被阻止、UAC 取消、装完没变化）与 install.ps1 → install-tsf.ps1 的两步流程（UAC、备份位置、跳过与回退）。
-- 依 GPL-3.0 随包提供 TSF 的**对应源码**：`tsf/src/`（补丁 + 4 个改动文件 + 编译说明），Release 另附完整源码包 `zrm2000-tsf-src-1.1.0.zip`。
+- 依 GPL-3.0 随包提供 TSF 的**对应源码**：`tsf/src/`（补丁 + 4 个改动文件 + 编译说明），Release 另附完整源码包 `zrm-rime-tsf-src-1.1.0.zip`。
 - 帮助文档「网盘安装包」改为「网络空间下载地址」（https://bfmomo.ysepan.com/#/ml/1556397）。

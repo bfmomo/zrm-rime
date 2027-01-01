@@ -1,7 +1,7 @@
 config_version: '1.0'
 schema_list:
-  - schema: zrm2000
-  - schema: zrm2000_lite
+  - schema: zrm-rime
+  - schema: zrm-rime_lite
 recognizer:
   patterns: {}
 ascii_composer:

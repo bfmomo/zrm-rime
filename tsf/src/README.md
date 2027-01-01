@@ -26,7 +26,7 @@
 
 | 文件 | 改动 |
 |---|---|
-| `WeaselTSF/LanguageBar.cpp` | 帮助文档改为打开随程序安装的 `zrm2000-help.html`（程序目录 → 用户目录 → 项目主页）；语言栏两处菜单（`TrackPopupMenuEx` / `InitMenu`）运行期删除「参加讨论」；「检查新版本」转交 WeaselServer；`open()` 增加 `cmd /c start` 兜底 |
+| `WeaselTSF/LanguageBar.cpp` | 帮助文档改为打开随程序安装的 `zrm-rime-help.html`（程序目录 → 用户目录 → 项目主页）；语言栏两处菜单（`TrackPopupMenuEx` / `InitMenu`）运行期删除「参加讨论」；「检查新版本」转交 WeaselServer；`open()` 增加 `cmd /c start` 兜底 |
 | `WeaselTSF/EditSession.cpp` | 输入条编码末尾补一个空格（仅显示，避免 `ShiftStart` 光标偏移） |
 | `include/WeaselIPCData.h` | `Context` 增加 `mode`（进程内用，不序列化）；`UIStyle` 按 0.16.x 的 69 字段布局对齐 |
 
@@ -60,7 +60,7 @@
 
 ## 目录
 
-- `zrm2000-tsf.patch` — 相对基线 `e019e31` 的 unified diff（21 个文件，含 `WeaselServer.rc` 的二进制差异）
+- `zrm-rime-tsf.patch` — 相对基线 `e019e31` 的 unified diff（21 个文件，含 `WeaselServer.rc` 的二进制差异）
 - `files/` — 21 个改动后的完整文件（按仓库内路径摆放，可直接覆盖）
 - `build/` — 编译辅助：`rcshim/afxres.h`（无 MFC 时的资源 shim）、`boostshim/tss_shim.cpp`、`weasel.props.example`、`WeaselServer-build.md`
 - `tools/` — `patch_deployer_dialog.py`（Deployer 资源补丁）、`make_quanpin.py`、`quanpin.schema.yaml`
@@ -110,11 +110,11 @@
 
 工程的权威构建仍是 msbuild（与上游一致）。日常只重编服务端时，用：
 
-    D:\workspace\rea\zrm2000-intel\work\bld\build_server.cmd   # IPC + UI + IPCServer + RimeWithWeasel + WeaselServer
+    D:\workspace\zrm-rime\work\bld\build_server.cmd   # IPC + UI + IPCServer + RimeWithWeasel + WeaselServer
 
 改 TSF 时用：
 
-    D:\workspace\rea\zrm2000-intel\work\bld\build_tsf.cmd      # IPC/UI/TSF 的 x64 + x86
+    D:\workspace\zrm-rime\work\bld\build_tsf.cmd      # IPC/UI/TSF 的 x64 + x86
 
 两者都是 vcvars64 + 若干条 msbuild /p:BuildProjectReferences=false 的包装，产物统一落在 input\weasel\output\。
 

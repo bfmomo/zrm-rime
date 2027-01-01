@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# zrm2000 mira 测试入口（WSL / Linux）。
+# zrm-rime mira 测试入口（WSL / Linux）。
 # 用法: MIRA=/path/to/mira-rime1.13.1-lua5.4 bash tests/run-tests.sh
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 MIRA=${MIRA:-mira}

@@ -1,7 +1,7 @@
-# Rime dictionary: zrm2000 v2
+# Rime dictionary: zrm-rime v2
 # 官方码表 + 全部裸码别名 + 雾凇现代词 + 腾讯/搜狗新词（低权重）
 ---
-name: zrm2000_lite
+name: zrm-rime_lite
 version: "2009+v2"
 sort: by_weight
 columns:
