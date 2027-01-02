@@ -712,7 +712,7 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
   if (s_zrm_del_mode.find(ipc_id) != s_zrm_del_mode.end())
     weasel_context.aux.str = kZrmDelHint;
 
-  // 2026-12-27 周志农建议：提示行上的“调简/字简/词简”取消，只保留切形模式提示。
+  // 2026-12-27 按原自然码规则：提示行上的“调简/字简/词简”取消，只保留切形模式提示。
   if (rime_api->get_option(session_id, "shape_mode")) {
     weasel_context.mode = L"切形";
   }
@@ -1072,7 +1072,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
           break;
         }
       }
-      // 2026-12-27：调简/字简/词简提示取消（周志农建议）；只保留“切形”。
+      // 2026-12-27：调简/字简/词简提示取消（按原自然码规则）；只保留“切形”。
       if (rime_api->get_option(session_id, "shape_mode")) {
         body.append(L"ctx.mode=").append(escape_string(std::wstring(L"切形"))).append(L"\n");
       }

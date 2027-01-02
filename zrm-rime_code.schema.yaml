@@ -38,6 +38,7 @@ engine:
   processors:
     - ascii_composer
     - recognizer
+    - lua_processor@zrm_key_tracker
     - key_binder
     - speller
     - punctuator
@@ -54,7 +55,6 @@ engine:
     - punct_translator
     - table_translator@custom_phrase
     - table_translator
-    - lua_translator@datetime_translator
   filters:
     - simplifier
     - uniquifier

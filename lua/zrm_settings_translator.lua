@@ -1,5 +1,5 @@
 -- 设置菜单候选：settings_menu 开启时列出各开关当前值
--- 2026-12-27：原第1项与第4项合并为「排序」三态：字优先/词语优先/调频优先。
+-- 2027-01-01：「排序」两态：词优先（默认）/字优先；仅4码生效，优先项后按调频。
 local def = require("zrm_settings_def")
 
 local function current_state(it, ctx)

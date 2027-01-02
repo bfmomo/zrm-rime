@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 #include <vector>
@@ -7,7 +7,7 @@
 
 namespace weasel {
 
-enum TextAttributeType { NONE = 0, HIGHLIGHTED, LAST_TYPE };
+enum TextAttributeType { NONE = 0, HIGHLIGHTED, UNDERLINED, LAST_TYPE };
 
 struct TextRange {
   TextRange() : start(0), end(0), cursor(-1) {}

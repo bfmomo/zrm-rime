@@ -23,7 +23,7 @@ https://github.com/rime/weasel — 基线 `e019e31`（0.18.0 正式版之后的�
 5. `WeaselServer/WeaselServerApp.{h,cpp}`、`WeaselServer.cpp`、`include/WeaselUtility.h`、`resource.h`：移除 WinSparkle，改为 WinHTTP 手动「检查更新」（内置 Gitee 地址兜底）+ 每天自动检查开关/自动升级；`ZRM_VERSION`；`open_help()`；`mode` 传给 UI。
 6. `RimeWithWeasel/RimeWithWeasel.cpp`：`mode` 计算与传递；删词模式（Shift+Delete）与 `zrm_blacklist.txt`；`_ZrmBlacklistRestore`（重新造词复活）；`zrm_keys.log` 调试。
 7. `WeaselIPC/ContextUpdater.cpp`、`WeaselUI/{Layout.h,StandardLayout.cpp,StandardLayout.h,HorizontalLayout.cpp,WeaselPanel.cpp,WeaselPanel.h}`：编码行模式提示（字/调+简/繁、切形）与排版。
-8. `WeaselUI/WeaselUI.cpp`、`WeaselUI/d2d.cpp`：原自然码式双层提示行（上行缓冲/预览、下行 `编码│候选`）、无候选占位、上行 KaiTi +4pt。
+8. `WeaselUI/WeaselUI.cpp`、`WeaselUI/d2d.cpp`：原自然码式双层提示行（上行目标整句/当前目标词、下行 `编码│候选`；整句目标不进候选行）、无候选占位、上行 KaiTi +4pt。
 9. `WeaselUI/{WeaselPanel.h,WeaselPanel.cpp,WeaselUI.cpp,StandardLayout.cpp,HorizontalLayout.cpp}`、`WeaselTSF/{CandidateList.cpp,WeaselTSF.h}`：2026-12-31 缓冲行鼠标点击修改——点击上行预览文字发动作码 6（TSF 转 Ctrl+Alt+Z + 两位字符序号），编辑候选注释以 `\x01` 开头携带替换后的整句预览（提交时用整句不入候选栏），鼠标点编辑候选发动作码 7（转 Ctrl+Alt+Y + 页内序号）；TSF 本体仅更新缓冲句、最后空格/回车提交。
 
 ## 编译
@@ -32,12 +32,12 @@ https://github.com/rime/weasel — 基线 `e019e31`（0.18.0 正式版之后的�
 两者都需要 ATL 静态库 + Boost 1.84（thread/chrono/serialization 自编）。
 细节见 `tsf/src/README.md` 与 `tsf/src/build/WeaselServer-build.md`。
 
-## 本版（2026-12-31 1.5.12 正式版）
+## 本版（2027-01-02 1.5.13 正式版）
 
 | 文件 | 字节 | FileVersion | sha256 |
 |---|---|---|---|
-| weaselx64.dll | 1,080,832 | 0.18.0.0 | 6a502267caaf2da8ffab98630e07748770d2525bcf3c14172a386b9f2b4806da |
-| weasel.dll | 935,936 | 0.18.0.0 | 91cfd3d3d0cba5b24b5f1f0eef87604233e999b0ee4f0dda77112c300eb566e2 |
-| WeaselServer.exe | 1,281,024 | 0.18.0.0 | 765cf576e536f3701206a58363716ddff6f428dda68e2f15fbbb367cb0cd97db |
+| weaselx64.dll | 1,084,928 | 0.18.0.0 | 36850aaf1b660463efa7d5e32b68f1460c8183a70b53b7b292deba45793232f2 |
+| weasel.dll | 942,592 | 0.18.0.0 | 397770d661a1d4c9332ce5648ac9eb05614679ab5faf234351d73beb59584e0f |
+| WeaselServer.exe | 1,328,640 | 0.18.0.0 | 3944b6a2ac7a9788c0851ae6f4e38161fb38f29dee25b6ae0e47661be03337a3 |
 
-`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.12`（自然码包版本，与上游版本独立）；自动升级安装包文件名改为 `zrm-rime-<版本>-setup.exe`。
+`WeaselServer.exe` 内嵌 ZRM_VERSION 为 `1.5.13`（自然码包版本，与上游版本独立）；自动升级安装包文件名改为 `zrm-rime-<版本>-setup.exe`。

@@ -445,7 +445,7 @@ void WeaselTSF::_HandleMouseHoverEvent(const size_t index) {
   }
 }
 
-// 2026-12-27 (周志农建议): Shift+左键置顶 / Shift+右键撤销置顶。
+// 2026-12-27 (按原自然码规则): Shift+左键置顶 / Shift+右键撤销置顶。
 // WeaselPanel 把 sel 的最高 3 位当作动作码传入（不改 UICallback 签名）：
 //   1=置顶 2=撤销置顶 3=升频 4=降频 5=右键造词。
 // 做法：先把该候选高亮成选中项，再向 server 发对应按键，由 Lua 层处理。

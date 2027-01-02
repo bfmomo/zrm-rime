@@ -1,0 +1,42 @@
+schema: zrm-rime
+source_dir: ..
+script: |
+  -- 删词屏蔽表回归（2027-01-01）：blacklist 过滤器之后还会自行合成候选的生成器
+  -- （single_priority 的三字整码回填/末尾追加单字、zrm_buffer 的整句合成）也必须
+  -- 遵守 zrm_blacklist.txt。夹具：tests/fixture/blacklist/Rime/zrm_blacklist.txt，
+  -- 以及 SANZI 词条 zrm 紫冉吗/自然码、cuq 崔孰奇/崔梳奇（run-tests.sh 临时放入 source_dir）。
+  function eq(a,b) print('Left  = '..tostring(a)); print('Right = '..tostring(b)); return a == b end
+  function has(text)
+    for _, c in ipairs(cand) do if c.text == text then return true end end
+    local shown = {}
+    for i = 1, math.min(#cand, 15) do shown[#shown + 1] = i .. ':' .. cand[i].text end
+    print('MISSING '..text..' cand='..table.concat(shown, ' | '))
+    return false
+  end
+deploy:
+  blacklist_filtered_generators:
+    tests:
+      # 三字整码回填：黑名单里的 紫冉吗 不得由 zrm_single_priority 回填置顶，同表未删的 自然码 仍出现
+      - send: zirjma
+        assert: not has("紫冉吗") and has("自然码")
+      - send: cvuuqi
+        assert: not has("崔孰奇") and has("崔梳奇")
+      # 三声母 sanzi 路径：崔孰奇 被全码行 * 屏蔽，未删的 崔梳奇 仍在
+      - send: cuq
+        assert: not has("崔孰奇") and has("崔梳奇")
+      # 末尾追加的前两码单字：删掉的单字不得被 append_prefix_singles 又追加回来
+      - send: zi
+        assert: not has("紫")
+      # zrm_buffer 自行合成的整句：删掉后不得重新生成；普通词仍可作为回落候选
+      - send: keyiuiuiuvujuurufa
+        assert: not has("可以事实水杉输入法") and has("可以实施") and ((cand[1].comment or ""):find("可以事实水杉输入法", 1, true) == nil)
+      - send: hwyilqtilixtdeboui
+        assert: not has("华裔流体力学的博士") and has("华裔") and ((cand[1].comment or ""):find("华裔流体力学的博士", 1, true) == nil)
+      # 2027-01-01 P0：五码奇数长码（2n−1 末码简码）在真实黑名单下不能截断为前缀词。
+      # vshwm 的前 8 个高频尾字（没/吗/么/买/忙/名/每/米）全被屏蔽时，仍要顺延到下一个
+      # 未被屏蔽的 m 声母单字（门）组成整串五码候选 中华门，不能只剩 2 字 中华。
+      - send: vshwm
+        assert: has("中华门") and not has("中华没") and not has("中华吗") and not has("中华么") and not has("中华买") and not has("中华忙") and not has("中华名") and not has("中华每") and not has("中华米")
+      # 黑名单顺延：hlmzy 的还没一被屏蔽后，须找到下一个未屏蔽的 y 尾字组成整串五码候选。
+      - send: hlmzy
+        assert: not has("还没一") and has("还没有")

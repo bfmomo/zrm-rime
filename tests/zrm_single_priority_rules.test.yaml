@@ -1,11 +1,11 @@
 schema: zrm-rime_lite
 source_dir: ..
 script: |
-  -- zrm_single_priority 纯 Lua 规则回归：不依赖真实 userdb，可直接构造自动记忆词频。
-  -- 1.5.7 纯简拼候选限额：2码4 / 3码3 / 4码2（候选条按频度取前 N 个，见 zrm_no_initials）。
+  -- zrm_single_priority 纯 Lua 规则回归（2027-01-01 两态版）：
+  --   4码：词优先（默认，word_first=false）：置顶词最高优先；非置顶候选取前2个双字词排前，剩余按 Rime 原序。
+  --   4码：字优先（word_first=true）：置顶词最高优先；非置顶候选取前2个全码匹配单字（zrm_hint 标准全码）排前，剩余按 Rime 原序。
+  --   2/3码固定二/三码简拼规则；>4码原样透传；末尾追加前两码单字照旧。
   package.path = "./lua/?.lua;" .. package.path
-  -- 2026-12-27：单字优先改用 zrm_hint 标准全码前缀。纯规则用假 hint 让测试字按输入码作为标准；
-  -- 特例可给候选加 nonstandard=true（或真实 zrm_hint 中不匹配的 兼/炽/会）。
   local real_hint = require("zrm_hint")
   local fake_hint = setmetatable({}, { __index = real_hint })
   package.loaded["zrm_hint"] = fake_hint
@@ -29,7 +29,6 @@ script: |
     return v
   end
 
-  -- opts 模拟 Rime 的 ctx:get_option；未给的开关一律 false（即默认“单字优先”）。
   local function run_order(input, cands, opts)
     for _, v in ipairs(cands) do
       if utf8.len(v.text) == 1 and not v.nonstandard then fake_hint[v.text] = input end
@@ -53,156 +52,82 @@ script: |
     return table.concat(out, ",")
   end
 
-  local function order(input, cands)
-    return run_order(input, cands, nil)
-  end
+  local function order(input, cands) return run_order(input, cands, nil) end
+  local function char_order(input, cands) return run_order(input, cands, { word_first = true }) end
+  local function word_order(input, cands) return run_order(input, cands, { word_first = false }) end
 
-  local function order_freq(input, cands)
-    return run_order(input, cands, { freq_first = true })
-  end
-
-  -- 四码单字优先（2026-12-26 修订）：保底前置之后，全部整码单字按原频度排在所有普通词前。
-  local got_yj = order("yijy", {
-    c("已经", "table", "", 1.00502755), c("一经", "table", "", 1.00149765),
-    c("远程教育", "table", "", 1.00113715), c("意境", "table", "", 1.00100315),
-    c("镱", "table", "", 1.00000039), c("铱", "table", "", 1.00000026),
+  -- 1) 默认（无 options）即词优先：第1候选原为单字，仍有双字词时把前两个双字词提到最前，其余保持原序。
+  local got_word = order("abcd", {
+    c("甲", "table"), c("词一", "table"), c("乙", "table"),
+    c("词二", "table"), c("丙", "table"), c("词三", "table"),
   })
-  assert(got_yj == "镱,铱,已经,一经,远程教育,意境", "yijy all singles first: " .. got_yj)
-
-  -- 四码单字优先：原本排在后面的整码单字 兼/贱/賎 也按原序统一提到所有普通词之前。
-  local got_jm = order("jmbj", {
-    c("减半", "table", "", 1.00047630), c("界面布局", "table", "", 1.00004665),
-    c("兼办", "table", "", 1.00003585), nonstd(c("兼", "table", "", 1.00003049)),
-    c("贱", "table", "", 1.00002026), nonstd(c("賎", "table", "", 1.00000005)),
+  assert(got_word == "词一,词二,甲,乙,丙,词三", "word priority: top2 double words, rest original: " .. got_word)
+  assert(word_order("abcd", { c("甲", "table"), c("词一", "table"), c("乙", "table"), c("词二", "table") }) == "词一,词二,甲,乙", "explicit word_first=false same as default")
+  -- 第1候选本来就是双字词，也要补第2个双字词到第2位（前两候选为双字词）
+  local got_word2 = order("abcd", { c("词一", "table"), c("甲", "table"), c("乙", "table"), c("词二", "table"), c("词三", "table") })
+  assert(got_word2 == "词一,词二,甲,乙,词三", "first already double word -> promote second double word: " .. got_word2)
+  -- 只有 1 个双字词：放第1位，其余原序；没有双字词：完全原序
+  assert(order("abcd", { c("甲", "table"), c("词一", "table"), c("乙", "table") }) == "词一,甲,乙", "one double word -> top1")
+  assert(order("abcd", { c("甲", "table"), c("乙", "table"), c("丙", "table") }) == "甲,乙,丙", "no double word -> original order")
+  -- 置顶词永远最前（置顶词不是双字词时，双字词排在其后；置顶词本身是双字词时占一个双字词名额）
+  local got_pin_word = order("abcd", {
+    c("置顶词", "pinned", " 📌 "), c("甲", "table"), c("词一", "table"),
+    c("乙", "table"), c("词二", "table"), c("词三", "table"),
   })
-  assert(got_jm == "贱,减半,界面布局,兼办,兼,賎", "jmbj only standard singles first; nonstandard follows word order: " .. got_jm)
+  assert(got_pin_word == "置顶词,词一,词二,甲,乙,词三", "pinned first + top2 double words: " .. got_pin_word)
+  assert(order("abcd", { c("置顶", "pinned", " 📌 "), c("词一", "table"), c("词二", "table"), c("词三", "table") }) == "置顶,词一,词二,词三", "pinned double word counts toward top2")
 
-  -- 四码单字优先：已有单字自然在前（急第2）也要提到所有普通词之前。
-  local got_jx = order("jixx", {
-    c("机械", "table"), c("急", "table"), c("技协", "table"), c("鸡血", "table"),
+  -- 2) 字优先：前两候选为全码匹配（zrm_hint==输入码）的单字，其余保持 Rime 原序（词仍可在后续单字前）
+  local got_char = char_order("abcd", {
+    c("词一", "table"), c("甲", "table"), c("词二", "table"), c("乙", "table"), c("丙", "table"),
   })
-  assert(got_jx == "急,机械,技协,鸡血", "jixx all singles first: " .. got_jx)
-
-  -- 2026-12-27：单字优先第1位是整码单字，第2位保留一个置顶词；其余置顶词/单字/词按原序。
-  local got_pin_single = order("abcd", {
-    c("置顶一", "pinned"), c("置顶二", "pinned"), c("置顶三", "pinned"),
-    c("普通甲", "table"), c("甲", "table"), c("普通乙", "table"),
-    c("乙", "table"), c("丙", "table"),
+  assert(got_char == "甲,乙,词一,词二,丙", "char priority: top2 standard singles then original order: " .. got_char)
+  -- 非标准/容错单字（如 兼=jmbj 而 zrm_hint 是 jmbd）不算全码匹配单字，留在原序；只有 1 个标准单字时只提 1 个
+  local got_char_jm = char_order("jmbj", {
+    c("减半", "table"), c("界面布局", "table"), c("兼办", "table"),
+    nonstd(c("兼", "table")), c("贱", "table"), nonstd(c("賎", "table")),
   })
-  assert(got_pin_single == "甲,置顶一,乙,丙,置顶二,置顶三,普通甲,普通乙", "pinned: #1 single, #2 one pinned word: " .. got_pin_single)
-
-
-  -- 2026-12-27 晚 第二轮修订：单字候选 >=2 → 第一条简拼词放第3位。ky 的 可以 从 #1 → #3。
-  local ky_cands = {
-    c("可以", "user_table", " ☯ ", 1.8, 185), c("会", "table"), c("快", "table"),
-  }
-  local got_ky_single = order("ky", ky_cands)
-  assert(got_ky_single == "会,快,可以", "ky abbrev word moved to #3: " .. got_ky_single)
-  local got_ky_phrase = run_order("ky", ky_cands, { four_phrase_first = true })
-  assert(got_ky_phrase == "会,快,可以", "ky depends only on the new rule (options ignored): " .. got_ky_phrase)
-
-  -- 用户截图 vihv：“指挥”是 user_table c=7 高频词。单字优先应为 #1 稚、#2 指挥、其余单字..
-  local got_vihv = order("vihv", {
-    c("稚", "table"), c("炽", "table"), c("植", "table"), c("指挥", "user_table", " ☯ ", 1.2, 7),
-    c("只会", "table"), c("智慧", "table"), c("知会", "table"),
+  assert(got_char_jm == "贱,减半,界面布局,兼办,兼,賎", "char priority only standard full-code single: " .. got_char_jm)
+  local got_char_pin = char_order("abcd", {
+    c("置顶词", "pinned", " 📌 "), c("甲", "table"), c("词一", "table"), c("乙", "table"), c("丙", "table"),
   })
-  assert(got_vihv == "稚,指挥,炽,植,只会,智慧,知会", "vihv #1 single #2 highfreq word: " .. got_vihv)
+  assert(got_char_pin == "置顶词,甲,乙,词一,丙", "char priority pinned first then top2 singles: " .. got_char_pin)
 
-  -- 2026-12-27 晚：2 码取消三态；原序第一条纯简拼词 第二 前面有单字 → 插到第3位，其余原序不动。
-  local got_de = order("de", {
-    c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
-    c("德", "table"), c("底", "table"),
-  })
+  -- 3) 2/3 码固定规则：不受两态开关影响（与选项无关）
+  local ky_cands = { c("可以", "user_table", " ☯ ", 1.8, 185), c("会", "table"), c("快", "table") }
+  assert(order("ky", ky_cands) == "会,快,可以", "2code fixed rule default")
+  assert(char_order("ky", ky_cands) == "会,快,可以", "2code ignores char/word option")
+
+  -- 3b) 2027-01-02 晚 3：两码时若候选 1 不是单字且候选区存在单字，前 2 个单字提到 1/2 位，其余非单字顺延至第 3 位及之后（其余相对顺序不变）。
+  local got_ms = order("ms", { c("夫人", "table"), c("没", "table"), c("吗", "table"), c("么", "table") })
+  assert(got_ms == "没,吗,夫人,么", "2code first2 singles before non-single: " .. got_ms)
+  local got_yd = order("yd", { c("一定", "table"), c("一", "table"), c("有", "table"), c("也", "table") })
+  assert(got_yd == "一,有,一定,也", "2code yd singles first: " .. got_yd)
+  local got_id = order("id", { c("身份", "table"), c("创", "table"), c("程度", "table"), c("窗", "table"), c("床", "table") })
+  assert(got_id == "创,窗,身份,程度,床", "2code id leading non-singles go after 2 singles: " .. got_id)
+  local got_ok = order("ok", { c("确认", "table"), c("㏎", "table") })
+  assert(got_ok == "确认,㏎", "non-Han single symbol does not trigger 2code rule: " .. got_ok)
+
+  local got_de = order("de", { c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"), c("德", "table"), c("底", "table") })
   assert(got_de == "的,地,第二,得,德,底", "2code abbrev word to #3: " .. got_de)
+  assert(order("de", { c("第二", "table"), c("的", "table") }) == "的,第二", "1 single -> abbrev word at #2")
+  assert(order("de", { c("词甲", "table"), c("第二", "table"), c("词乙", "table") }) == "第二,词甲,词乙", "0 singles -> abbrev word moves to #1")
+  local got_3 = order("jiy", { c("期", "table"), c("记", "table"), c("鸡", "table"), c("检察院", "table") })
+  assert(got_3 == "期,记,检察院,鸡", "3code abbrev word inserted at #3: " .. got_3)
+  local cands3 = { c("词一", "table"), c("甲", "table"), c("乙", "table"), c("丙", "table") }
+  assert(order("abc", cands3) == "词一,甲,乙,丙" and char_order("abc", cands3) == "词一,甲,乙,丙", "3code ignores mode options")
 
-  -- 目标位次 = 1 + min(2, 单字候选总数)：只有 1 个单字→第2位；一个单字都没有→往前调第1位。
-  local got_de_one = order("de", { c("第二", "table"), c("的", "table") })
-  assert(got_de_one == "的,第二", "1 single -> abbrev word at #2: " .. got_de_one)
-  local got_de_zero = order("de", { c("词甲", "table"), c("第二", "table"), c("词乙", "table") })
-  assert(got_de_zero == "第二,词甲,词乙", "0 singles -> abbrev word moves to #1: " .. got_de_zero)
+  -- 4) >4 码原样透传（两态只作用于 4 码）；这里纯 Lua 无 composition，末尾追加单字会自动跳过
+  local long_cands = { c("长词甲", "table"), c("甲", "table"), c("长词乙", "table") }
+  assert(order("abcde", long_cands) == "长词甲,甲,长词乙" and char_order("abcde", long_cands) == "长词甲,甲,长词乙", ">4 code passthrough")
 
-  -- 没有整码单字时仍按旧 top 保底（高记/置顶/自造最多3个）。
-  local got_top = order("abcd", {
-    c("普通甲", "table"), c("普通乙", "table"),
-    c("高记", "user_table", " ☯ ", 1.60, 6),
-    c("普通丙", "table"),
-    c("置顶", "pinned", " 📌 ", 1.0),
-    c("低记", "user_table", " ☯ ", 1.53, 5),
-    c("自造", "user_phrase", "", math.huge),
-    c("其余", "table"),
-  })
-  assert(got_top == "高记,置顶,自造,普通甲,普通乙,普通丙,低记,其余", "no singles: old top still works: " .. got_top)
-
-  -- 整句（sentence/☯）不是自动记忆词；普通 count<=5 的词按原始位置参与，不插队。
-  local got_sentence = order("abcd", {
-    c("低记", "user_table", " ☯ ", 1.53, 5),
-    c("贼", "table"), c("蠈", "table"), c("早在", "table"),
-    c("在在在在", "sentence", " ☯ ", 0.0),
-  })
-  assert(got_sentence == "贼,蠈,低记,早在,在在在在", "sentence/all singles first: " .. got_sentence)
-
-  -- 调频优先模式完全透传（即使有高频记忆词也不改 Rime 给的顺序）。
-  local got_freq = order_freq("abcd", {
-    c("甲", "table"), c("高记", "user_table", " ☯ ", 1.60, 6), c("乙", "table"),
-  })
-  assert(got_freq == "甲,高记,乙", "freq_first passthrough: " .. got_freq)
-
-  -- 2026-12-26 1.5.8 修订：four_phrase_first = false（默认，单字优先）= 保底前置后全部整码单字先；
-  -- 置 true（词语优先）时四码不提前单字，回到“保底前置词 + Rime 原始频度顺序”。
-  local got_yj_phrase = run_order("yijy", {
-    c("已经", "table", "", 1.00502755), c("一经", "table", "", 1.00149765),
-    c("远程教育", "table", "", 1.00113715), c("意境", "table", "", 1.00100315),
-    c("镱", "table", "", 1.00000039), c("铱", "table", "", 1.00000026),
-  }, { four_phrase_first = true })
-  assert(got_yj_phrase == "已经,一经,远程教育,意境,镱,铱", "yijy phrase priority: " .. got_yj_phrase)
-
-  -- 词语优先仍保留自造/置顶/高频记忆词最多3个的保底前置；只是不再补单字。
-  local got_pin_phrase = run_order("abcd", {
-    c("置顶一", "pinned"), c("置顶二", "pinned"), c("置顶三", "pinned"),
-    c("普通甲", "table"), c("甲", "table"), c("普通乙", "table"),
-    c("乙", "table"), c("丙", "table"),
-  }, { four_phrase_first = true })
-  assert(got_pin_phrase == "置顶一,置顶二,置顶三,普通甲,甲,普通乙,乙,丙", "pinned + phrase priority: " .. got_pin_phrase)
-
-  -- 2026-12-27 晚：二/三码取消三态开关。3 码合成候选里没有纯简拼词 → 三档一律原序。
-  local cands3 = {
-    c("词一", "table"), c("甲", "table"), c("乙", "table"), c("丙", "table"),
-    c("丁", "table"), c("戊", "table"), c("己", "table"),
-  }
-  local got_3_single = order("abc", cands3)
-  assert(got_3_single == "词一,甲,乙,丙,丁,戊,己", "3code ignores word_first: " .. got_3_single)
-  local got_3_phrase = run_order("abc", cands3, { four_phrase_first = true })
-  assert(got_3_phrase == "词一,甲,乙,丙,丁,戊,己", "3code ignores four_phrase_first: " .. got_3_phrase)
-
-  -- 3 码纯简拼词（真词 检察院，jiy）：原序第4、前面有单字 → 插到第3位。
-  local got_3_jiy = order("jiy", { c("期", "table"), c("记", "table"), c("鸡", "table"), c("检察院", "table") })
-  assert(got_3_jiy == "期,记,检察院,鸡", "3code abbrev word inserted at #3: " .. got_3_jiy)
-
-  local got_de_phrase = run_order("de", {
-    c("的", "table"), c("地", "table"), c("得", "table"), c("第二", "table"),
-    c("德", "table"), c("底", "table"),
-  }, { four_phrase_first = true })
-  assert(got_de_phrase == "的,地,第二,得,德,底", "2code ignores four_phrase_first (same as order): " .. got_de_phrase)
-
-  -- 用户截图回归 wjyy：旧有界补位会让 3 个普通词(武警医院/外接音源/万应)排在“顽”前面；
-  -- 修订后单字优先必须先出 顽、魭、玩、万、完、晚，再出那 3 个词；词语优先保持用户原序。
-  local wjyy = {
-    c("武警医院", "table"), c("外接音源", "table"), c("万应", "table"),
-    c("顽", "table"), c("魭", "table"), c("玩", "table"), c("万", "table"),
-    c("完", "table"), c("晚", "table"),
-  }
-  local got_wjyy_single = run_order("wjyy", wjyy, nil)
-  assert(got_wjyy_single == "顽,魭,玩,万,完,晚,武警医院,外接音源,万应", "wjyy all singles first: " .. got_wjyy_single)
-  local got_wjyy_phrase = run_order("wjyy", wjyy, { four_phrase_first = true })
-  assert(got_wjyy_phrase == "武警医院,外接音源,万应,顽,魭,玩,万,完,晚", "wjyy phrase priority: " .. got_wjyy_phrase)
-
-  -- 2026-12-27：原开关1+4合并为三态「排序」组：字优先 / 词语优先 / 调频优先。
+  -- 5) 设置菜单两态定义
   local sdef = dofile("lua/zrm_settings_def.lua")
-  assert(#sdef == 3, "settings menu now 3 items")
+  assert(#sdef == 3, "settings menu 3 items")
   local sort = sdef[1]
-  assert(sort.label == "排序" and #sort.states == 3 and sort.states[1] == "字优先" and sort.states[2] == "词语优先" and sort.states[3] == "调频优先", "three-state sort labels")
-  assert(sort.group[1] == "word_first" and sort.group[2] == "four_phrase_first" and sort.group[3] == "freq_first", "three-state option names")
-  assert(sdef[2].name == "charset_trad" and sdef[3].name == "simplification", "remaining menu items shift to 2/3")
+  assert(sort.label == "排序" and sort.name == "word_first" and sort.off == "词优先" and sort.on == "字优先", "single two-state switch labels")
+  assert(sort.group == nil and sort.states == nil, "merged single switch, no radio group")
+  assert(sdef[2].name == "charset_trad" and sdef[3].name == "simplification", "remaining menu items")
 
   _G.yield = old_yield
   function learned_rule_tests_passed() return true end

@@ -4,3 +4,4 @@ patch:
     # - schema: zrm-rime_code   # 需要官方 ,/. 编码时再启用
   menu/page_size: 9
   switcher/caption: "〔方案选单〕"
+  switcher/fold_options: false   # 2027-01-01：开关逐项显示，F4 第7项是词优先/字优先单开关，不折叠进第2项

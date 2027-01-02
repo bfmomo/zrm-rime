@@ -5,6 +5,7 @@
 local abbrev = require("zrm_abbrev")
 local hint = require("zrm_hint")
 local word_shape_state = require("zrm_word_shape_state")
+local blacklist = require("zrm_blacklist_store")
 
 -- 2026-12-31：汉字符号表 / 动态日期候选含非汉字（或整串生肖），不按双拼词长规则过滤。
 local function is_symbol_like(text)
@@ -20,17 +21,7 @@ local mem = nil
 -- 某些用户词库状态下 Rime 不生成整句 2n−1 候选；这里用前 n−1 码最佳多字词 +
 -- 末字母作为简码能匹配的所有单字（码表 code=字母 的单字，按词频/词库顺序，最多前几个）自动拼句。
 local function odd_tail_blacklisted(typed, text)
-  local appdata = os.getenv("APPDATA")
-  if not appdata or appdata == "" then return false end
-  local f = io.open(appdata .. "\\Rime\\zrm_blacklist.txt", "r")
-  if not f then f = io.open(appdata .. "/Rime/zrm_blacklist.txt", "r") end
-  if not f then return false end
-  local hit = false
-  for line in f:lines() do
-    if line == typed .. "\t" .. text or line == "*\t" .. text then hit = true; break end
-  end
-  f:close()
-  return hit
+  return blacklist.is_blocked(typed, text)
 end
 local function synth_odd_tail(typed, env, seen)
   local n = #typed
@@ -38,13 +29,16 @@ local function synth_odd_tail(typed, env, seen)
   if not mem then mem = Memory(env.engine, env.engine.schema) end
   local pre = typed:sub(1, n - 1)
   if #pre < 2 then return {} end
-  -- 末字母按简码匹配所有单字（词库 code=该字母 的单字，按查找顺序取前 8 个）
+  -- 末字母按简码匹配所有单字（词库 code=该字母 的单字，按查找顺序/频度序）。
+  -- 2027-01-01 P0：不能只取前 8 个——前 8 个都被用户删词黑名单屏蔽时（如 vshwm
+  -- 的 中华没/吗/么/买/忙/名/每/米），必须继续往后找第一个未被屏蔽的尾字，
+  -- 否则五码等奇数长码只剩前缀词“中华”，出现五码截断。单字母单字总数很少
+  -- （词典最多 26 个），这里全部取出后按黑名单顺延。
   local tails = {}
   if mem:dict_lookup(last, false, 100) then
     for e in mem:iter_dict() do
       local tx = e.text or ""
       if utf8.len(tx) == 1 then tails[#tails + 1] = tx end
-      if #tails >= 8 then break end
     end
   end
   if #tails == 0 then return {} end
@@ -93,7 +87,8 @@ local function fallback(typed, env)
     if not mem:dict_lookup(code, false, 200) then return false end
     local found = false
     for e in mem:iter_dict() do
-      if utf8.len(e.text or "") == 1 then
+      local tx = e.text or ""
+      if utf8.len(tx) == 1 and not blacklist.is_blocked(code, tx) then
         found = true
         yield(Phrase(mem, "table", st, st + #code, e):toCandidate())
       end
@@ -105,6 +100,7 @@ local function fallback(typed, env)
 end
 
 local function filter(input, env)
+  blacklist.refresh()
   local typed = env.engine.context.input or ""
   -- 2026-12-27 Tab 辅助码筛选态：候选已由 zrm_word_shape 收窄，不再按 4 码简拼/整句规则二次过滤。
   if word_shape_state.active and word_shape_state.base == typed then
@@ -172,15 +168,26 @@ local function filter(input, env)
     if n == 6 and letters and not has_sel0 and nchar == 1 and span >= 3 and span < n then
       -- 6码造词：单字候选的形码 span 改挂 2 码双拼 span（原位保留，排名不变）
       -- 关键：候选的 preedit 必须同步改短，否则 preedit(vhw)+剩余(wulq) 拼成 "vhw wulq"（多一个 w）！
-      -- 注意 cand.preedit 只读（赋值被静默忽略）。ShadowCandidate 也没有 preedit 参数
-      -- （第5参是 inherit_comment bool）→ 用 Candidate() 新建 SimpleCandidate 才能设 preedit。
+      -- 2027-01-01：必须改原始 Phrase 的展示字段并继续产出它，不能新建 SimpleCandidate；
+      -- 否则 Rime 的 Memorize 认不到原始词条，造词只进 zrm_sanzi 简拼，不进 userdb 双拼整码。
       local newpre = typed:sub(pstart + 1, pstart + 2)
       if (cand.preedit or "") == newpre then
         cand._end = pstart + 2
       else
-        local sc = Candidate(cand.type, pstart, pstart + 2, cand.text, cand.comment)
-        sc.preedit = newpre
-        cand = sc
+        -- 改原始 genuine 词条（get_genuine 拆掉外层 ShadowCandidate）的 comment/preedit/span。
+        local genuine = nil
+        pcall(function() genuine = cand:get_genuine() end)
+        if genuine then
+          pcall(function() genuine.comment = cand.comment end)
+          pcall(function() genuine.preedit = newpre end)
+          genuine._start = pstart
+          genuine._end = pstart + 2
+          cand = genuine
+        else
+          local sc = Candidate(cand.type, pstart, pstart + 2, cand.text, cand.comment)
+          sc.preedit = newpre
+          cand = sc
+        end
       end
       span = 2
       code = newpre
@@ -300,6 +307,8 @@ local update_conn = nil
 local notice_input, notice_caret, notice_text = nil, nil, nil
 local auto_split_guard = false
 local function on_update_notice(ctx)
+  local page_key = word_shape_state.page_key
+  word_shape_state.page_key = nil
   local cand = ctx:get_selected_candidate()
   local text = cand and cand.text or nil
   local input = ctx.input or ""
@@ -308,6 +317,8 @@ local function on_update_notice(ctx)
   local was_other = notice_text ~= nil and notice_text ~= text
   notice_input, notice_caret, notice_text = input, caret, text
   if auto_split_guard or not same_state or not was_other then return end
+  -- 2027-01-02：] 改为上行字词候选切换，不再翻页，也不再用 ] 自动切码。
+  if page_key ~= "__zrm_bracket_auto_split_disabled__" then return end
   if not text or utf8.len(text) ~= 1 then return end
   if not input:match("^[a-z]+$") then return end
   if caret ~= #input then return end

@@ -22,6 +22,7 @@ using namespace weasel;
 
 namespace {
 constexpr UINT WM_WEASEL_REFRESH = WM_APP + 1;
+constexpr uint32_t ZRM_CURRENT_WORD_COLOR = 0xFF2C38D4;  // 0xAABBGGRR（Weasel SetBrushColor 字节序）→ RGB(212,56,44) 原自然码红  // 原自然码式：下划线当前字词/插入形码醒目标色
 
 class ThreadDpiAwarenessScope {
  public:
@@ -588,9 +589,16 @@ bool WeaselPanel::_DrawPreedit(const Text& text, bool isPreedit) {
   if (!t.empty()) {
     // 用本段文字自己的高亮属性；aux 通常无属性 → 整段绘制
     TextRange range;
-    for (size_t j = 0; j < text.attributes.size(); ++j)
+    TextRange ul_range;
+    bool has_ul = false;
+    for (size_t j = 0; j < text.attributes.size(); ++j) {
       if (text.attributes[j].type == HIGHLIGHTED)
         range = text.attributes[j].range;
+      else if (text.attributes[j].type == UNDERLINED) {
+        ul_range = text.attributes[j].range;
+        has_ul = true;
+      }
+    }
     if (range.start < range.end) {
       auto before_str = t.substr(0, range.start);
       auto hilited_str = t.substr(range.start, range.end - range.start);
@@ -635,6 +643,45 @@ bool WeaselPanel::_DrawPreedit(const Text& text, bool isPreedit) {
         // zzz[yyy]xxx
         _TextOut(rc_after, after_str, after_str.length(), m_style.text_color,
                  pTextFormat);
+      }
+    } else if (has_ul && ul_range.start < ul_range.end) {
+      // 当前单字/双字用下划线标记；文字不插入空格，保持整行连续排版。
+      CRect rcText =
+          isPreedit ? m_layout->GetPreeditRect() : m_layout->GetAuxiliaryRect();
+      if (m_istorepos) {
+        int offsetY = isPreedit ? m_offsety_preedit : m_offsety_aux;
+        rcText.OffsetRect(0, offsetY);
+      }
+      std::wstring before_str = t.substr(0, ul_range.start);
+      std::wstring ul_str = t.substr(ul_range.start, ul_range.end - ul_range.start);
+      std::wstring after_str = t.substr(ul_range.end);
+      CSize before_sz, ul_sz, after_sz;
+      if (!before_str.empty())
+        m_pD2D->GetTextSize(before_str, before_str.length(), pTextFormat, &before_sz);
+      m_pD2D->GetTextSize(ul_str, ul_str.length(), pTextFormat, &ul_sz);
+      if (!after_str.empty())
+        m_pD2D->GetTextSize(after_str, after_str.length(), pTextFormat, &after_sz);
+      int x = rcText.left;
+      if (!before_str.empty()) {
+        CRect r(x, rcText.top, x + before_sz.cx, rcText.bottom);
+        _TextOut(r, before_str, before_str.length(), m_style.text_color, pTextFormat);
+        x += before_sz.cx;
+      }
+      if (!ul_str.empty()) {
+        CRect r(x, rcText.top, x + ul_sz.cx, rcText.bottom);
+        _TextOut(r, ul_str, ul_str.length(), ZRM_CURRENT_WORD_COLOR, pTextFormat);
+        int thickness = DPI_SCALE(2);
+        if (thickness < 2) thickness = 2;
+        int top = rcText.top + ul_sz.cy - thickness + DPI_SCALE(1);
+        if (top < rcText.top) top = rcText.top;
+        CRect line(x, top, x + ul_sz.cx, top + thickness);
+        IsToRoundStruct roundInfo;
+        _HighlightRect(line, 0, 0, ZRM_CURRENT_WORD_COLOR, 0, 0, roundInfo);
+        x += ul_sz.cx;
+      }
+      if (!after_str.empty()) {
+        CRect r(x, rcText.top, x + after_sz.cx, rcText.bottom);
+        _TextOut(r, after_str, after_str.length(), m_style.text_color, pTextFormat);
       }
     } else {
       // No highlighted text, use the base rectangle from layout
@@ -722,9 +769,13 @@ bool WeaselPanel::_DrawCandidates() {
     const std::wstring& ls = labels[i].str;
     size_t sep = ls.find(L'\u2502');
     if (sep == std::wstring::npos) return 0;
+    std::wstring measure;
+    measure.reserve(sep + 1);
+    for (size_t k = 0; k <= sep; ++k)
+      if (ls[k] != L'\x08') measure.push_back(ls[k]);
     ComPtr<IDWriteTextLayout> tl;
     HRESULT hr = m_pD2D->m_pWriteFactory->CreateTextLayout(
-        ls.c_str(), (UINT32)(sep + 1), labeltxtFormat.Get(), 1000.f, 100.f,
+        measure.c_str(), (UINT32)measure.size(), labeltxtFormat.Get(), 1000.f, 100.f,
         reinterpret_cast<IDWriteTextLayout**>(tl.GetAddressOf()));
     if (FAILED(hr) || !tl) return 0;
     DWRITE_TEXT_METRICS tm{};
@@ -786,12 +837,39 @@ bool WeaselPanel::_DrawCandidates() {
           // 编码段用 text_color 画（无高亮背景），序号+其余仍用 label 色
           std::wstring zcode = label.substr(0, zsep);
           std::wstring zrest = label.substr(zsep + 1);
-          _TextOut(rc, zcode, zcode.length(), m_style.text_color, labeltxtFormat);
+          // 2027-01-02：\x08 之后是直接输入的形码后缀，用醒目色绘制，不进入真实编码。
+          std::wstring zbase, zshape;
+          bool z_in_shape = false;
+          for (wchar_t zc : zcode) {
+            if (zc == L'\x08') { z_in_shape = true; continue; }
+            if (z_in_shape) zshape.push_back(zc); else zbase.push_back(zc);
+          }
+          _TextOut(rc, zbase, zbase.length(), m_style.text_color, labeltxtFormat);
+          float zbase_w = 0.0f;
+          {
+            ComPtr<IDWriteTextLayout> zbtl;
+            HRESULT zbhr = m_pD2D->m_pWriteFactory->CreateTextLayout(
+                zbase.c_str(), (UINT32)zbase.size(), labeltxtFormat.Get(),
+                1000.f, 100.f,
+                reinterpret_cast<IDWriteTextLayout**>(zbtl.GetAddressOf()));
+            if (SUCCEEDED(zbhr) && zbtl) {
+              DWRITE_TEXT_METRICS zbtm{};
+              zbtl->GetMetrics(&zbtm);
+              zbase_w = zbtm.widthIncludingTrailingWhitespace;
+            }
+          }
+          if (!zshape.empty()) {
+            CRect rcShape = rc;
+            rcShape.left = rc.left + (int)(zbase_w + 0.5f);
+            if (rcShape.Width() > 0)
+              _TextOut(rcShape, zshape, zshape.length(), ZRM_CURRENT_WORD_COLOR, labeltxtFormat);
+          }
           {
             // 行高竖线代替文字 "│" 分隔符
+            std::wstring zall = zbase + zshape;
             ComPtr<IDWriteTextLayout> ztl;
             HRESULT zhr = m_pD2D->m_pWriteFactory->CreateTextLayout(
-                zcode.c_str(), (UINT32)zcode.size(), labeltxtFormat.Get(),
+                zall.c_str(), (UINT32)zall.size(), labeltxtFormat.Get(),
                 1000.f, 100.f,
                 reinterpret_cast<IDWriteTextLayout**>(ztl.GetAddressOf()));
             float zx = (float)(rc.left + zrmCodeWidth(i)) - 3.0f;
@@ -1286,7 +1364,7 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   }
   SHORT zrm_ks = ::GetKeyState(VK_SHIFT);
   SHORT zrm_as = ::GetAsyncKeyState(VK_SHIFT);
-  // 2026-12-27 (周志农建议): Shift+左键 = 置顶该候选（已置顶则不动）。
+  // 2026-12-27 (按原自然码规则): Shift+左键 = 置顶该候选（已置顶则不动）。
   // 用 sel 参数的最高位（kZrmPinFlag）通知 TSF 处理器发 Ctrl+T，不动 UICallback 签名。
   // 注意：GetAsyncKeyState 在 TSF 的 UI 线程里读不到我们用 keybd_event 设的 Shift（实测 0），
   // 所以优先看鼠标消息自带的 MK_SHIFT(wParam bit2) 和线程 GetKeyState。
@@ -1395,7 +1473,7 @@ LRESULT WeaselPanel::OnLeftClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   return 0;
 }
 
-// 2026-12-27 (周志农建议): Shift+右键 = 撤销该候选的置顶（只对带 📌 的候选生效）。
+// 2026-12-27 (按原自然码规则): Shift+右键 = 撤销该候选的置顶（只对带 📌 的候选生效）。
 LRESULT WeaselPanel::OnRightClickDown(UINT uMsg, WPARAM wParam, LPARAM lParam) {
   if (m_preview_mode || hide_candidates || m_candidateCount <= 0)
     return 0;

@@ -43,6 +43,18 @@ if [ "$#" -eq 0 ]; then set -- tests/*.test.yaml; fi
 rc=0
 for spec in "$@"; do
   echo "=== $spec ==="
-  "$MIRA" -C "$CACHE" "$spec" || rc=1
+  # 2027-01-01：删词回归需要真实的 APPDATA/Rime/zrm_blacklist.txt 与三字词 sanzi 夹具。
+  # 只对 zrm_blacklist.test.yaml 注入，其他 spec 保持原环境；夹具用完全部清理。
+  unset APPDATA
+  case "$(basename "$spec")" in
+    zrm_blacklist*.test.yaml)
+      cp "$ROOT/tests/fixture/blacklist/zrm_sanzi_initials.txt" "$TMP/zrm_sanzi_initials.txt"
+      APPDATA="$ROOT/tests/fixture/blacklist" "$MIRA" -C "$CACHE" "$spec" || rc=1
+      rm -f "$TMP/zrm_sanzi_initials.txt"
+      ;;
+    *)
+      "$MIRA" -C "$CACHE" "$spec" || rc=1
+      ;;
+  esac
 done
 exit "$rc"

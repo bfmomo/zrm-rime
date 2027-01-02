@@ -121,9 +121,24 @@ local function filter(input, env)
         end
         if keep then
           local rest = sh:sub(#want + 1)
-          local cc = Candidate(ty, seg_start, seg_end, text, append_comment(cand, rest))
-          cc.quality = cand.quality or 0
-          cc.preedit = base .. suffix
+          -- 2027-01-01：辅助码选出的候选必须保留原始 genuine 词条（直接改原 Phrase 的
+          -- 展示字段），不能新建 SimpleCandidate；否则 Rime 的 Memorize 认不到词条，
+          -- 造词只进 zrm_sanzi 的简拼、不进 userdb 的整串双拼码。直接产出原 Phrase。
+          local comment = append_comment(cand, rest)
+          local genuine = nil
+          pcall(function() genuine = cand:get_genuine() end)
+          local cc = nil
+          if genuine then
+            pcall(function() genuine.comment = comment end)
+            pcall(function() genuine.preedit = base .. suffix end)
+            pcall(function() genuine._start = seg_start; genuine._end = seg_end end)
+            pcall(function() genuine.quality = cand.quality or 0 end)
+            cc = genuine
+          else
+            cc = Candidate(ty, seg_start, seg_end, text, comment)
+            cc.preedit = base .. suffix
+            cc.quality = cand.quality or 0
+          end
           kept[#kept + 1] = cc
         end
       end

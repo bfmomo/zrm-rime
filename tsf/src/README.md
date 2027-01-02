@@ -52,7 +52,7 @@
 
 | 文件 | 改动 |
 |---|---|
-| `WeaselUI/WeaselUI.cpp` | `ApplyZrmBufferDisplay()`：原自然码式双层提示行（上行缓冲/预览、下行 `编码│候选`）及无候选占位 |
+| `WeaselUI/WeaselUI.cpp` | `ApplyZrmBufferDisplay()`：原自然码式双层提示行（上行目标整句/当前目标词、下行 `编码│候选`；整句目标不进候选行）及无候选占位 |
 | `WeaselUI/d2d.cpp` | 上行预览行改用 KaiTi +4pt |
 | `WeaselServer/resource.h`、`include/resource.h` | 新增 `ID_WEASELTRAY_AUTOUPDATE` = 40017 |
 | `include/WeaselUtility.h` | `ZrmAutoUpdateEnabled()` / `ZrmSetAutoUpdateEnabled()`（HKCU\Software\Rime\Weasel\AutoUpdate，默认开） |

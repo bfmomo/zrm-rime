@@ -14,13 +14,13 @@ one_code = require("zrm_one_code")
 quick_hint = require("zrm_quick_hint")
 word_shape = require("zrm_word_shape")
 word_shape_processor = require("zrm_word_shape_processor")
+zrm_key_tracker = require("zrm_key_tracker")
 no_initials = require("zrm_no_initials")
 blacklist = require("zrm_blacklist")
 pin_processor = require("zrm_pin").pin_processor
 pin_filter = require("zrm_pin").pin_filter
 manual_freq = require("zrm_manual_freq")
 sanzi_translator = require("zrm_sanzi")
-datetime_translator = require("zrm_datetime")
 zrm_buffer_processor = require("zrm_buffer").processor
 zrm_buffer = require("zrm_buffer").filter
 

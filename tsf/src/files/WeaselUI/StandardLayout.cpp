@@ -7,8 +7,13 @@ const wstring StandardLayout::_next = L">";
 
 namespace {
 wstring FormatCandidateLabel(const wstring& label, const wchar_t* format) {
+  // 2027-01-02：\x08 是插入形码的颜色分隔标记，不计入候选宽度。
+  wstring clean;
+  clean.reserve(label.size());
+  for (wchar_t ch : label)
+    if (ch != L'\x08') clean.push_back(ch);
   wchar_t buffer[128];
-  swprintf_s<128>(buffer, format, label.c_str());
+  swprintf_s<128>(buffer, format, clean.c_str());
   return wstring(buffer);
 }
 }  // namespace

@@ -21,8 +21,8 @@ a{color:#1467c6}
 </head>
 <body>
 <div class="wrap">
-<h1>自然码64位 使用说明（Rime/小狼毫复刻版）</h1>
-<p>自然码64位（V7.27）的 Rime/小狼毫复刻版，64 位可用。本文是双拼、形码键位与操作速查。</p>
+<h1>自然码Rime版 使用说明</h1>
+<p>自然码Rime版（V7.27），64 位可用。本文是双拼、形码键位与操作速查。</p>
 
 <div class="sec">
 <h2>一、双拼键位</h2>
@@ -303,21 +303,19 @@ a{color:#1467c6}
 例：机械 = <code>jixx</code>（4 码双拼）→ 只认 <code>jixx</code>，<code>jixxmm</code> 不再命中「机械」；市场经济 = <code>uijj</code>（全声母）/ <code>uiihjyj</code>（7 码）/ <code>uiihjyji</code>（8 码全双拼），<code>uijjdd</code> 不再当词。</p>
 <h3>双层提示行（原自然码式）</h3>
 <ul>
-<li><strong>上行（候选预览行）</strong>：当前高亮候选 + <code>_</code> 光标，楷体大字。例如 <code>机械_</code>。</li>
-<li><strong>下行</strong>：<code>当前编码│1 候选 2 候选 …</code>，编码与编号、候选同一行。</li>
-<li><strong>空格 / 数字</strong>：选中的候选<strong>立刻上屏</strong>；第 1 候选按空格直接上屏，第 2 候选也可按 <code>;</code> 直接上屏，第 3 候选可按 <code>'</code> 直接上屏（2026-12-27 周志农建议恢复；候选注释末尾会标 <code>'</code>）。</li>
-<li><strong><code>,</code> / <code>.</code> 带缓冲上屏</strong>：组字时直接按 <code>,</code> / <code>.</code> 会把当前缓冲内容连同这个标点一起送出（<code>de,</code> → 「的，」，<code>de.</code> → 「的。」）。<strong>先按 Tab</strong>（词语首末辅助码状态）之后，<code>,</code> / <code>.</code> 才是移动编码光标（左/右一位，切回前缀候选）。</li>
-<li><strong><code>[</code> 向左切码</strong>：编码内光标左移一码，候选改为该前缀的候选（原自然码的 ←）。</li>
-<li>翻页：<code>-</code> 上一页、<code>]</code> / <code>=</code> 下一页（PageUp / PageDown 也可以）。</li>
-<li>正在切码（光标在编码中间）时，上行临时用 Rime 原生 preedit 显示（如 <code>jix x</code>）。</li>
+<li><strong>上行（目标/缓冲行）</strong>：显示最终要上屏的目标整句/目标词，默认光标 <code>_</code> 在行尾（如 <code>我的这个不是真正的频度_</code>）。整句同时复制到候选行第 1 位（候选 1）：长度超过 4 字时只把候选 1 <strong>截断显示</strong>为前后各 2 字加 <code>..</code>（如 <code>我原来的做法</code> → <code>我原..做法</code>、<code>我的这个不是真正的频度</code> → <code>我的..频度</code>），底层候选文本/提交/学习仍是完整整句。上行文字本身保持完整；移入词内光标后不再插入空格/占位符，改用红色下划线标出当前单字或双字。</li>
+<li><strong>下行</strong>：<code>当前字/词编码│1 候选 2 候选 …</code>。光标移到上行某个单字/双字上时，左侧编码切换为该字/词编码，右侧列出该编码的候选。</li>
+<li><strong>空格始终首位候选上屏</strong>：光标在行尾时空格交给 Rime 选候选 1（整句副本，完整整句上屏并保留词库学习；候选 1 的截断只是 TSF 显示层，不改变提交内容）。普通短码没有独立整句目标时仍按 Rime 原规则（第1候选空格、第2 <code>;</code>、第3 <code>'</code>）。<strong>回车</strong>：任何时候（光标在字词中或行尾、包括修改后）按回车都提交完整整句，不必再用空格走到行尾。</li>
+<li><strong>上行内光标</strong>：<code>[</code> 从右向左按单字/双字切分移动（如 <code>我原来的做法</code> → <code>做法 / 的 / 原来 / 我</code>），到最左端再按回到最右端；切词只按完整双拼词，不出现简拼/简码词，当前单字或双字用<strong>红色文字+红色下划线</strong>标出。<code>]</code> 翻当前字/词的候选页（<code>-</code> 上一页、<code>=</code> 同 <code>]</code> 下一页）；空格把当前页首个候选填入当前字/词位置并右移到下一字/词。</li>
+<li><strong><code>,</code> / <code>.</code> 带缓冲上屏</strong>：组字时直接按 <code>,</code> / <code>.</code> 会把当前缓冲内容连同标点一起送出（<code>de,</code> → 「的，」，<code>de.</code> → 「的。」）；只有先按 <strong>Tab</strong> 进入编码编辑态后，<code>,</code>/<code>.</code> 才是移动编码光标（左/右一位）。</li>
 <li><strong>&gt;4 码一律纯双拼；奇数长度末尾按简码</strong>：输入超过 4 码（5 码起）时只保留按双拼切出的字词（2×字数，或奇数长度 2n−1：末尾一码按简码识别）；单声母字词、形码单字、全声母缩写全都不再出现；单字也不再带形码提示（形码提示只在 4 码以内）。例：<code>hlmzy</code>→还没一、<code>vshwm</code>→中华没、<code>veyhyekeyib</code>→这样也可以不。若没有整串的现成词，会自动用“前缀词（前 n−1 码）+ 末字母能匹配的简码单字”组合（如删掉“还没一”后 <code>hlmzy</code>→还没有）；末字按词频顺序取第一个未被删词黑名单屏蔽的（一→有→也…顺延），删词黑名单（Shift+Delete 写入的 <code>zrm_blacklist.txt</code>）始终生效。若过滤后没有候选，就按首音节双拼给出单字切字候选，而不是显示「无候选」。</li>
-<li><strong>2 码及以上完整匹配之后追加“首字单字”</strong>：输入 2 码及以上（3/4 码与多码都算）时，先按原有规则列出全部完全匹配的字、词（高频/置顶/自造等排序不变，词量仍按简拼限额等规则控制）——然后再追加匹配前两码的单字（词库频度序，不重复已列出的单字；前两码没有单字时退到第一码）。这些单字就在同一个候选列表里，可以翻页查找，<strong>不用切编码</strong>。选中它只吃掉前两码（一码情形吃一码），Rime 自动把剩余编码作为下一组候选，可继续选字成词。例：<code>xdyy</code> → 相应…鱶 之后接 想、向、像…；<code>uijj</code> → 市场经济、事出紧急、是、时…（选“是”后余 <code>jj</code> → 经济 → “是经济”）；<code>xgy</code> → 新工艺、习惯于、下个月、小、下…（选“小”后余 <code>gy</code> → 乖… → “小乖”）；<code>dfu</code> → 电风扇、地方税、大丰收、扽、扥、抌；多码 <code>zsdovu</code> → 总舵主、总、宗、纵…（选“总”后余 <code>dovu</code> 继续出下一组）；<code>vhwulq</code> → 账务、璋、张…；2码 <code>ms</code> → 夫人、没、吗…（两码无单字退单码）。 不习惯用光标键时，可直接用 <code>]</code> 翻页：<code>wjdi</code> 翻到追加单字时（如第 2 页的 弯、丸…），缓冲编码会自动切成 <code>wj di</code>，光标停在 <code>wj</code> 后。此时要补形码先按 <strong>Tab</strong>：<code>wjdi]{Tab}yy</code> → <code>wjyy di</code>，候选缩到 顽、魭；按 <code>1</code> 选“顽”后余下 <code>di</code>，再按 <strong>Tab</strong> 敲 <code>uw</code> 选 <code>敌</code> 即上屏“顽敌”。（未按 Tab 直接敲 <code>yy</code> 不再被当成形码。）</li>
+<li><strong>2 码及以上完整匹配之后追加“首字单字”</strong>：输入 2 码及以上（3/4 码与多码都算）时，先按原有规则列出全部完全匹配的字、词（高频/置顶/自造等排序不变，词量仍按简拼限额等规则控制）——然后再追加匹配前两码的单字（词库频度序，不重复已列出的单字；前两码没有单字时退到第一码）。这些单字就在同一个候选列表里，可以翻页查找，<strong>不用切编码</strong>。选中它只吃掉前两码（一码情形吃一码），Rime 自动把剩余编码作为下一组候选，可继续选字成词。例：<code>xdyy</code> → 相应…鱶 之后接 想、向、像…；<code>uijj</code> → 市场经济、事出紧急、是、时…（选“是”后余 <code>jj</code> → 经济 → “是经济”）；<code>xgy</code> → 新工艺、习惯于、下个月、小、下…（选“小”后余 <code>gy</code> → 乖… → “小乖”）；<code>dfu</code> → 电风扇、地方税、大丰收、扽、扥、抌；多码 <code>zsdovu</code> → 总舵主、总、宗、纵…（选“总”后余 <code>dovu</code> 继续出下一组）；<code>vhwulq</code> → 账务、璋、张…；2码 <code>ms</code> → 夫人、没、吗…（两码无单字退单码）。 追加单字可用 <code>=</code> 翻页查找；要补形码先按一次 <strong>Tab</strong> 进入编码编辑态，再用 <code>,</code>/<code>.</code> 在编码间移动光标、直接敲形码：<code>wjdi{Tab},,yy</code> → <code>wjyy di</code>，候选缩到 顽、魭；按 <code>1</code> 选“顽”后余下 <code>di</code>，直接敲 <code>uw</code> 选 <code>敌</code> 即上屏“顽敌”。（未按 Tab 直接敲 <code>yy</code> 不再被当成形码。）</li>
 <li><strong>6码造词</strong>：<code>cvuuqi</code> → 3 崔（选崔后上行变 <code>崔uuqi</code>，不再吃掉第二个 u）→ 继续选 淑、其 → <code>示例词</code> 上屏。<strong>三字自造词会自动生成三声母简码</strong>：以后打 <code>cuq</code> 就能出 示例词（不再加注释）。记录在 <code>%APPDATA%\Rime\zrm_sanzi_initials.txt</code>。</li>
 </ul>
 <h3>提示行外观与鼠标操作（2026-12-29）</h3>
 <ul>
 <li><strong>木纹纸背景</strong>：提示行改为暖浅黄木纹纸（约 85% 不透明度），圆角裁剪，自动随 DPI 缩放；主题名「自然码·木纹纸」。</li>
-<li><strong>缓冲行</strong>：上行只显示当前高亮候选 + <code>_</code>，不再重复列出后续候选；全部候选仍在下行 <code>编码│1 候选 2 候选 …</code>。<strong>鼠标点击上行缓冲行里的字/词 = 修改该字词</strong>（见「长句全双拼与缓冲行点改」）。</li>
+<li><strong>缓冲行</strong>：上行显示完整目标整句 + <code>_</code>；整句同时复制为候选行第 1 位（显示时超过 4 字截断为前后各 2 字 + <code>..</code>），后面才是编码产生的字词候选；候选高亮/翻页不影响上行目标。<strong>鼠标点击上行缓冲行里的字/词 = 修改该字词</strong>（见「长句全双拼与缓冲行点改」）。</li>
 <li><strong>新图标</strong>：托盘/状态/程序图标统一换成木纹纸底 +「自 / 中 / 英 / 全 / 半 / 重」一套（近满版方形、粗体大字、去印章与多余留白，16px 下更醒目）。</li>
 <li><strong>输入法显示名</strong>：Windows 语言/输入法列表里显示为「小狼毫（自然）」（原「小狼毫」）。</li>
 <li><strong>Shift+左键</strong>：把鼠标所在候选置顶（📌）；<strong>Shift+右键</strong>：撤销该候选置顶。</li>
@@ -325,32 +323,33 @@ a{color:#1467c6}
 <li><strong>Shift+滚轮（光标停在某个候选上）= 手动调频</strong>：上滚让该候选前移、下滚让该候选后移，每次一格，范围 ±30；按「编码＋候选词」记录在 <code>%APPDATA%\Rime\zrm_freq.txt</code>，以后同一编码的候选顺序会记住（置顶候选仍固定在最前）。普通滚轮仍是翻页。</li>
 <li>说明：鼠标增强（右键造词、Shift+滚轮调频、木纹与动画）随主包新版 TSF/Server 生效（Win10/11）；Win7 包使用官方 0.14.3 程序，只更新配色与词库/Lua 规则。</li>
 </ul>
-<h3>Tab：词语首末辅助码 / 单字与造词补形码 / 续打下一词（2026-12-27 起；2026-12-28 统一形码 Tab）</h3>
+<h3>Tab：进入编码编辑态 / 插入形码 / <code>,</code> <code>.</code> 移动编码光标（2027-01-02 重做）</h3>
 <ul>
 <li><strong>单字 3/4 码整码直接形码（不用 Tab）</strong>：<code>deb</code> → 的（主形 b）、<code>debu</code> → 的（主形 b + 次形 u）、<code>uiop</code> → 是，保持不变。</li>
+<li><strong>整句修改中直输形码（不用 Tab）</strong>：用 <code>[</code> 把光标移到上行某个字/词后，直接在下方编码位置敲形码字母，不必再按 Tab；例如 <code>woyrlldezofa[</code> 后敲 <code>rd</code>，候选立刻按“做法/作法”筛选。插入的形码只用于当前候选筛选，<strong>不写入真实编码，也不会带进记忆词/词库</strong>；左侧当前编码保持蓝色，插入的形码以<strong>红色</strong>显示，移动字词/选词后自动清空。单字按双拼后的剩余形码（主码/次读音整码），双字取首字与末字主形码首字母；Backspace 逐位删除形码。原 Tab 编码编辑态仍保留（造词/切码补形码仍可用）。</li>
 <li><strong>单字形码也可按 Tab</strong>：<code>de{Tab}</code> 看形码提示；<code>de{Tab}b</code> / <code>de{Tab}bu</code> → 只留“的”，<code>de{Tab}rc</code> → “得”。</li>
 <li><strong>词语首末辅助码</strong>：打完词语编码后按 Tab，候选注释显示该词的首字、末字主形码首字母。例如 <code>bhvu{Tab}</code>：<code>帮助 [jl]</code>、<code>帮主 [jd ;]</code>、<code>绑住 [sr ']</code>、<code>不坏之身 [ap]</code>、<code>变化之术 [dm]</code>。</li>
-<li><strong>造词/切码补形码必须按 Tab</strong>：选中前段/把光标切到码中后，先按 Tab 再敲形码字母。例如 <code>cvuuqi2{Tab}du</code> → 熟/淑（多音字同码都列出；选淑后余码 <code>qi</code>，再 <code>{Tab}dk</code> → 奇）；<code>wjdi]{Tab}yy</code> → 顽；<code>tljw{Left}{Left}{Tab}o</code> → 胎。未按 Tab 时不再自动把多出来的字母当形码。</li>
+<li><strong>造词/切码补形码必须按 Tab</strong>：选中前段/把光标切到码中后，先按一次 Tab 进入编码编辑态，再敲形码字母。例如 <code>cvuuqi2{Tab}du</code> → 熟/淑（多音字同码都列出；选淑后余码 <code>qi</code>，继续敲 <code>dk</code> → 奇，不必再按 Tab）；<code>wjdi{Tab},,yy</code> → 顽；<code>tljw{Left}{Left}{Tab}o</code> → 胎。未按 Tab 时不会把多出来的字母当形码。</li>
 <li><strong>多音字按次读音补形码</strong>：<code>zrm_hint</code> 每字只存主码（如“奇”主码 <code>jidk</code>，ji 读）；词库另有的次读音整码（“奇” <code>qidk</code>，qi 读）也能按 Tab 筛选。单字 <code>qi{Tab}dk</code> → <code>奇</code>；造词选完“崔淑”剩 <code>qi</code> 时 <code>{Tab}dk</code> 同样出 <code>奇</code>（<code>1</code>/空格上屏）。同类“熟”（主码 <code>ubdu</code>、次码 <code>uudu</code>）在 <code>cvuuqi2{Tab}du</code> 中与“淑”同码列出。</li>
-<li><strong>整句/多码不自动吃形码</strong>：<code>hwyilqtilixtdeboui</code> → <code>华裔流体力学的博士</code>，<code>deboui</code> 不会把 <code>b</code> 当成“的”的形码 <code>deb</code> 而切坏。</li>
-<li><strong>长码刚按 Tab 不清空缓冲</strong>：如 <code>wfrfdefggu{Tab}</code> 没有可筛的单字/词时仍显示原候选（<code>文人的风骨</code>），随后 <code>,</code> <code>.</code> 仍可移动编码光标。</li>
+- **整句/多码不自动吃形码**：`hwyilqtilixtdeboui` 仍合成“华裔流体力学的博士”；`deboui` 不会把 `b` 当成“的”的形码 `deb` 而切坏。
+- **长码刚按 Tab 不清空缓冲**：如 `wfrfdefggu{Tab}` 没有可筛的字/词时仍保留原候选（候选 1 为完整整句“文人的风骨”），随后 `,` `.` 仍可移动编码光标。
 <li><strong>只输第 1 位＝首字辅助码</strong>：<code>bhvu{Tab}j</code> 只留首字辅码为 <code>j</code> 的“帮助、帮主”，注释提示还缺的末字码 <code>l</code> / <code>d</code>。</li>
-<li><strong>输第 2 位＝末字辅助码</strong>：<code>bhvu{Tab}jl</code> → 只留“帮助”；<code>bhvu{Tab}jd</code> → “帮主”；<code>bhvu{Tab}sr</code> → “绑住”。空格、回车或数字正常上屏；Backspace 逐位删除辅助码，Esc 或再按一次 Tab 取消，无效组合不会凑出候选。</li>
-<li><strong>超过两位＝开始输入下一词</strong>：首末辅助码输满 2 位后再按小写字母，自动把当前选中的首词上屏，并按下的字母作为下一词编码。<code>bhvu{Tab}jlde</code> → 上屏“帮助”，余下 <code>de</code> 正常显示“的、地、得、第二…”；再按空格输出“帮助的”，按 <code>2</code> 输出“帮助地”。<code>bhvu{Tab}srde </code> → “绑住的”。可继续组词成句，不留辅助码残码。</li>
-<li><strong>Tab 状态下 <code>,</code> <code>.</code> 才移动编码位置</strong>：左/右一位，如 <code>bhvu{Tab},</code> 把光标移到 <code>bhv‸u</code> 并显示前缀候选；再按 <code>.</code> 回到末尾。平时直接按 <code>,</code> <code>.</code> 是把缓冲内容和标点一起上屏。</li>
+<li><strong>输第 2 位＝末字辅助码</strong>：<code>bhvu{Tab}jl</code> → 只留“帮助”；<code>bhvu{Tab}jd</code> → “帮主”；<code>bhvu{Tab}sr</code> → “绑住”。空格、回车或数字正常上屏；Backspace 逐位删除形码，Esc 取消，再按 Tab 不会退出/切换；无效组合不会凑出候选。</li>
+<li><strong>编码编辑态内字母一律是形码，不会变成双拼码</strong>：只按一次 Tab 进入后，后续字母都作为形码筛选，不写入编码串，也不会自动上屏或变成 <code>de</code> 等下一词编码。<code>bhvu{Tab}jlde</code> 仍停留在编码编辑态（无匹配候选、不提交“帮助”）；<code>bhvu{Tab}jlde{BackSpace}{BackSpace} </code> 删掉后两位形码后空格上屏“帮助”。状态在造词中途选字后保持，词语最终确认上屏后才退出。</li>
+<li><strong>Tab 状态下 <code>,</code> <code>.</code> 才移动编码位置</strong>：左/右一位；移动后可在该位置插入形码，形码不会被当作双拼码重新切分。如 <code>wjdi{Tab},,yy</code> 把光标移到 <code>wj|di</code> 后插入 <code>yy</code>，候选缩到 顽、魭；再按 <code>.</code> 回到末尾。平时直接按 <code>,</code> <code>.</code> 是把缓冲内容和标点一起上屏。</li>
 <li>辅助码取词语<strong>首字和末字主形码的首字母</strong>，只用于已输入的整词候选，不改变词语本身的编码，也不把辅助码写进词库；单字重码仍用原来的“双拼 + 形码”。辅助码状态与用户调频独立：已经学过的同码词不会遮住其它词。</li>
 <li><strong>纯简拼候选按码长限额（频度优先）</strong>：候选条内的纯简拼词（编码＝各字读音首码）按 Rime 原频度顺序只保留前 N 个——<strong>两码 4 个、三码 3 个、四码 2 个</strong>。例如 <code>xdyy</code> 的 6 个简拼只留前 2 个（现代远程教育、新的一页），现代意义/现代语言/现代英语/像刀一样不再出现；<code>bhvu</code> 仍是帮助、帮主、绑住、不坏之身、变化之术（2 个简拼）；<code>bjb</code> 三码只留 3 个简拼（笔记本、不具备、编辑部），<code>dyh</code> 只留 3 个（多元化、多样化、多用户）。真实全双拼词、单字和普通词语不占简拼名额；&gt;4 码与 Tab 辅助码形态保持原规则。</li>
-<li><strong>2026-12-31 码表调整（同版本修订）</strong>：保留周志农资料校正的一级简码（<code>e=而、q=去、s=四</code>）、静态汉字符号和动态日期时间；<strong>二级简码恢复原有范围</strong>，不接入全量 32,008 组二级简码表，也不额外补入为该表新增的词，保留原词典原有词组与旧 2 码别名。两码纯简拼仍按原规则最多显示频度前 4 个。</li>
-<li><strong>4 码排序开关（三态，默认调频优先）</strong>：在 <strong>Ctrl+Shift+F3 设置菜单第 1 项</strong>（三态循环）或 <strong>Ctrl+Shift+F4 方案选单</strong> 的三态单选组切换，依次为 <strong>字优先 / 词语优先 / 调频优先</strong>。<strong>字优先</strong>：第1候选是首个整码单字（须 <code>zrm_hint</code> 标准全码匹配；如 兼=jmbd、贱=jmbj，词库容错多形码如 兼 jmbj 与词同等调频），第2位保留一个高频/置顶词（若有），随后其余整码单字按 Rime 原频度序，再是其余普通词。<strong>词语优先</strong>：保底前置后按 Rime 原频度。<strong>调频优先（默认）</strong>：直接按 Rime 原频度。例：<code>vihv</code> 字优先 → 稚、指挥、炽…；<code>jmbj</code> → 贱、减半、界面布局…（兼不再进单字优先）。</li>
-<li><strong>二码、三码：固定规则（2026-12-27 晚起取消三态开关）</strong>：二码、三码<strong>不受</strong>三态开关影响，一律从 <strong>Rime 原序</strong>出发——① 取原序里<strong>第一条纯简拼词</strong> J（二码=双字词、三码=三字词；<code>abbrev.is_initial_code</code>）；② 数一数候选里的<strong>单字候选总数</strong>（包括末尾追加的前两码单字）：<strong>≥2 个 → J 插到第 3 位；恰好 1 个 → 第 2 位；一个都没有 → 第 1 位</strong>。第 3 位的简拼词可直接用 <code>'</code> 选；其余候选保持 Rime 原序；末尾追加前两码单字（<code>append_prefix_singles</code>）、纯简拼名额仍照旧。2026-12-31 新码表后实测：<code>de</code>→的、地、定额、点儿、得、第二…；<code>ni</code>→你、呢、拟、尼…；<code>ji</code>→给、及、系、级…；<code>zg</code>→这个、整个、中国、最高、曾…；<code>ky</code>→科研、跨越、可以、可用、会…；<code>jiy</code>→期、记、检察院、鸡…。</li>
+<li><strong>2027-01-02 符号编码回退</strong>：保留一级简码（<code>e=而、q=去、s=四</code>）；符号编码回退到原编码库（不再使用 13-hzfh.txt 静态符号/动态日期）；<strong>二级简码恢复原有范围</strong>，不接入全量 32,008 组二级简码表，也不额外补入为该表新增的词，保留原词典原有词组与旧 2 码别名。两码纯简拼仍按原规则最多显示频度前 4 个。</li>
+<li><strong>4 码排序开关（两态，默认词优先）</strong>：在 <strong>Ctrl+Shift+F3 设置菜单第 1 项</strong> 或 <strong>Ctrl+Shift+F4 方案选单第 7 项</strong> 切换同一个两态开关（显示 <code>词优先 → 字优先</code>）：<strong>词优先（默认）/ 字优先</strong>。两者都是“先排优先项、其余全部按 Rime 调频原序”，置顶词永远最前。<strong>词优先</strong>：4 码有匹配的双字词时，把前 2 个双字词放在最前（如 <code>jmbj</code>→减半、兼办、界面布局…，<code>贱</code>/<code>兼</code>等单字排在其后；<code>xdyy</code>→相应、响应…）；不足 2 个双字词时按原序补齐剩余位置。<strong>字优先</strong>：把前 2 个全码匹配单字（须 <code>zrm_hint</code> 标准全码完全相同，如 贱=jmbj；兼=jmbd，容错多形码 兼 jmbj 不算）放在最前，其余按调频原序（如 <code>jmbj</code>→贱、减半…；<code>xdyy</code>→详、翔、相应…）。二/三码不受两态影响。</li>
+<li><strong>二码、三码：固定规则（2026-12-27 晚起取消三态开关）</strong>：二码、三码<strong>不受</strong>排序开关影响，一律从 <strong>Rime 原序</strong>出发——① 取原序里<strong>第一条纯简拼词</strong> J（二码=双字词、三码=三字词；<code>abbrev.is_initial_code</code>）；② 数一数候选里的<strong>单字候选总数</strong>（包括末尾追加的前两码单字）：<strong>≥2 个 → J 插到第 3 位；恰好 1 个 → 第 2 位；一个都没有 → 第 1 位</strong>。第 3 位的简拼词可直接用 <code>'</code> 选；其余候选保持 Rime 原序；末尾追加前两码单字（<code>append_prefix_singles</code>）、纯简拼名额仍照旧。<strong>2027-01-02 晚补充（两码单字优先）</strong>：输入恰为 2 码时，若第 1 位候选不是单字（如 <code>ms</code> 的“夫人”、<code>we</code> 的“我们”、<code>us</code> 的“美国”、<code>so</code> 的“所以”、<code>yd</code> 的“一定”、<code>on</code> 的“打开”、<code>id</code> 的“身份”等），而候选区存在汉字单字，则把原顺序里的<strong>前 2 个汉字单字</strong>提到第 1、2 位，所有非单字顺延到第 3 位及之后（其余候选保持原相对顺序，三码规则不变）。例：<code>ms</code>→没、吗、夫人…；<code>we</code>→我、为、我们…；<code>us</code>→是、说、美国…；<code>so</code>→所、锁、所以…；<code>yd</code>→一、有、一定…；<code>id</code>→创、窗、身份、程度…；<code>ok</code> 没有汉字单字，保持 确认、㏎。</li>
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
 <h3>截屏与长句规则（2026-12-31 修订）</h3>
 <ul>
 <li><strong>PrintScreen 系统截屏</strong>：按 PrintScreen 弹出系统截屏浮层时会保留正在组句的缓冲行与候选窗，不再清屏；截屏取消后仍可继续选字/组句。Win+Shift+S、微信/QQ 截屏、托盘截屏 F1 同样可用；正常切换其它窗口仍会清掉未完成组句。</li>
-<li><strong>长句必须整串双拼</strong>：5 码以上的正常输入只保留纯双拼候选——偶数长 = 2×字数；奇数长 = 2×字数−1（仅最后多出的一码按简码处理，如 <code>hlmzy</code>→还没一、<code>vshwm</code>→中华没、<code>veyhyekeyib</code>→这样也可以不）。混入单字简码/简拼词的整句候选（如 11 字“可以事实是真是假输入法”）仍不出现。</li>
-<li><strong>长句整句组句（逐词+单字兜底）</strong>：<code>speller.max_code_length</code> 已由 40 提高到 80（最多约 40 个汉字整句）。8 码以上纯字母输入始终给出全双拼逐词组合整句（取权重和最大的分词；精简词典缺词处用 2 码单字兜底，奇数码末码可 1 码），不再只出前缀；5~7 码仅在全部候选都是单字、没有任何匹配词时才合成整句。已有选中前缀时，剩余码也继续用同样规则合成。例：48 码 <code>woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru</code> → 首候选“我只是不习惯一个人傻逼似的对着手机和电脑讲话录入”；<code>hwyilqtilixtdeboui</code> → “华裔流体力学的博士”；<code>keyiuiuiuvujuurufa</code> → “可以事实水杉输入法”（均为全双拼整句；单字/词用频度最高者，例如“或”会被先配成更高频的“和”）。</li>
-<li><strong>缓冲行鼠标点击修改字词</strong>：用鼠标点上行缓冲行里的某个字/词，下行立即换成该字/词的替换候选（点词先列同码整词，再列该位置单字候选；点单字列同音字）。例：点“和” → 候选 1 和、2 或、3 活…；按 <code>2</code> 或点“或”后缓冲句变为“…手机或电脑…”，<strong>只改缓冲句不立即上屏</strong>；可继续点别的字/词修改。按数字 / <code>;</code> / <code>'</code> 或鼠标点候选应用修改；<code>[</code>、<code>-</code> 上一页，<code>]</code>、<code>=</code> 下一页；Esc 取消本次修改；最后按空格或回车（或点正常首候选）整句上屏。该鼠标功能随主包新版 TSF 生效（Win10/11），Win7 包只更新 Lua/规则。</li>
+<li><strong>5 码以上必须是纯双拼候选</strong>：偶数长 = 2×字数；奇数长 = 2×字数−1（仅最后多出的一码按简码处理，如 <code>hlmzy</code>→还没一、<code>vshwm</code>→中华没）。混入单字简码/简拼词的整句候选不再出现。</li>
+<li><strong>解除 12 字限制，整句直接作为候选 1（2027-01-02 晚）</strong>：不再限制整句/自动记忆词最多 12 个汉字，也不再把整句从候选行藏到上行注释里。整句（sentence/user_table/整串词典短语/逐词兜底合成）直接复制到候选 1，<strong>空格选首位候选即整句上屏</strong>并保留 Rime 学习链；长句如 17 字 <code>hebzjmuejitrybxmzerfgssigkyhffgssi</code>、24 字 <code>woviuibuxigryigerfuabisidedvveubjihodmnkjdhwluru</code> 现在候选 1 就是完整整句（显示截断，提交完整）。</li>
+<li><strong>缓冲行鼠标点击修改字词（含长整句）</strong>：点上行字/词可列替换候选，数字/鼠标点选只改缓冲、不立即上屏；可继续点别的字词；修改完成后按<strong>回车</strong>提交整段缓冲文字（也可空格走到行尾后由首位候选提交），Esc 取消本次修改。该鼠标功能随主包新版 TSF 生效（Win10/11）。</li>
 </ul>
 <h3>八股文语法模型（整句更通顺）</h3>
 <p>方案内置 <code>zh-hans-t-essay-bgw.gram</code>（约 40.9 MB），使用 librime-octagram 的「八股文」统计语言模型，给整句候选的词语搭配打分。它只参与长句的整句解码；单字、短码、6 码词形码不受影响。不需要开关。</p>
@@ -380,24 +379,24 @@ a{color:#1467c6}
   <td><code>'</code></td>
 </tr>
 <tr>
-  <td>词语首末辅助码 / 续打下一词</td>
-  <td><code>Tab</code>（词码后；详见上文“Tab”一节）</td>
+  <td>进入编码编辑态（只按一次；插入形码不转双拼）</td>
+  <td><code>Tab</code>（详见上文“Tab”一节）</td>
 </tr>
 <tr>
-  <td>直接按 <code>,</code> / <code>.</code></td>
-  <td>缓冲内容 + 该标点一起上屏</td>
+  <td>编辑态内移动编码光标</td>
+  <td><code>,</code> 左 / <code>.</code> 右</td>
 </tr>
 <tr>
-  <td>Tab 后 <code>,</code> / <code>.</code></td>
-  <td>光标左/右一位（移动编码位置）</td>
-</tr>
-<tr>
-  <td>向左切码 / 造词时退回上一字</td>
+  <td>上行光标按单字/双字左移（左端循环） / 切换下方编码</td>
   <td><code>[</code></td>
 </tr>
 <tr>
-  <td>翻页</td>
-  <td><code>-</code>（上）/ <code>]</code>、<code>=</code>（下）</td>
+  <td>当前字/词候选翻页</td>
+  <td><code>]</code></td>
+</tr>
+<tr>
+  <td>翻页（词内光标/普通候选）</td>
+  <td><code>-</code>（上）/ <code>=</code>、<code>]</code>（下）</td>
 </tr>
 <tr>
   <td>设置菜单（字/调、简繁、字符集、短码排序）</td>
@@ -485,11 +484,11 @@ a{color:#1467c6}
 <li>诊断日志：%TEMP%\rime.weasel\zrm_keys.log，记录 MODE / PICK / DEL 三行。</li>
 </ol>
 <h3>状态提示（编码行行首）</h3>
-<p>自 2026-12-27 起，候选窗编码行上不再显示「调简 / 字简 / 词简」等排序·简繁提示（周志农建议取消）；只在切形时显示 <code>切形</code>。排序状态可在 Ctrl+Shift+F3 设置菜单查看。</p>
+<p>自 2026-12-27 起，候选窗编码行上不再显示「调简 / 字简 / 词简」等排序·简繁提示（按原自然码规则取消）；只在切形时显示 <code>切形</code>。排序状态可在 Ctrl+Shift+F3 设置菜单查看。</p>
 <h3>设置菜单（Ctrl+Shift+F3）</h3>
 <p>共 3 项，按数字键切换：</p>
 <ol>
-<li>排序（字优先 → 词语优先 → 调频优先；默认调频优先）</li>
+<li>排序（默认词优先；按1在词优先/字优先间切换）</li>
 <li>字符集·繁简（简 / 简繁）</li>
 <li>输出简繁（简体 / 繁体）</li>
 </ol>
@@ -497,7 +496,7 @@ a{color:#1467c6}
 <ul>
 <li><strong>只打 1 码</strong>：先列<strong>单字</strong>（按频次，不再截断成 3 个）；第 1 空格上屏、第 2 <code>;</code>、第 3 <code>'</code>，更多字用数字键或翻页。</li>
 <li><strong>打 2~3 码</strong>：用上面的<strong>固定规则</strong>（取消三态）：原序第一条纯简拼词 J 放到 <strong>1 + min(2, 单字候选总数)</strong> 位（单字 ≥2 个时第 3 位；恰好 1 个时第 2 位；没有单字时第 1 位）；其余原序。2026-12-31 新码表后实测：<code>ky</code>→科研、跨越、可以…；<code>ji</code>→给、及、系…；<code>jiy</code>→期、记、检察院…；<code>zg</code>→这个、整个、中国…。</li>
-<li><strong>打 4 码</strong>：仍由三态开关控制。<strong>字优先</strong>：第一个整码单字（<code>zrm_hint</code> 标准全码，如 <code>jmbj</code>→贱、<code>jmbd</code>→兼）→ 第2位保留一个高频/置顶词（若有）→ 其余整码单字按 Rime 原频度 → 其余普通词。<code>xdyy</code> 字优先 → 翔、详、鱶、相应、响应…；切到“词语优先”或默认“调频优先”则按 Rime 原频度。末尾追加前两码单字、形码提示规则不变。</li>
+<li><strong>打 4 码</strong>：由两态开关控制，置顶词最前，优先项之后全部按 Rime 调频原序。<strong>词优先（默认）</strong>：前两候选为匹配的双字词（例 <code>jmbj</code>→减半、兼办…；<code>xdyy</code>→相应、响应…）；匹配双字词不足 2 个时按原序补位，没有双字词时原序。<strong>字优先</strong>：前两候选为全码匹配单字（<code>zrm_hint</code> 标准全码，如 <code>jmbj</code>→贱、<code>jmbd</code>→兼），其余按调频原序（例 <code>xdyy</code>→详、翔、相应…）。末尾追加前两码单字、形码提示规则不变。</li>
 <li><strong>词语不带形码</strong>（2026-12-20 起）：形码只用于单字选字；2 字词 4 码、3 字词 3 声母或 6 码全双拼、4 字词 4 声母/7 码/8 码全双拼、多字词 4 码前三末一或全双拼。</li>
 </ul>
 <h3>置顶（Ctrl+T / Shift+左键）</h3>
@@ -506,13 +505,13 @@ a{color:#1467c6}
 <ul>
 <li><strong>万灵药加词已取消</strong>（2027-01-01 凌晨同版本修订）：不再支持 <code>新编码//旧编码</code> 加词；置顶 Ctrl+T / Shift+点选仍然可用。</li>
 <li><strong><code>/</code> 恢复为顿号</strong>：<code>/</code>→“、”，<code>de/</code>→“的、”；<code>,</code> <code>.</code> 仍是“的，”“的。”。输入中 <strong>，。、</strong> 三个标点均可直接带缓冲上屏；要移动编码位置/切段仍先按 Tab，再按 <code>,</code> <code>.</code>。</li>
-<li>精简词典缺词时，纯双拼长码按词典逐词 + 单字兜底；5~7 码若只有单字候选也会合成为整段候选；选中前缀后的剩余码同样继续兜底（可选候选片再点击字词修改）。</li>
+<li>精简词典缺词时仍按逐词+单字兜底合成整句；不再限制 12 个汉字，长整句同样进入候选 1（显示截断、提交完整）。</li>
 </ul>
 <h3>造词与全双拼</h3>
 <ul>
 <li>三字自造词造词时，补完整形码后会按完整活动编码选字，不再残留编码；造好后用全双拼（如三字全码）和自动生成的三声母简码都能出。</li>
 <li>造词/切码时把光标移到编码中间（如 <code>wjyy|di</code>、<code>wjy|di</code>）：光标左段只保留真实全双拼词和整码单字，不显示三声母/四声母简拼词。选“顽”一次吃完整段 <code>wjyy</code>（或 <code>wjy</code>），只余下待处理的 <code>di</code>，可继续选“的”组成“顽的”，不再残留 <code>yy</code>。</li>
-<li>如果某个自造词只有简拼能出、全双拼出不来，多数是用户词典缓存/LevelDB 状态异常（Rime 只读到少量条目），不是码表规则问题；可在服务停止后重建 userdb，或先重启再观察。</li>
+<li>如果某个自造词只有简拼能出、全双拼出不来：旧版 Lua 在造词时重写了候选，丢掉 Rime 原始词条，导致只记进三声母简拼表 <code>zrm_sanzi_initials.txt</code>，没学进 userdb 的完整双拼码。2027-01-01 已修：造词选字保留原始词条，整词会学在完整双拼码下；旧版留下的三字简拼记录也会按读音自动补出 6 字母完整双拼候选，不必重建 userdb，也不用重新造词。</li>
 </ul>
 <h3>其它</h3>
 <ul>
@@ -529,7 +528,7 @@ a{color:#1467c6}
 <li>自然码官网（下载）：<a href="https://www.ziranma.com.cn/">https://www.ziranma.com.cn/</a></li>
 <li>Rime/小狼毫官方文档：<a href="https://rime.im/docs/">https://rime.im/docs/</a></li>
 <li>百度贴吧·自然码吧：<a href="https://tieba.baidu.com/f?kw=%E8%87%AA%E7%84%B6%E7%A0%81">https://tieba.baidu.com/f?kw=自然码</a></li>
-<li>本复刻版仓库：<a href="https://gitee.com/shenzewen-ts/zrm-rime">Gitee</a>（GitHub 镜像：<a href="https://github.com/bfmomo/zrm-rime">https://github.com/bfmomo/zrm-rime</a>）</li>
+<li>本仓库：<a href="https://gitee.com/shenzewen-ts/zrm-rime">Gitee</a>（GitHub 镜像：<a href="https://github.com/bfmomo/zrm-rime">https://github.com/bfmomo/zrm-rime</a>）</li>
 </ul>
 </div>
 
@@ -541,140 +540,3 @@ a{color:#1467c6}
 <li><strong>手动检查新版本</strong>：语言栏「检查新版本」/托盘「检查更新」随时可点，走同一接口；有新版会弹窗，点「是」才从 Gitee Releases 下载安装包并请求管理员权限静默安装，点「否」不下载。无新版提示已是最新版本。</li>
 <li>默认版本地址：<code>https://gitee.com/api/v5/repos/shenzewen-ts/zrm-rime/tags</code>（注册表 <code>HKCU\Software\Rime\Weasel\UpdateVersionUrl</code>；设为<strong>空字符串</strong>可关闭更新检查，删除该值会回退默认地址）。<code>UpdateDownloadUrl</code> 只控制确认升级后的下载地址（默认 <code>https://gitee.com/shenzewen-ts/zrm-rime/releases</code>）。</li>
 <li>版本查询是一次 HTTPS GET，约 1 秒；检查在后台线程，带超时。</li>
-<li>Win7 专用包仍沿用带 WinSparkle 的官方 0.14.3 x86 WeaselServer，与主包行为不同，详见 <code>联网情况说明.md</code>。</li>
-<li>完整核查见 <code>联网情况说明.md</code>。</li>
-</ul>
-</div>
-
-<div class="sec">
-<h2>七、用户数据备份</h2>
-<p>你的用户数据都在 <code>%APPDATA%\Rime\</code>。<strong>卸载不会删它，升级也只覆盖方案文件（旧版留 <code>.bak</code>），词频与自造词保留</strong>；只有换机、改过 <code>*.custom.yaml</code> / <code>custom_phrase.txt</code> / <code>lua\</code>、或要彻底清理时，才需要先备份：</p>
-<table>
-<thead>
-<tr>
-  <th>文件 / 目录</th>
-  <th>内容</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td><code>zrm-rime.userdb.userdb</code>（或 <code>*.userdb</code> 文件夹）</td>
-  <td>词频、自造词、调频记录</td>
-</tr>
-<tr>
-  <td><code>custom_phrase.txt</code></td>
-  <td>自定义短语</td>
-</tr>
-<tr>
-  <td><code>user.yaml</code></td>
-  <td>方案选择等</td>
-</tr>
-</tbody>
-</table>
-<p>备份方法：把上面几项复制到别的目录；重装后放回 <code>%APPDATA%\Rime\</code>，再在托盘菜单点一次「重新部署」即可。</p>
-<h3>卸载 / 升级会怎样</h3>
-<ul>
-<li><strong>卸载小狼毫不会删</strong> <code>%APPDATA%\Rime\</code>：卸载程序只注销输入法、清注册表和 <code>C:\Program Files\Rime\...</code> 程序目录，用户目录原样保留，重装后自动沿用。</li>
-<li><strong>升级只覆盖“包里带的”</strong>：本方案的 <code>zrm-rime.schema.yaml</code>、<code>zrm-rime_code.schema.yaml</code>、<code>zrm-rime.dict.yaml</code>、<code>custom_phrase.txt</code>、<code>rime.lua</code>、<code>default.custom.yaml</code>、<code>weasel.custom.yaml</code> 会被新版覆盖（旧文件自动存成 <code>*.bak</code>）；<code>lua\</code> 目录整体替换、<strong>不留备份</strong>。</li>
-<li><strong>升级到 1.5.1 及以上</strong>：安装完成后请重启电脑一次。安装程序不再在重启前启动新的 WeaselServer（避免内存中旧/官方 TSF 与新服务端的界面结构版本不一致，弹出 <code>IPC exception: input stream error</code>）；重启后新 TSF 与新服务自动一起生效。</li>
-<li><strong>不会被覆盖</strong>：<code>*.userdb</code>（词频/自造词）、<code>user.yaml</code>、<code>installation.yaml</code>、<code>build\</code>、<code>sync\</code>，以及安装包里没有的任何文件。</li>
-<li>小狼毫官方安装包只写程序目录、不写 <code>%APPDATA%\Rime</code>；只有当它内置的 <code>default.yaml</code> 或方案版本比你的新时，才把旧副本挪到 <code>%APPDATA%\Rime\trash\</code> 再重建。</li>
-<li>因此真正需要备份的是：<strong>换机</strong>、<strong>自己改过 <code>*.custom.yaml</code> / <code>custom_phrase.txt</code> / <code>lua\</code></strong>、或<strong>要彻底清理</strong>的时候。</li>
-</ul>
-<p><strong>安装与升级注意：</strong> 1.5.1 起，安装/升级程序完成后不会立刻启动新服务，请重启电脑一次；重启后开机任务换好 TSF，系统的 WeaselServer 启动项自动启动新服务。如果升级前旧版正在运行，重启前即使看到旧 TSF 的提示也不要在意，重启后即使用新版组件。遇到安装报错，请保留 <code>%TEMP%\zrm-rime-setup-*.log</code>。</p>
-</div>
-
-<div class="sec">
-<h2>开关菜单（Ctrl+Shift+F4）</h2>
-<p>按 <strong>Ctrl+Shift+F4</strong>（等同按 F4）弹出〔方案選單〕，默认只启用「精简词典」，所以菜单是：</p>
-<table>
-<thead>
-<tr>
-  <th>序号</th>
-  <th>项目</th>
-  <th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>1</td>
-  <td>自然码64位（精简词典）</td>
-  <td>当前方案（也是词典组）</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td>中文 → 英文</td>
-  <td>中英输入切换</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td>半角 → 全角</td>
-  <td>全角/半角</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td>中文标点 → 英文标点</td>
-  <td>标点形态</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td>简体 → 繁体</td>
-  <td>输出简繁</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td>正常 → 切形</td>
-  <td>切形（第二辅形选字）状态</td>
-</tr>
-<tr>
-  <td>7~9</td>
-  <td>字优先 / 词语优先 / 调频优先（三态单选）</td>
-  <td><strong>四码</strong>候选排序策略（默认调频优先；二/三码不适用）</td>
-</tr>
-</tbody>
-</table>
-<p>用法：数字键或方向键选项，回车确认；Esc 关闭。每项显示「当前值 → 切换后的值」，这个菜单同时是状态显示。</p>
-<p>中英切换仍用原来的 <strong>Ctrl+空格</strong>（小狼毫/系统自带，未做改动）。<strong>Shift 不再单独切换中英</strong>（避免在 AutoCAD 里按 Shift 框选/加选、或 Shift+点击候选置顶时误切中英文）。</p>
-<h3>词典组（精简 / 完整）</h3>
-<p>默认只装「精简词典」。要用完整词典：</p>
-<ol>
-<li>托盘图标 → <strong>输入法设定</strong>；</li>
-<li>勾选 <strong>自然码64位（完整词典）</strong>（想切回精简就取消它）；</li>
-<li>确定，等重新部署完成。</li>
-</ol>
-<p>勾选后 Ctrl+Shift+F4 菜单里会多出一项方案（第 1 位是当前方案，另一个排在末尾），数字键即可切换；
-不勾选时菜单里只有 1 个方案项。</p>
-<p>说明：Rime 的词典绑定在方案上，所以「精简/完整」以两个方案的形式存在；默认只启用精简，
-菜单只剩一项，避免出现两个看起来重复的「自然码64位」。</p>
-</div>
-
-<div class="sec">
-<h2>八、一级简码（26 个高频字）</h2>
-<p>打一个字母、再按空格就直接上屏；也想选同码的其它字时，用数字或 <code>;</code> / <code>'</code> 选。这 26 个字以周志农 2026-12-31 提供的 <code>10-1jm.txt</code> 为准（此前依据《自然码输入练习》；本次 e 由“二”改“而”、q 由“七”改“去”、s 由“三”改“四”），已固定排在单字母候选第一位（字典权重置顶 + lua 兜底）。</p>
-<p>| 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 | 键 | 字 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| <code>a</code> | 啊 | <code>b</code> | 不 |
-| <code>c</code> | 次 | <code>d</code> | 的 |
-| <code>e</code> | 而 | <code>f</code> | 非 |
-| <code>g</code> | 个 | <code>h</code> | 和 |
-| <code>i</code> | 出 | <code>j</code> | 及 |
-| <code>k</code> | 可 | <code>l</code> | 了 |
-| <code>m</code> | 没 | <code>n</code> | 你 |
-| <code>o</code> | 哦 | <code>p</code> | 片 |
-| <code>q</code> | 去 | <code>r</code> | 人 |
-| <code>s</code> | 四 | <code>t</code> | 他 |
-| <code>u</code> | 是 | <code>v</code> | 着 |
-| <code>w</code> | 我 | <code>x</code> | 小 |
-| <code>y</code> | 一 | <code>z</code> | 在 |</p>
-<p>例：<code>w</code>+空格 → 我；<code>d</code>+空格 → 的；<code>u</code>+空格 → 是（<code>u</code> 是 sh 声母）；<code>y</code>+空格 → 一。</p>
-<h3>汉字符号（2026-12-31 周志农码表）</h3>
-<ul>
-<li><strong>二级简码</strong>：保留原有二级简码范围（原词典中的 2 码词组与旧别名）；一级简码采用周志农 <code>10-1jm.txt</code> 的新值（<code>e=而、q=去、s=四</code>），其余 23 字不变。</li>
-<li><strong>静态符号</strong>：<code>13-hzfh.txt</code> 去重后 2,922 对，其中 10 对为动态日期时间模板，其余 2,912 对为静态符号（保留原 PUA/特殊字符），按 <code>值&lt;TAB&gt;代码&lt;TAB&gt;0</code> 写入两本词典。例：<code>odh</code> 含 <code>，、﹑﹐Ｈ–</code>；<code>osx</code> 含 <code>°</code> 与生肖串「鼠牛虎兔龙蛇马羊猴鸡狗猪」；<code>osesx</code> 为生肖串；<code>odz</code> 为十二地支；<code>otg</code> 为十天干；<code>ooy</code> 含 <code>€</code>。</li>
-<li><strong>动态日期时间</strong>：<code>13-hzfh.txt</code> 的 10 个模板由 <code>lua/zrm_datetime.lua</code> 按系统本地时间展开，不写死进词典：<code>dqrq</code> → <code>2026.12.31</code>、<code>二〇二六年十二月三十一日</code>、<code>2026-12-31</code>、<code>2026年12月31日</code>；<code>dqxq</code> → <code>星期四</code>、<code>2026年12月31日星期四</code>；<code>dqsj</code> → <code>02时30分06秒</code>、<code>02:30:06</code>、<code>2026-12-31 02:30:06</code>、<code>2026年12月31日 02:30:06</code>（示例日期为功能测试时系统日期，实际随本机时间变化）。</li>
-</ul>
-</div>
-
-</div>
-</body>
-</html>

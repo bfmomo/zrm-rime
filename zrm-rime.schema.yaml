@@ -9,7 +9,7 @@ schema:
   description: |
     自然码Rime版 双拼 + 辅助码（自动字词句）
     官方码表 + 现代新词 + 词频权重
-    双层提示行；Tab 后 , . 移光标，[ ] 翻页/切码
+    双层提示行；上行光标 [/]/空格；Tab 编码编辑态（形码不转双拼，, . 移光标）
 
 switches:
   - name: ascii_mode
@@ -27,9 +27,9 @@ switches:
   - name: shape_mode
     reset: 0
     states: [ 正常, 切形 ]
-  - options: [ word_first, four_phrase_first, freq_first ]
-    reset: 2
-    states: [ 字优先, 词语优先, 调频优先 ]
+  - name: word_first
+    reset: 0
+    states: [ 词优先, 字优先 ]
 # 2026-12-28：取消 Shift 单击切换中英（AutoCAD/框选/Shift+置顶都会按 Shift），改由 Ctrl+空格切换。
 ascii_composer:
   switch_key:
@@ -43,11 +43,12 @@ engine:
   processors:
     - ascii_composer
     - recognizer
+    - lua_processor@zrm_key_tracker
+    - lua_processor@zrm_buffer_processor
     - key_binder
     - lua_processor@word_shape_processor
     - speller
     - lua_processor@pin_processor
-    - lua_processor@zrm_buffer_processor
     - lua_processor@shape_processor
     - lua_processor@settings_processor
     - punctuator
@@ -67,7 +68,6 @@ engine:
     - table_translator@custom_phrase
     - table_translator
     - lua_translator@sanzi_translator
-    - lua_translator@datetime_translator
   filters:
     - lua_filter@shape_filter
     - lua_filter@code_hint
@@ -81,8 +81,8 @@ engine:
     - lua_filter@no_initials
     - lua_filter@single_priority
     - lua_filter@manual_freq
-    - lua_filter@quick_hint
     - lua_filter@zrm_buffer
+    - lua_filter@quick_hint
     - simplifier
     - uniquifier
 
@@ -167,7 +167,6 @@ key_binder:
   bindings:
     - { when: has_menu, accept: semicolon, send: 2 }
     - { when: has_menu, accept: apostrophe, send: 3 }
-    - { when: has_menu, accept: bracketleft, send: Page_Up }
     - { when: has_menu, accept: bracketright, send: Page_Down }
     - { when: has_menu, accept: minus, send: Page_Up }
     - { when: has_menu, accept: equal, send: Page_Down }

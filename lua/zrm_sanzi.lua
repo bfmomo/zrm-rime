@@ -2,8 +2,11 @@
 -- 用户在 6 码（三字全双拼）下选的 3 字词，记下它的三声母；之后打
 -- 三个声母（如 cuq → 崔淑其）就能出候选。数据存 user_data_dir/zrm_sanzi_initials.txt。
 local pinyin = require("zrm_pinyin")
+local hint = require("zrm_hint")
+local hint_alt = require("zrm_hint_alt")
 
 local store = {}          -- code -> { [text] = true }
+local full_store = {}     -- 完整双拼音节码(6字母) -> { [text] = true }（旧 sanzi 记录回填）
 local path = nil
 local commit_conn = nil
 local custom_store = {}   -- custom_phrase.txt: code -> { [text] = weight }
@@ -62,6 +65,56 @@ local function add(code, text)
   store[code] = store[code] or {}
   store[code][text] = true
 end
+-- 2027-01-01：三字词的简拼记录也要能在整串双拼码下找到（旧版造词丢词条时
+-- 只写进了简拼表）。按每字在 zrm_hint / zrm_hint_alt 里的读音取 2 字母音节，
+-- 生成 3×2=6 字母的候选码；纯追加，不改 zrm_sanzi_initials.txt 原格式。
+local reading_cache = {}
+local function readings(ch)
+  local cached = reading_cache[ch]
+  if cached then return cached end
+  local seen, out = {}, {}
+  local function add_code(code)
+    if code and #code >= 2 then
+      local syl = code:sub(1, 2)
+      if not seen[syl] then seen[syl] = true; out[#out + 1] = syl end
+    end
+  end
+  add_code(hint[ch])
+  local alt = hint_alt[ch]
+  if alt then for _, c in ipairs(alt) do add_code(c) end end
+  reading_cache[ch] = out
+  return out
+end
+local function rebuild_full()
+  full_store = {}
+  local words = {}
+  for _, bag in pairs(store) do
+    for text in pairs(bag) do words[text] = true end
+  end
+  for text in pairs(words) do
+    local cs = chars3(text)
+    if cs then
+      local codes = { "" }
+      local ok = true
+      for _, ch in ipairs(cs) do
+        local rs = readings(ch)
+        if #rs == 0 then ok = false; break end
+        local next_codes = {}
+        for _, prefix in ipairs(codes) do
+          for _, syl in ipairs(rs) do next_codes[#next_codes + 1] = prefix .. syl end
+        end
+        codes = next_codes
+      end
+      if ok then
+        for _, code in ipairs(codes) do
+          full_store[code] = full_store[code] or {}
+          full_store[code][text] = true
+        end
+      end
+    end
+  end
+end
+
 
 local function load()
   local f = io.open(path, "r")
@@ -94,12 +147,13 @@ local function init(env)
   path = rime_api.get_user_data_dir() .. "/zrm_sanzi_initials.txt"
   custom_path = rime_api.get_user_data_dir() .. "/custom_phrase.txt"
   load()
+  rebuild_full()
   load_custom()
   commit_conn = env.engine.context.commit_notifier:connect(function(ctx)
     local text = ctx:get_commit_text() or ""
     if chars3(text) then
       local code = initials_of(text)
-      if code then add(code, text); save() end
+      if code then add(code, text); rebuild_full(); save() end
     end
   end)
 end
@@ -118,14 +172,29 @@ local function func(input, seg, env)
       yield(cc)
     end
   end
-  if #input ~= 3 then return end
-  local bag = store[input]
-  if not bag then return end
-  for text in pairs(bag) do
-    local cc = Candidate("user_phrase", seg.start, seg._end, text, "")
-    cc.quality = math.huge
-    yield(cc)
+  if #input == 3 then
+    local bag = store[input]
+    if not bag then return end
+    for text in pairs(bag) do
+      local cc = Candidate("user_phrase", seg.start, seg._end, text, "")
+      cc.quality = math.huge
+      yield(cc)
+    end
+    return
+  end
+  if #input == 6 then
+    local bag = full_store[input]
+    if not bag then return end
+    for text in pairs(bag) do
+      local cc = Candidate("user_phrase", seg.start, seg._end, text, "")
+      cc.quality = math.huge
+      yield(cc)
+    end
   end
 end
 
-return { init = init, fini = fini, func = func }
+local function lookup_full(code)
+  return full_store[code]
+end
+
+return { init = init, fini = fini, func = func, lookup_full = lookup_full }

@@ -23,7 +23,7 @@ local function processor(key, env)
   if n and def[n] then
     local it = def[n]
     if it.group then
-      -- 三态：按当前状态循环。librime 的 options 单选项组要求组内只有一个 true。
+      -- 两态：按当前状态循环。librime 的 options 单选项组要求组内只有一个 true。
       local cur = 1
       for j, name in ipairs(it.group) do
         if ctx:get_option(name) then cur = j; break end
